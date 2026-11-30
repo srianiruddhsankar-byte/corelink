@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Corelink</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/tasks.js"></script>
+    <script defer src="js/habits.js"></script>
+    <script defer src="js/notes.js"></script>
+    <script defer src="js/backup.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-header__row">
+        <h1>Corelink</h1>
+        <div class="backup-controls" role="group" aria-label="Backup controls">
+          <button id="backup-export" type="button" disabled>Export backup</button>
+          <button id="backup-import" type="button" disabled>Import backup</button>
+          <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
+        </div>
+      </div>
+      <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
+    </header>
+
+    <main class="dashboard" aria-label="Corelink dashboard">
+      <section class="card" aria-labelledby="today-heading">
+        <h2 id="today-heading">Today</h2>
+        <div id="today-list" class="today-list" aria-label="Today's tasks and habits" aria-live="polite" aria-busy="true"></div>
+        <div class="today-reminders" aria-labelledby="today-reminders-heading">
+          <h3 id="today-reminders-heading">Reminders</h3>
+          <form id="today-reminder-form" class="today-reminder-entry">
+            <label for="today-reminder-title">New reminder</label>
+            <input id="today-reminder-title" name="title" type="text" placeholder="What should you remember?" autocomplete="off" required>
+            <div class="today-reminder-entry__schedule">
+              <label for="today-reminder-date">Date
+                <input id="today-reminder-date" name="dueDate" type="date" required>
+              </label>
+              <label for="today-reminder-time">Time <span>(optional)</span>
+                <input id="today-reminder-time" name="dueTime" type="time">
+              </label>
+              <button type="submit">Add reminder</button>
+            </div>
+            <p id="today-reminder-status" role="status" aria-live="polite"></p>
+          </form>
+          <div id="today-reminder-list" class="today-reminder-list" aria-label="Active reminders" aria-live="polite" aria-busy="true"></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="todo-heading">
+        <h2 id="todo-heading">To-do</h2>
+        <form id="task-quick-entry" class="task-quick-entry">
+          <label for="task-title">Quick add</label>
+          <div class="task-quick-entry__row">
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              placeholder="Add a task title"
+              autocomplete="off"
+              required
+            >
+            <button class="task-quick-entry__button" type="submit">Add task</button>
+          </div>
+        </form>
+        <p id="task-entry-status" class="task-entry-status" role="status" aria-live="polite" hidden></p>
+        <div class="todo-sections">
+          <div class="todo-section">
+            <h3 id="overdue-heading" class="todo-section__title">Overdue</h3>
+            <div id="overdue-tasks" class="todo-section__content" data-task-section="overdue" aria-labelledby="overdue-heading" aria-live="polite" aria-busy="true"></div>
+          </div>
+          <div class="todo-section">
+            <h3 id="today-tasks-heading" class="todo-section__title">Today</h3>
+            <div id="today-tasks" class="todo-section__content" data-task-section="today" aria-labelledby="today-tasks-heading" aria-live="polite" aria-busy="true"></div>
+          </div>
+          <div class="todo-section">
+            <h3 id="upcoming-heading" class="todo-section__title">Upcoming</h3>
+            <div id="upcoming-tasks" class="todo-section__content" data-task-section="upcoming" aria-labelledby="upcoming-heading" aria-live="polite" aria-busy="true"></div>
+          </div>
+          <div class="todo-section">
+            <h3 id="no-due-date-heading" class="todo-section__title">No due date</h3>
+            <div id="no-due-date-tasks" class="todo-section__content" data-task-section="noDueDate" aria-labelledby="no-due-date-heading" aria-live="polite" aria-busy="true"></div>
+          </div>
+        </div>
+        <details id="task-history" class="task-history">
+          <summary>History</summary>
+          <div id="task-history-content" class="task-history__content"></div>
+        </details>
+      </section>
+      <section class="card" aria-labelledby="habits-heading">
+        <h2 id="habits-heading">Habits</h2>
+        <form id="habit-quick-entry" class="habit-quick-entry">
+          <label for="habit-name">Add a habit</label>
+          <div class="habit-quick-entry__name-row">
+            <input id="habit-name" name="name" type="text" placeholder="Name a habit" autocomplete="off" required>
+            <button type="submit">Add</button>
+          </div>
+          <div class="habit-quick-entry__schedule-row">
+            <label for="habit-schedule">Schedule</label>
+            <select id="habit-schedule" name="schedule">
+              <option value="daily">Daily</option>
+              <option value="weekdays">Selected weekdays</option>
+              <option value="interval">Every N days</option>
+            </select>
+          </div>
+          <fieldset id="habit-weekdays" class="habit-weekdays" hidden>
+            <legend>Repeat on</legend>
+            <div class="habit-weekdays__grid">
+              <label><input type="checkbox" name="habit-weekday" value="0"> Sun</label>
+              <label><input type="checkbox" name="habit-weekday" value="1"> Mon</label>
+              <label><input type="checkbox" name="habit-weekday" value="2"> Tue</label>
+              <label><input type="checkbox" name="habit-weekday" value="3"> Wed</label>
+              <label><input type="checkbox" name="habit-weekday" value="4"> Thu</label>
+              <label><input type="checkbox" name="habit-weekday" value="5"> Fri</label>
+              <label><input type="checkbox" name="habit-weekday" value="6"> Sat</label>
+            </div>
+          </fieldset>
+          <div id="habit-interval-field" class="habit-quick-entry__interval" hidden>
+            <label for="habit-interval">Every how many days?</label>
+            <input id="habit-interval" name="intervalDays" type="number" min="1" step="1" value="2">
+          </div>
+        </form>
+        <p id="habit-entry-status" class="habit-entry-status" role="status" aria-live="polite" hidden></p>
+        <div id="habit-list" class="habit-list" aria-live="polite" aria-busy="true"></div>
+      </section>
+      <section class="card" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">Notes</h2>
+        <div class="notes-workspace">
+          <div class="notes-library">
+            <div class="notes-library__header">
+              <h3>Saved notes</h3>
+              <button id="note-new" type="button">New note</button>
+            </div>
+            <label class="notes-search-label" for="notes-search">Search notes</label>
+            <input id="notes-search" class="notes-search" type="search" placeholder="Search content, titles, or tags" autocomplete="off">
+            <div id="notes-list" class="notes-list" aria-label="Saved notes" aria-live="polite" aria-busy="true"></div>
+          </div>
+          <div class="note-editor">
+            <label for="note-title">Title <span>(optional)</span></label>
+            <input id="note-title" type="text" placeholder="Untitled note">
+            <label for="note-tags">Tags <span>(optional, comma-separated)</span></label>
+            <input id="note-tags" type="text" placeholder="ideas, work" autocomplete="off">
+            <div class="note-format-toolbar" role="group" aria-label="Note formatting">
+              <button type="button" data-note-format="bold" aria-label="Bold">Bold</button>
+              <button type="button" data-note-format="italic" aria-label="Italic">Italic</button>
+              <button type="button" data-note-format="strike" aria-label="Strikethrough">Strike</button>
+              <button type="button" data-note-format="code" aria-label="Inline code">Code</button>
+              <button type="button" data-note-format="heading" aria-label="Heading">Heading</button>
+              <button id="note-add-checklist" type="button">Add checklist item</button>
+            </div>
+            <label for="note-content">Write a note</label>
+            <textarea id="note-content" rows="6" placeholder="Start typing. Your note saves as you work."></textarea>
+            <section class="note-preview-panel" aria-labelledby="note-preview-heading">
+              <h3 id="note-preview-heading">Preview</h3>
+              <div id="note-preview" class="note-preview" aria-label="Formatted note preview"></div>
+            </section>
+            <div class="note-editor__footer">
+              <p id="note-save-status" role="status" aria-live="polite">Choose New note or open a saved note.</p>
+              <button id="note-pin" type="button" aria-pressed="false">Pin note</button>
+              <button id="note-delete" type="button" hidden>Delete note</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog
+      id="detail-dialog"
+      class="detail-dialog"
+      aria-labelledby="detail-title"
+      aria-describedby="detail-content"
+    >
+      <div class="detail-dialog__panel">
+        <header class="detail-dialog__header">
+          <h2 id="detail-title">Details</h2>
+          <button id="detail-close" class="detail-dialog__close" type="button">Close</button>
+        </header>
+        <div id="detail-content" class="detail-dialog__content">
+          <p id="detail-text"></p>
+          <form id="task-detail-form" class="task-detail-form" hidden>
+            <div class="task-detail-field">
+              <label for="detail-task-title">Title</label>
+              <input id="detail-task-title" name="title" type="text" required>
+            </div>
+            <div class="task-detail-field">
+              <label for="detail-task-details">Details</label>
+              <textarea id="detail-task-details" name="details" rows="4"></textarea>
+            </div>
+            <div class="task-detail-field">
+              <label for="detail-task-priority">Priority</label>
+              <select id="detail-task-priority" name="priority">
+                <option value="High">High</option>
+                <option value="Normal">Normal</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="task-detail-date-row">
+              <div class="task-detail-field">
+                <label for="detail-task-due-date">Due date</label>
+                <input id="detail-task-due-date" name="dueDate" type="date">
+              </div>
+              <div class="task-detail-field">
+                <label for="detail-task-due-time">Due time</label>
+                <input id="detail-task-due-time" name="dueTime" type="time">
+              </div>
+            </div>
+            <fieldset class="task-recurrence-fields">
+              <legend>Repeat</legend>
+              <div class="task-detail-field">
+                <label for="detail-task-repeat">Schedule</label>
+                <select id="detail-task-repeat" name="repeat">
+                  <option value="none">Does not repeat</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekdays">Selected weekdays</option>
+                  <option value="interval">Every N days</option>
+                </select>
+              </div>
+              <fieldset id="detail-task-weekdays" class="task-weekday-fields" hidden>
+                <legend>Repeat on</legend>
+                <div class="task-weekday-grid">
+                  <label><input type="checkbox" name="weekday" value="0"> Sun</label>
+                  <label><input type="checkbox" name="weekday" value="1"> Mon</label>
+                  <label><input type="checkbox" name="weekday" value="2"> Tue</label>
+                  <label><input type="checkbox" name="weekday" value="3"> Wed</label>
+                  <label><input type="checkbox" name="weekday" value="4"> Thu</label>
+                  <label><input type="checkbox" name="weekday" value="5"> Fri</label>
+                  <label><input type="checkbox" name="weekday" value="6"> Sat</label>
+                </div>
+              </fieldset>
+              <div id="detail-task-interval-field" class="task-detail-field" hidden>
+                <label for="detail-task-interval">Every how many days?</label>
+                <input id="detail-task-interval" name="intervalDays" type="number" min="1" step="1" value="2">
+              </div>
+              <div id="detail-task-mode-field" class="task-detail-field">
+                <label for="detail-task-mode">Repeat timing</label>
+                <select id="detail-task-mode" name="mode">
+                  <option value="fixed">Fixed schedule</option>
+                  <option value="completion">After completion</option>
+                </select>
+              </div>
+            </fieldset>
+            <p id="task-detail-status" class="task-detail-status" role="status" aria-live="polite" hidden></p>
+            <div class="task-detail-actions">
+              <button class="task-detail-actions__save" type="submit">Save changes</button>
+              <button id="task-complete" type="button">Complete</button>
+              <button id="task-delete" type="button">Delete task</button>
+            </div>
+          </form>
+          <div id="habit-detail-view" class="habit-detail-view" hidden>
+            <p id="habit-detail-schedule" class="habit-detail__schedule"></p>
+            <p id="habit-detail-streaks" class="habit-detail__streaks"></p>
+            <div class="habit-detail__action">
+              <button id="habit-detail-complete" type="button">Complete today</button>
+              <span id="habit-detail-today-status" role="status" aria-live="polite"></span>
+            </div>
+            <section class="habit-detail-section" aria-labelledby="habit-calendar-heading">
+              <h3 id="habit-calendar-heading">Calendar</h3>
+              <div id="habit-detail-calendar" class="habit-detail-calendar"></div>
+            </section>
+            <section class="habit-detail-section" aria-labelledby="habit-history-heading">
+              <h3 id="habit-history-heading">Completion history</h3>
+              <div id="habit-detail-history" class="habit-detail-history"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

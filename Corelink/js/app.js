@@ -1,0 +1,1642 @@
+(function () {
+  "use strict";
+
+  const PRIORITIES = ["High", "Normal", "Low"];
+  const TASK_SECTIONS = [
+    { key: "overdue", label: "No overdue tasks." },
+    { key: "today", label: "No tasks are due today." },
+    { key: "upcoming", label: "No upcoming tasks." },
+    { key: "noDueDate", label: "No tasks without a due date." }
+  ];
+
+  let detailDialog;
+  let detailTitle;
+  let detailText;
+  let detailCloseButton;
+  let taskDetailForm;
+  let taskDetailTitle;
+  let taskDetailStatus;
+  let taskCompleteButton;
+  let taskDeleteButton;
+  let repeatType;
+  let repeatWeekdays;
+  let repeatIntervalField;
+  let repeatInterval;
+  let repeatMode;
+  let repeatModeField;
+  let taskHistoryContent;
+  let habitDetailView;
+  let habitDetailSchedule;
+  let habitDetailStreaks;
+  let habitDetailCalendar;
+  let habitDetailHistory;
+  let habitDetailComplete;
+  let habitDetailTodayStatus;
+  let appStatus;
+  let backupExportButton;
+  let backupImportButton;
+  let backupFileInput;
+  let todayList;
+  let reminderForm;
+  let reminderTitleInput;
+  let reminderDateInput;
+  let reminderTimeInput;
+  let reminderStatus;
+  let reminderList;
+  let reminderExpiryTimer = null;
+  let taskForm;
+  let taskTitleInput;
+  let taskEntryStatus;
+  let habitForm;
+  let habitNameInput;
+  let habitEntryStatus;
+  let habitList;
+  let habitSchedule;
+  let habitWeekdays;
+  let habitIntervalField;
+  let habitInterval;
+  let notesList;
+  let notesSearchInput;
+  let noteTitleInput;
+  let noteTagsInput;
+  let noteContentInput;
+  let notePreview;
+  let noteFormatToolbar;
+  let noteAddChecklistButton;
+  let noteSaveStatus;
+  let noteDeleteButton;
+  let notePinButton;
+  let activeNoteId = null;
+  let noteSaveTimer = null;
+  let noteSaveQueue = Promise.resolve();
+  let noteSaveError = null;
+  let activeTaskId = null;
+  let activeHabitId = null;
+  let returnFocusElement = null;
+  let taskRefreshPromise = null;
+
+  function showStatus(message) {
+    if (!appStatus) return;
+    appStatus.textContent = message;
+    appStatus.hidden = !message;
+  }
+
+  function setBackupControlsDisabled(disabled) {
+    if (backupExportButton) backupExportButton.disabled = disabled;
+    if (backupImportButton) backupImportButton.disabled = disabled;
+  }
+
+  function setNoteEditorDisabled(disabled) {
+    [
+      noteTitleInput,
+      noteTagsInput,
+      noteContentInput,
+      noteDeleteButton,
+      notePinButton,
+      document.getElementById("note-new"),
+      noteFormatToolbar,
+      notesSearchInput
+    ].forEach(function (control) {
+      if (control) control.disabled = disabled;
+    });
+    if (noteFormatToolbar) {
+      noteFormatToolbar.querySelectorAll("button").forEach(function (button) {
+        button.disabled = disabled;
+      });
+    }
+    if (notesList) notesList.inert = disabled;
+  }
+
+  function resetNoteEditorAfterRestore() {
+    activeNoteId = null;
+    noteTitleInput.value = "";
+    noteTagsInput.value = "";
+    noteContentInput.value = "";
+    renderNotePreview();
+    notePinButton.setAttribute("aria-pressed", "false");
+    notePinButton.textContent = "Pin note";
+    noteDeleteButton.hidden = true;
+    showNoteStatus("Backup restored");
+  }
+
+  function initializeBackupControls() {
+    backupExportButton = document.getElementById("backup-export");
+    backupImportButton = document.getElementById("backup-import");
+    backupFileInput = document.getElementById("backup-file-input");
+    setBackupControlsDisabled(true);
+    if (!backupExportButton || !backupImportButton || !backupFileInput) return;
+
+    backupExportButton.addEventListener("click", function () {
+      try {
+        const fileName = window.CorelinkBackup.downloadBackup();
+        showStatus("Backup downloaded: " + fileName);
+      } catch (error) {
+        showStatus(error && error.message ? error.message : "Corelink could not export a backup.");
+      }
+    });
+
+    backupImportButton.addEventListener("click", function () {
+      backupFileInput.click();
+    });
+
+    backupFileInput.addEventListener("change", async function () {
+      const file = backupFileInput.files && backupFileInput.files[0];
+      if (!file) return;
+      setBackupControlsDisabled(true);
+      setNoteEditorDisabled(true);
+      try {
+        const result = await window.CorelinkBackup.restoreBackupFile(file, flushNoteSave);
+        if (result.status === "cancelled") {
+          showStatus("Import cancelled. Current data was not changed.");
+          return;
+        }
+        if (noteSaveTimer) {
+          window.clearTimeout(noteSaveTimer);
+          noteSaveTimer = null;
+        }
+        resetNoteEditorAfterRestore();
+        renderTodo();
+        renderHistory();
+        renderHabits();
+        renderNotes();
+        showStatus("Backup restored successfully.");
+      } catch (error) {
+        showStatus(operationFailure(error, "Corelink could not restore this backup.", "The backup was not applied; your current data remains available. Choose a valid backup and try again, or resolve the browser storage issue."));
+      } finally {
+        backupFileInput.value = "";
+        setNoteEditorDisabled(false);
+        setBackupControlsDisabled(document.documentElement.dataset.appState !== "ready");
+        backupImportButton.focus();
+      }
+    });
+  }
+
+  function operationFailure(error, fallback, nextStep) {
+    const detail = error && error.message ? error.message : fallback;
+    return `${detail} ${nextStep}`;
+  }
+
+  function showTaskStatus(message) {
+    if (!taskEntryStatus) return;
+    taskEntryStatus.textContent = message;
+    taskEntryStatus.hidden = !message;
+  }
+
+  function showHabitStatus(message) {
+    if (!habitEntryStatus) return;
+    habitEntryStatus.textContent = message;
+    habitEntryStatus.hidden = !message;
+  }
+
+  function showTaskDetailStatus(message) {
+    if (!taskDetailStatus) return;
+    taskDetailStatus.textContent = message;
+    taskDetailStatus.hidden = !message;
+  }
+
+  function openDetails(options) {
+    const settings = options || {};
+    if (!detailDialog || typeof detailDialog.showModal !== "function") {
+      showStatus("Details are unavailable in this browser.");
+      return false;
+    }
+
+    activeTaskId = null;
+    activeHabitId = null;
+    taskDetailForm.hidden = true;
+    habitDetailView.hidden = true;
+    detailText.hidden = false;
+    const title = settings.title == null ? "Details" : String(settings.title);
+    detailText.textContent = settings.text == null ? "" : String(settings.text);
+    returnFocusElement = settings.trigger && typeof settings.trigger.focus === "function"
+      ? settings.trigger
+      : document.activeElement;
+    detailTitle.textContent = title || "Details";
+
+    if (!detailDialog.open) detailDialog.showModal();
+    detailCloseButton.focus();
+    return true;
+  }
+
+  function closeDetails() {
+    if (detailDialog && detailDialog.open) detailDialog.close();
+  }
+
+  function openTaskDetails(id, trigger) {
+    const task = window.CorelinkTasks.getTask(id);
+    if (!task) return;
+    if (!openDetails({ title: task.title, text: "", trigger })) return;
+
+    activeTaskId = task.id;
+    taskDetailForm.hidden = false;
+    detailText.hidden = true;
+    taskDetailTitle.value = task.title;
+    document.getElementById("detail-task-details").value = task.details || "";
+    document.getElementById("detail-task-priority").value = task.priority || "Normal";
+    document.getElementById("detail-task-due-date").value = task.dueDate || "";
+    document.getElementById("detail-task-due-time").value = task.dueTime || "";
+    repeatType.value = task.recurrence ? task.recurrence.type : "none";
+    repeatMode.value = task.recurrence ? task.recurrence.mode || "fixed" : "fixed";
+    repeatInterval.value = task.recurrence && task.recurrence.intervalDays
+      ? String(task.recurrence.intervalDays)
+      : "2";
+    const selectedWeekdays = task.recurrence && Array.isArray(task.recurrence.weekdays)
+      ? task.recurrence.weekdays
+      : [];
+    for (const checkbox of taskDetailForm.querySelectorAll("input[name=weekday]")) {
+      checkbox.checked = selectedWeekdays.includes(Number(checkbox.value));
+    }
+    taskCompleteButton.disabled = Boolean(task.recurrence && task.completedAt);
+    taskCompleteButton.textContent = taskCompleteButton.disabled
+      ? "Completed this occurrence"
+      : "Complete";
+    showTaskDetailStatus("");
+    syncRepeatControls();
+    taskDetailTitle.focus();
+  }
+
+  function openHabitDetails(id, trigger) {
+    const habit = window.CorelinkHabits.getHabit(id);
+    if (!habit || !openDetails({ title: habit.name, text: "", trigger })) return;
+    activeHabitId = habit.id;
+    detailText.hidden = true;
+    habitDetailView.hidden = false;
+    renderHabitDetails(habit);
+    if (!habitDetailComplete.disabled) habitDetailComplete.focus();
+  }
+
+  function handleDetailTrigger(event) {
+    if (!(event.target instanceof Element)) return;
+    const habitTrigger = event.target.closest("[data-habit-open]");
+    if (habitTrigger) {
+      event.preventDefault();
+      openHabitDetails(habitTrigger.dataset.habitId, habitTrigger);
+      return;
+    }
+    const taskTrigger = event.target.closest("[data-task-open]");
+    if (taskTrigger) {
+      event.preventDefault();
+      openTaskDetails(taskTrigger.dataset.taskId, taskTrigger);
+      return;
+    }
+
+    const trigger = event.target.closest("[data-detail-trigger]");
+    if (!trigger) return;
+    event.preventDefault();
+    openDetails({
+      title: trigger.dataset.detailTitle || trigger.getAttribute("aria-label") || trigger.textContent.trim(),
+      text: trigger.dataset.detailContent || "",
+      trigger
+    });
+  }
+
+  function initializeDetailDialog() {
+    detailDialog = document.getElementById("detail-dialog");
+    detailTitle = document.getElementById("detail-title");
+    detailText = document.getElementById("detail-text");
+    detailCloseButton = document.getElementById("detail-close");
+    taskDetailForm = document.getElementById("task-detail-form");
+    taskDetailTitle = document.getElementById("detail-task-title");
+    taskDetailStatus = document.getElementById("task-detail-status");
+    taskCompleteButton = document.getElementById("task-complete");
+    taskDeleteButton = document.getElementById("task-delete");
+    repeatType = document.getElementById("detail-task-repeat");
+    repeatWeekdays = document.getElementById("detail-task-weekdays");
+    repeatIntervalField = document.getElementById("detail-task-interval-field");
+    repeatInterval = document.getElementById("detail-task-interval");
+    repeatMode = document.getElementById("detail-task-mode");
+    repeatModeField = document.getElementById("detail-task-mode-field");
+    taskHistoryContent = document.getElementById("task-history-content");
+    habitDetailView = document.getElementById("habit-detail-view");
+    habitDetailSchedule = document.getElementById("habit-detail-schedule");
+    habitDetailStreaks = document.getElementById("habit-detail-streaks");
+    habitDetailCalendar = document.getElementById("habit-detail-calendar");
+    habitDetailHistory = document.getElementById("habit-detail-history");
+    habitDetailComplete = document.getElementById("habit-detail-complete");
+    habitDetailTodayStatus = document.getElementById("habit-detail-today-status");
+
+    if (!detailDialog || !detailCloseButton) return;
+    detailCloseButton.addEventListener("click", closeDetails);
+    detailDialog.addEventListener("close", function () {
+      activeTaskId = null;
+      activeHabitId = null;
+      const trigger = returnFocusElement;
+      returnFocusElement = null;
+      if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
+    });
+    detailDialog.addEventListener("click", function (event) {
+      if (event.target === detailDialog) closeDetails();
+    });
+    document.addEventListener("click", handleDetailTrigger);
+    if (taskDetailForm) taskDetailForm.addEventListener("submit", saveTaskDetails);
+    if (taskCompleteButton) taskCompleteButton.addEventListener("click", completeCurrentTask);
+    if (taskDeleteButton) taskDeleteButton.addEventListener("click", deleteCurrentTask);
+    if (habitDetailComplete) habitDetailComplete.addEventListener("click", completeHabitFromDetails);
+    if (repeatType) repeatType.addEventListener("change", syncRepeatControls);
+    if (taskDetailForm) taskDetailForm.addEventListener("input", function () {
+      showTaskDetailStatus("");
+    });
+  }
+
+  function syncRepeatControls() {
+    const type = repeatType.value;
+    repeatWeekdays.hidden = type !== "weekdays";
+    repeatIntervalField.hidden = type !== "interval";
+    repeatModeField.hidden = type === "none";
+  }
+
+  function readRecurrence() {
+    const type = repeatType.value;
+    if (type === "none") return null;
+    const recurrence = { type, mode: repeatMode.value };
+    if (type === "weekdays") {
+      recurrence.weekdays = [...taskDetailForm.querySelectorAll("input[name=weekday]:checked")]
+        .map(function (checkbox) { return Number(checkbox.value); });
+      if (recurrence.weekdays.length === 0) throw new Error("Choose at least one weekday.");
+    }
+    if (type === "interval") {
+      recurrence.intervalDays = Number(repeatInterval.value);
+      if (!Number.isInteger(recurrence.intervalDays) || recurrence.intervalDays < 1) {
+        throw new Error("Enter a whole number of days greater than zero.");
+      }
+    }
+    return recurrence;
+  }
+
+  async function saveTaskDetails(event) {
+    event.preventDefault();
+    const title = taskDetailTitle.value.trim();
+    if (!title) {
+      taskDetailTitle.setCustomValidity("Enter a task title.");
+      taskDetailTitle.reportValidity();
+      return;
+    }
+    taskDetailTitle.setCustomValidity("");
+
+    const dueDate = document.getElementById("detail-task-due-date").value || null;
+    const dueTime = document.getElementById("detail-task-due-time").value || null;
+    if (dueTime && !dueDate) {
+      showTaskDetailStatus("Choose a due date before adding a due time.");
+      return;
+    }
+
+    try {
+      const updated = await window.CorelinkTasks.updateTask(activeTaskId, {
+        title,
+        details: document.getElementById("detail-task-details").value,
+        priority: document.getElementById("detail-task-priority").value,
+        dueDate,
+        dueTime,
+        recurrence: readRecurrence()
+      });
+      if (!updated) {
+        showTaskDetailStatus("This task is no longer available.");
+        return;
+      }
+      const id = activeTaskId;
+      closeDetails();
+      renderTodo();
+      renderHistory();
+      focusTask(id);
+    } catch (error) {
+      showTaskDetailStatus(operationFailure(error, "Corelink could not save this task.", "The task was not changed. Check browser storage and try again."));
+    }
+  }
+
+  async function completeCurrentTask() {
+    if (!activeTaskId) return;
+    try {
+      const id = activeTaskId;
+      const outcome = await window.CorelinkTasks.completeTask(id);
+      if (!outcome) {
+        showTaskDetailStatus("This task is no longer available.");
+        return;
+      }
+      closeDetails();
+      renderTodo();
+      renderHistory();
+      focusTask(outcome.type === "occurrence" ? id : null);
+    } catch (error) {
+      showTaskDetailStatus(operationFailure(error, "Corelink could not complete this task.", "The task was not changed. Check browser storage and try again."));
+    }
+  }
+
+  async function deleteCurrentTask() {
+    if (!activeTaskId) return;
+    try {
+      await window.CorelinkTasks.deleteTask(activeTaskId);
+      closeDetails();
+      renderTodo();
+      renderHistory();
+      focusTask(null);
+    } catch (error) {
+      showTaskDetailStatus(operationFailure(error, "Corelink could not delete this task.", "The task was not deleted. Check browser storage and try again."));
+    }
+  }
+
+  function focusTask(id) {
+    const taskButtons = document.querySelectorAll("[data-task-open]");
+    const trigger = id && [...taskButtons].find(function (button) {
+      return button.dataset.taskId === id;
+    });
+    if (trigger) trigger.focus();
+    else if (taskTitleInput) taskTitleInput.focus();
+  }
+
+  function syncReminderDateInput() {
+    if (!reminderDateInput) return;
+    const today = window.CorelinkState.localDateKey(new Date());
+    reminderDateInput.min = today;
+    if (!reminderDateInput.value || reminderDateInput.value < today) reminderDateInput.value = today;
+  }
+
+  function renderToday() {
+    if (!todayList) return;
+    const now = new Date();
+    const today = window.CorelinkState.localDateKey(now);
+    syncReminderDateInput();
+    const sections = window.CorelinkTasks.getSections(now);
+    const items = [];
+
+    for (const priority of PRIORITIES) {
+      for (const task of sections.overdue[priority] || []) {
+        if (!task.completedAt) items.push({ type: "task", task, status: "Overdue" });
+      }
+    }
+    for (const priority of PRIORITIES) {
+      for (const task of sections.today[priority] || []) {
+        items.push({
+          type: "task",
+          task,
+          status: task.recurrence && task.completedAt ? "Completed today" : "Due today"
+        });
+      }
+    }
+    for (const habit of window.CorelinkHabits.getHabits()) {
+      const status = window.CorelinkHabits.getDayStatus(habit.id, today);
+      if (status && status.scheduled && !status.completed) {
+        items.push({ type: "habit", habit, status: "Scheduled today" });
+      }
+    }
+
+    const fragment = document.createDocumentFragment();
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No tasks or habits due today.";
+      fragment.appendChild(empty);
+    } else {
+      for (const entry of items) {
+        const item = document.createElement("article");
+        item.className = `today-item today-item--${entry.type}`;
+        const body = document.createElement("div");
+        body.className = "today-item__body";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "today-item__open";
+        open.setAttribute("aria-haspopup", "dialog");
+        open.setAttribute("aria-controls", "detail-dialog");
+        let name;
+        let completed = false;
+        if (entry.type === "task") {
+          name = entry.task.title;
+          completed = Boolean(entry.task.recurrence && entry.task.completedAt);
+          open.dataset.taskOpen = "true";
+          open.dataset.taskId = entry.task.id;
+          if (completed) open.classList.add("task-item__open--completed");
+        } else {
+          name = entry.habit.name;
+          open.dataset.habitOpen = "true";
+          open.dataset.habitId = entry.habit.id;
+        }
+        open.textContent = name;
+        body.appendChild(open);
+
+        const labels = document.createElement("div");
+        labels.className = "today-item__labels";
+        const type = document.createElement("span");
+        type.className = "today-item__type";
+        type.textContent = entry.type === "task" ? "Task" : "Habit";
+        const status = document.createElement("span");
+        status.className = "today-item__status";
+        status.textContent = entry.status;
+        labels.append(type, status);
+        body.appendChild(labels);
+        item.appendChild(body);
+
+        const action = document.createElement("label");
+        action.className = "today-item__completion";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = completed;
+        checkbox.disabled = completed;
+        if (entry.type === "task") {
+          checkbox.dataset.todayTaskComplete = "true";
+          checkbox.dataset.taskId = entry.task.id;
+          checkbox.setAttribute("aria-label", completed ? `${name} completed today` : `Complete task: ${name}`);
+        } else {
+          checkbox.dataset.todayHabitComplete = "true";
+          checkbox.dataset.habitId = entry.habit.id;
+          checkbox.setAttribute("aria-label", `Complete habit: ${name}`);
+        }
+        const actionText = document.createElement("span");
+        actionText.textContent = completed ? "Done" : "Complete";
+        action.append(checkbox, actionText);
+        item.appendChild(action);
+        fragment.appendChild(item);
+      }
+    }
+    todayList.replaceChildren(fragment);
+    todayList.setAttribute("aria-busy", "false");
+    renderReminders();
+  }
+
+  function showReminderStatus(message) {
+    if (reminderStatus) reminderStatus.textContent = message;
+  }
+
+  function formatReminderDue(reminder, now) {
+    const reminderDate = window.CorelinkState.dateFromLocalDateKey(reminder.dueDate);
+    const today = window.CorelinkState.localDateKey(now);
+    const tomorrowDate = new Date(now);
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = window.CorelinkState.localDateKey(tomorrowDate);
+    let dateLabel = reminder.dueDate === today
+      ? "Today"
+      : reminder.dueDate === tomorrow
+        ? "Tomorrow"
+        : reminderDate.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    if (!reminder.dueTime) return `${dateLabel} · All day`;
+    const [hour, minute] = reminder.dueTime.split(":").map(Number);
+    const time = new Date(reminderDate.getFullYear(), reminderDate.getMonth(), reminderDate.getDate(), hour, minute);
+    dateLabel += ` · ${time.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    return dateLabel;
+  }
+
+  function renderReminders() {
+    if (!reminderList) return;
+    const now = new Date();
+    const reminders = window.CorelinkState.getActiveReminders(now);
+    const fragment = document.createDocumentFragment();
+    if (reminders.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No active reminders.";
+      fragment.appendChild(empty);
+    } else {
+      for (const reminder of reminders) {
+        const item = document.createElement("article");
+        item.className = "today-reminder";
+        const information = document.createElement("div");
+        information.className = "today-reminder__information";
+        const title = document.createElement("p");
+        title.className = "today-reminder__title";
+        title.textContent = reminder.title;
+        const details = document.createElement("p");
+        details.className = "today-reminder__details";
+        const kind = document.createElement("span");
+        kind.className = "today-reminder__type";
+        kind.textContent = "Reminder";
+        const due = document.createElement("span");
+        due.textContent = formatReminderDue(reminder, now);
+        details.append(kind, due);
+        information.append(title, details);
+        const actions = document.createElement("div");
+        actions.className = "today-reminder__actions";
+        const complete = document.createElement("button");
+        complete.type = "button";
+        complete.dataset.reminderComplete = reminder.id;
+        complete.setAttribute("aria-label", `Complete reminder: ${reminder.title}`);
+        complete.textContent = "Done";
+        const dismiss = document.createElement("button");
+        dismiss.type = "button";
+        dismiss.dataset.reminderDismiss = reminder.id;
+        dismiss.setAttribute("aria-label", `Dismiss reminder: ${reminder.title}`);
+        dismiss.textContent = "Dismiss";
+        actions.append(complete, dismiss);
+        item.append(information, actions);
+        fragment.appendChild(item);
+      }
+    }
+    reminderList.replaceChildren(fragment);
+    reminderList.setAttribute("aria-busy", "false");
+    scheduleReminderExpiry();
+  }
+
+  function scheduleReminderExpiry() {
+    if (reminderExpiryTimer) window.clearTimeout(reminderExpiryTimer);
+    reminderExpiryTimer = null;
+    const now = new Date();
+    const reminders = window.CorelinkState.getActiveReminders(now);
+    if (reminders.length === 0) return;
+    const nearestExpiry = Math.min(...reminders.map(function (reminder) {
+      return window.CorelinkState.getReminderExpiry(reminder).getTime();
+    }));
+    const maxDelay = 2147483647;
+    const delay = Math.min(maxDelay, Math.max(0, nearestExpiry - now.getTime() + 20));
+    reminderExpiryTimer = window.setTimeout(function () {
+      reminderExpiryTimer = null;
+      renderToday();
+    }, delay);
+  }
+
+  async function handleReminderSubmit(event) {
+    event.preventDefault();
+    const title = reminderTitleInput.value.trim();
+    if (!title) {
+      reminderTitleInput.setCustomValidity("Enter a reminder.");
+      reminderTitleInput.reportValidity();
+      return;
+    }
+    reminderTitleInput.setCustomValidity("");
+    const reminder = {
+      dueDate: reminderDateInput.value,
+      dueTime: reminderTimeInput.value || null
+    };
+    try {
+      if (window.CorelinkState.getReminderExpiry(reminder) <= new Date()) {
+        showReminderStatus("Choose a future time for this reminder.");
+        return;
+      }
+      await window.CorelinkState.createReminder({
+        title,
+        dueDate: reminder.dueDate,
+        dueTime: reminder.dueTime
+      });
+      reminderTitleInput.value = "";
+      reminderTimeInput.value = "";
+      showReminderStatus("Reminder saved.");
+      renderToday();
+      reminderTitleInput.focus();
+    } catch (error) {
+      showReminderStatus(operationFailure(error, "Corelink could not save this reminder.", "Nothing was saved. Check browser storage and try again."));
+    }
+  }
+
+  async function handleReminderAction(event) {
+    if (!(event.target instanceof Element)) return;
+    const complete = event.target.closest("[data-reminder-complete]");
+    const dismiss = event.target.closest("[data-reminder-dismiss]");
+    const button = complete || dismiss;
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const outcome = complete
+        ? await window.CorelinkState.completeReminder(complete.dataset.reminderComplete)
+        : await window.CorelinkState.dismissReminder(dismiss.dataset.reminderDismiss);
+      if (!outcome) throw new Error("This reminder is no longer available.");
+      showReminderStatus(outcome.status === "expired"
+        ? "This reminder has expired."
+        : complete ? "Reminder completed." : "Reminder dismissed.");
+      renderToday();
+    } catch (error) {
+      showReminderStatus(operationFailure(error, "Corelink could not update this reminder.", "Nothing was saved. Check browser storage and try again."));
+      renderToday();
+    }
+  }
+
+  async function handleTodayCompletion(event) {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.checked) return;
+    const checkbox = event.target;
+    try {
+      if (checkbox.matches("[data-today-task-complete]")) {
+        const outcome = await window.CorelinkTasks.completeTask(checkbox.dataset.taskId);
+        if (!outcome) throw new Error("This task is no longer available.");
+        renderTodo();
+        renderHistory();
+      } else if (checkbox.matches("[data-today-habit-complete]")) {
+        await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
+        renderHabits();
+      } else {
+        return;
+      }
+      showStatus("");
+    } catch (error) {
+      showStatus(operationFailure(error, "Corelink could not update this item.", "Nothing was saved. Check browser storage and try again."));
+      renderToday();
+    }
+  }
+
+  function initializeToday() {
+    todayList = document.getElementById("today-list");
+    reminderForm = document.getElementById("today-reminder-form");
+    reminderTitleInput = document.getElementById("today-reminder-title");
+    reminderDateInput = document.getElementById("today-reminder-date");
+    reminderTimeInput = document.getElementById("today-reminder-time");
+    reminderStatus = document.getElementById("today-reminder-status");
+    reminderList = document.getElementById("today-reminder-list");
+    if (todayList) todayList.addEventListener("change", handleTodayCompletion);
+    syncReminderDateInput();
+    if (reminderForm) reminderForm.addEventListener("submit", handleReminderSubmit);
+    if (reminderList) reminderList.addEventListener("click", handleReminderAction);
+  }
+
+  function renderTodayUnavailable() {
+    if (todayList) {
+      todayList.textContent = "Today could not be loaded. Refresh to try again.";
+      todayList.setAttribute("aria-busy", "false");
+    }
+    if (reminderList) {
+      reminderList.textContent = "Reminders could not be loaded. Refresh to try again.";
+      reminderList.setAttribute("aria-busy", "false");
+    }
+  }
+
+  function renderTaskSection(section, groups, emptyMessage) {
+    const container = document.querySelector(`[data-task-section="${section}"]`);
+    if (!container) return;
+    const fragment = document.createDocumentFragment();
+    let hasTasks = false;
+
+    for (const priority of PRIORITIES) {
+      const tasks = groups[priority] || [];
+      if (tasks.length === 0) continue;
+      hasTasks = true;
+      const priorityGroup = document.createElement("div");
+      priorityGroup.className = "task-priority-group";
+      const heading = document.createElement("h4");
+      heading.id = `${container.id}-${priority.toLowerCase()}`;
+      heading.textContent = priority;
+      priorityGroup.appendChild(heading);
+
+      const list = document.createElement("ul");
+      list.className = "task-list";
+      list.setAttribute("aria-labelledby", heading.id);
+      for (const task of tasks) {
+        const item = document.createElement("li");
+        item.className = "task-item";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "task-item__open";
+        button.dataset.taskOpen = "true";
+        button.dataset.taskId = task.id;
+        button.setAttribute("aria-haspopup", "dialog");
+        button.setAttribute("aria-controls", "detail-dialog");
+        button.textContent = task.title;
+        if (task.recurrence && task.completedAt) {
+          button.classList.add("task-item__open--completed");
+          button.setAttribute("aria-label", `${task.title}, current occurrence completed`);
+        }
+        item.appendChild(button);
+        list.appendChild(item);
+      }
+      priorityGroup.appendChild(list);
+      fragment.appendChild(priorityGroup);
+    }
+
+    if (!hasTasks) {
+      const emptyState = document.createElement("p");
+      emptyState.className = "empty-state";
+      emptyState.textContent = emptyMessage;
+      fragment.appendChild(emptyState);
+    }
+    container.replaceChildren(fragment);
+    container.setAttribute("aria-busy", "false");
+  }
+
+  function renderTodo() {
+    const sections = window.CorelinkTasks.getSections();
+    for (const section of TASK_SECTIONS) {
+      renderTaskSection(section.key, sections[section.key], section.label);
+    }
+    renderToday();
+  }
+
+  function renderHistory() {
+    if (!taskHistoryContent) return;
+    const history = window.CorelinkTasks.getHistory();
+    const fragment = document.createDocumentFragment();
+    if (history.length === 0) {
+      const emptyState = document.createElement("p");
+      emptyState.className = "empty-state";
+      emptyState.textContent = "No completed tasks yet.";
+      fragment.appendChild(emptyState);
+    } else {
+      const list = document.createElement("ul");
+      list.className = "task-history-list";
+      list.setAttribute("aria-label", "Completed tasks");
+      for (const task of history) {
+        const item = document.createElement("li");
+        item.className = "task-history-item";
+        const title = document.createElement("span");
+        title.textContent = task.title;
+        item.appendChild(title);
+        if (task.completedAt) {
+          const time = document.createElement("time");
+          time.dateTime = task.completedAt;
+          const completedDate = new Date(task.completedAt);
+          time.textContent = Number.isNaN(completedDate.getTime())
+            ? "Completed"
+            : `Completed ${completedDate.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`;
+          item.appendChild(time);
+        }
+        list.appendChild(item);
+      }
+      fragment.appendChild(list);
+    }
+    taskHistoryContent.replaceChildren(fragment);
+  }
+
+  function formatHabitSchedule(schedule) {
+    if (schedule.type === "daily") return "Daily";
+    if (schedule.type === "weekdays") {
+      const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return `Selected weekdays: ${schedule.weekdays.map(function (day) { return names[day]; }).join(", ")}`;
+    }
+    return `Every ${schedule.intervalDays} days`;
+  }
+
+  function appendHabitCalendarDay(grid, entry) {
+    const day = document.createElement("li");
+    day.className = `habit-calendar__day habit-calendar__day--${entry.status}`;
+    day.setAttribute("aria-label", `${entry.date}: ${entry.status}`);
+    const date = window.CorelinkState.dateFromLocalDateKey(entry.date);
+    const number = document.createElement("time");
+    number.dateTime = entry.date;
+    number.textContent = String(date.getDate());
+    const mark = document.createElement("span");
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = entry.completed ? "✓" : entry.scheduled ? "○" : "–";
+    day.append(number, mark);
+    grid.appendChild(day);
+  }
+
+  function renderHabitCalendar(habit) {
+    const calendar = window.CorelinkHabits.getCalendar(habit.id);
+    const fragment = document.createDocumentFragment();
+    if (!calendar || calendar.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "Calendar starts on the habit start date.";
+      fragment.appendChild(empty);
+      habitDetailCalendar.replaceChildren(fragment);
+      return;
+    }
+
+    let monthGrid = null;
+    let monthKey = "";
+    for (const entry of calendar) {
+      const date = window.CorelinkState.dateFromLocalDateKey(entry.date);
+      const nextMonthKey = `${date.getFullYear()}-${date.getMonth()}`;
+      if (nextMonthKey !== monthKey) {
+        monthKey = nextMonthKey;
+        const month = document.createElement("section");
+        month.className = "habit-calendar__month";
+        const heading = document.createElement("h4");
+        heading.textContent = date.toLocaleDateString([], { month: "long", year: "numeric" });
+        month.appendChild(heading);
+        const weekdays = document.createElement("div");
+        weekdays.className = "habit-calendar__weekdays";
+        weekdays.setAttribute("aria-hidden", "true");
+        for (const weekday of ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]) {
+          const label = document.createElement("span");
+          label.textContent = weekday;
+          weekdays.appendChild(label);
+        }
+        month.appendChild(weekdays);
+        monthGrid = document.createElement("ol");
+        monthGrid.className = "habit-calendar__days";
+        monthGrid.setAttribute("aria-label", `Dates for ${heading.textContent}`);
+        const firstOfMonth = window.CorelinkState.dateFromLocalDateKey(
+          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-01`
+        );
+        for (let blank = 0; blank < firstOfMonth.getDay(); blank += 1) {
+          const placeholder = document.createElement("li");
+          placeholder.setAttribute("aria-hidden", "true");
+          monthGrid.appendChild(placeholder);
+        }
+        month.appendChild(monthGrid);
+        fragment.appendChild(month);
+      }
+      appendHabitCalendarDay(monthGrid, entry);
+    }
+    habitDetailCalendar.replaceChildren(fragment);
+  }
+
+  function renderHabitHistory(habit) {
+    const history = window.CorelinkHabits.getCompletionHistory(habit.id);
+    const fragment = document.createDocumentFragment();
+    if (history.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No completions yet.";
+      fragment.appendChild(empty);
+    } else {
+      const list = document.createElement("ul");
+      list.className = "habit-detail-history__list";
+      for (const dateKey of history.slice().reverse()) {
+        const item = document.createElement("li");
+        const time = document.createElement("time");
+        time.dateTime = dateKey;
+        time.textContent = window.CorelinkState.dateFromLocalDateKey(dateKey)
+          .toLocaleDateString([], { dateStyle: "medium" });
+        item.appendChild(time);
+        list.appendChild(item);
+      }
+      fragment.appendChild(list);
+    }
+    habitDetailHistory.replaceChildren(fragment);
+  }
+
+  function renderHabitDetails(habit) {
+    const startDate = window.CorelinkState.dateFromLocalDateKey(habit.startDate)
+      .toLocaleDateString([], { dateStyle: "medium" });
+    habitDetailSchedule.textContent = `${formatHabitSchedule(habit.schedule)} · Started ${startDate}`;
+    const streaks = window.CorelinkHabits.getStreaks(habit.id);
+    habitDetailStreaks.textContent = `Current streak: ${streaks.current} · Best streak: ${streaks.best}`;
+    const today = window.CorelinkState.localDateKey(new Date());
+    const status = window.CorelinkHabits.getDayStatus(habit.id, today);
+    habitDetailComplete.disabled = !status.scheduled || status.completed;
+    habitDetailComplete.textContent = status.completed
+      ? "Done today"
+      : status.scheduled ? "Complete today" : "Not scheduled today";
+    habitDetailTodayStatus.textContent = status.completed
+      ? "This habit is complete for today."
+      : status.scheduled ? "This habit is scheduled today." : "This habit is not scheduled today.";
+    renderHabitCalendar(habit);
+    renderHabitHistory(habit);
+  }
+
+  async function completeHabitFromDetails() {
+    if (!activeHabitId) return;
+    try {
+      const id = activeHabitId;
+      await window.CorelinkHabits.completeHabit(id);
+      renderHabits();
+      const updatedHabit = window.CorelinkHabits.getHabit(id);
+      if (updatedHabit) renderHabitDetails(updatedHabit);
+      returnFocusElement = [...document.querySelectorAll("[data-habit-open]")]
+        .find(function (trigger) { return trigger.dataset.habitId === id; }) || returnFocusElement;
+      detailCloseButton.focus();
+    } catch (error) {
+      habitDetailTodayStatus.textContent = operationFailure(
+        error,
+        "Corelink could not complete this habit.",
+        "The habit was not changed. Check browser storage and try again."
+      );
+    }
+  }
+
+  function renderHabit(habit, today) {
+    const article = document.createElement("article");
+    article.className = "habit-item";
+
+    const header = document.createElement("div");
+    header.className = "habit-item__header";
+    const information = document.createElement("div");
+    const name = document.createElement("h3");
+    name.className = "habit-item__name";
+    const detailTrigger = document.createElement("button");
+    detailTrigger.type = "button";
+    detailTrigger.className = "habit-item__open";
+    detailTrigger.dataset.habitOpen = "true";
+    detailTrigger.dataset.habitId = habit.id;
+    detailTrigger.setAttribute("aria-haspopup", "dialog");
+    detailTrigger.setAttribute("aria-controls", "detail-dialog");
+    detailTrigger.textContent = habit.name;
+    name.appendChild(detailTrigger);
+    information.appendChild(name);
+
+    const schedule = document.createElement("p");
+    schedule.className = "habit-item__streak";
+    schedule.textContent = formatHabitSchedule(habit.schedule);
+    information.appendChild(schedule);
+
+    const streaks = window.CorelinkHabits.getStreaks(habit.id);
+    const streak = document.createElement("p");
+    streak.className = "habit-item__streak";
+    streak.textContent = `Current streak: ${streaks.current} ${streaks.current === 1 ? "day" : "days"}`;
+    information.appendChild(streak);
+    header.appendChild(information);
+
+    const status = window.CorelinkHabits.getDayStatus(habit.id, today);
+    const completionLabel = document.createElement("label");
+    completionLabel.className = "habit-completion";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = status.completed;
+    checkbox.disabled = !status.scheduled || status.completed;
+    checkbox.dataset.habitComplete = "true";
+    checkbox.dataset.habitId = habit.id;
+    checkbox.setAttribute("aria-label", status.completed
+      ? `${habit.name} completed today`
+      : status.scheduled ? `Mark ${habit.name} complete today` : `${habit.name} is not scheduled today`);
+    const completionText = document.createElement("span");
+    completionText.textContent = status.completed
+      ? "Done today"
+      : status.scheduled ? "Complete today" : "Not scheduled";
+    completionLabel.append(checkbox, completionText);
+    header.appendChild(completionLabel);
+    article.appendChild(header);
+
+    const weekLabel = document.createElement("p");
+    weekLabel.className = "habit-item__week-label";
+    weekLabel.textContent = "Past seven days";
+    article.appendChild(weekLabel);
+
+    const week = document.createElement("ol");
+    week.className = "habit-week";
+    week.setAttribute("aria-label", `Past seven days for ${habit.name}`);
+    const todayDate = window.CorelinkState.dateFromLocalDateKey(today);
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const date = new Date(todayDate);
+      date.setDate(date.getDate() - offset);
+      const dateKey = window.CorelinkState.localDateKey(date);
+      const dayStatus = window.CorelinkHabits.getDayStatus(habit.id, dateKey);
+      const day = document.createElement("li");
+      day.className = `habit-week__day habit-week__day--${dayStatus.status}`;
+      day.setAttribute("aria-label", `${dateKey}: ${dayStatus.status}`);
+      const dayName = document.createElement("time");
+      dayName.dateTime = dateKey;
+      dayName.textContent = date.toLocaleDateString([], { weekday: "short" });
+      const mark = document.createElement("span");
+      mark.className = "habit-week__mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = dayStatus.completed ? "✓" : dayStatus.scheduled ? "○" : "–";
+      day.append(dayName, mark);
+      week.appendChild(day);
+    }
+    article.appendChild(week);
+    return article;
+  }
+
+  function renderHabits() {
+    if (!habitList) return;
+    const habits = window.CorelinkHabits.getHabits();
+    const fragment = document.createDocumentFragment();
+    if (habits.length === 0) {
+      const emptyState = document.createElement("p");
+      emptyState.className = "empty-state";
+      emptyState.textContent = "No habits yet. Add one above.";
+      fragment.appendChild(emptyState);
+    } else {
+      for (const habit of habits) {
+        fragment.appendChild(renderHabit(habit, window.CorelinkState.localDateKey(new Date())));
+      }
+    }
+    habitList.replaceChildren(fragment);
+    habitList.setAttribute("aria-busy", "false");
+    renderToday();
+  }
+
+  function renderHabitsUnavailable() {
+    if (!habitList) return;
+    habitList.textContent = "Habits could not be loaded. Refresh to try again.";
+    habitList.setAttribute("aria-busy", "false");
+  }
+
+  async function handleHabitSubmit(event) {
+    event.preventDefault();
+    const name = habitNameInput.value.trim();
+    if (!name) {
+      habitNameInput.setCustomValidity("Enter a habit name.");
+      habitNameInput.reportValidity();
+      return;
+    }
+    habitNameInput.setCustomValidity("");
+
+    const schedule = { type: habitSchedule.value };
+    if (schedule.type === "weekdays") {
+      schedule.weekdays = [...habitForm.querySelectorAll("input[name=habit-weekday]:checked")]
+        .map(function (checkbox) { return Number(checkbox.value); });
+      if (schedule.weekdays.length === 0) {
+        showHabitStatus("Choose at least one weekday.");
+        return;
+      }
+    }
+    if (schedule.type === "interval") {
+      schedule.intervalDays = Number(habitInterval.value);
+      if (!Number.isInteger(schedule.intervalDays) || schedule.intervalDays < 1) {
+        showHabitStatus("Enter a whole number of days greater than zero.");
+        return;
+      }
+    }
+
+    try {
+      await window.CorelinkHabits.createHabit({ name, schedule });
+      habitForm.reset();
+      syncHabitScheduleControls();
+      showHabitStatus("");
+      renderHabits();
+      habitNameInput.focus();
+    } catch (error) {
+      showHabitStatus(operationFailure(error, "Corelink could not save this habit.", "Nothing was saved. Check browser storage and try again."));
+    }
+  }
+
+  async function handleHabitCompletion(event) {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-habit-complete]")) return;
+    const checkbox = event.target;
+    if (!checkbox.checked) return;
+    try {
+      await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
+      showHabitStatus("");
+      renderHabits();
+    } catch (error) {
+      showHabitStatus(operationFailure(error, "Corelink could not complete this habit.", "Nothing was saved. Check browser storage and try again."));
+      renderHabits();
+    }
+  }
+
+  function syncHabitScheduleControls() {
+    if (!habitSchedule) return;
+    habitWeekdays.hidden = habitSchedule.value !== "weekdays";
+    habitIntervalField.hidden = habitSchedule.value !== "interval";
+  }
+
+  function showNoteStatus(message) {
+    if (noteSaveStatus) noteSaveStatus.textContent = message;
+  }
+
+  function renderNotes() {
+    if (!notesList) return;
+    const allNotes = window.CorelinkNotes.getNotes();
+    const query = notesSearchInput ? notesSearchInput.value.trim() : "";
+    const notes = window.CorelinkNotes.searchNotes(query);
+    const fragment = document.createDocumentFragment();
+    if (allNotes.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = "No notes yet. Start typing to capture one.";
+      fragment.appendChild(empty);
+    } else if (notes.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent = `No notes match “${query}”.`;
+      fragment.appendChild(empty);
+    } else {
+      for (const note of notes) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "note-list-item";
+        button.dataset.noteId = note.id;
+        button.setAttribute("aria-pressed", note.id === activeNoteId ? "true" : "false");
+        const title = document.createElement("span");
+        title.className = "note-list-item__title";
+        title.textContent = window.CorelinkNotes.getDisplayTitle(note);
+        const preview = document.createElement("span");
+        preview.className = "note-list-item__preview";
+        preview.textContent = note.content.trim() || "No content";
+        const metadata = document.createElement("span");
+        metadata.className = "note-list-item__meta";
+        const labels = [];
+        if (note.pinned) labels.push("Pinned");
+        if (Array.isArray(note.tags) && note.tags.length) labels.push(note.tags.join(" · "));
+        metadata.textContent = labels.join(" · ");
+        metadata.hidden = labels.length === 0;
+        button.append(title, preview, metadata);
+        fragment.appendChild(button);
+      }
+    }
+    notesList.replaceChildren(fragment);
+    notesList.setAttribute("aria-busy", "false");
+  }
+
+  function appendInlineFormatting(parent, text) {
+    const pattern = /(\*\*.+?\*\*|~~.+?~~|`[^`]+`|\*[^*]+\*)/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      }
+      const token = match[0];
+      let element;
+      let value;
+      if (token.startsWith("**")) {
+        element = document.createElement("strong");
+        value = token.slice(2, -2);
+      } else if (token.startsWith("~~")) {
+        element = document.createElement("del");
+        value = token.slice(2, -2);
+      } else if (token.startsWith("`")) {
+        element = document.createElement("code");
+        value = token.slice(1, -1);
+      } else {
+        element = document.createElement("em");
+        value = token.slice(1, -1);
+      }
+      element.textContent = value;
+      parent.appendChild(element);
+      lastIndex = pattern.lastIndex;
+    }
+    if (lastIndex < text.length || text.length === 0) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+  }
+
+  function renderNotePreview() {
+    if (!notePreview) return;
+    const fragment = document.createDocumentFragment();
+    const lines = noteContentInput.value.split(/\r?\n/);
+    lines.forEach(function (line, index) {
+      if (!line.trim()) {
+        const spacer = document.createElement("div");
+        spacer.className = "note-preview__spacer";
+        spacer.setAttribute("aria-hidden", "true");
+        fragment.appendChild(spacer);
+        return;
+      }
+      const heading = line.match(/^#{1,3}\s+(.*)$/);
+      const checklist = line.match(/^(\s*-\s+\[)([ xX])(\]\s*)(.*)$/);
+      const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+      if (checklist) {
+        const label = document.createElement("label");
+        label.className = "note-preview__checklist-item";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = checklist[2].toLowerCase() === "x";
+        checkbox.dataset.checklistLine = String(index);
+        checkbox.setAttribute("aria-label", `Toggle checklist item ${index + 1}`);
+        const itemText = document.createElement("span");
+        appendInlineFormatting(itemText, checklist[4]);
+        label.append(checkbox, itemText);
+        fragment.appendChild(label);
+      } else if (heading) {
+        const element = document.createElement("h4");
+        element.className = "note-preview__heading";
+        appendInlineFormatting(element, heading[1]);
+        fragment.appendChild(element);
+      } else {
+        const paragraph = document.createElement("p");
+        if (bullet) {
+          paragraph.className = "note-preview__bullet";
+          paragraph.appendChild(document.createTextNode("• "));
+          appendInlineFormatting(paragraph, bullet[1]);
+        } else {
+          appendInlineFormatting(paragraph, line);
+        }
+        fragment.appendChild(paragraph);
+      }
+    });
+    notePreview.replaceChildren(fragment);
+  }
+
+  function applyNoteFormat(format) {
+    const value = noteContentInput.value;
+    const start = noteContentInput.selectionStart;
+    const end = noteContentInput.selectionEnd;
+    if (format === "heading") {
+      const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+      const lineEndIndex = value.indexOf("\n", end);
+      const lineEnd = lineEndIndex < 0 ? value.length : lineEndIndex;
+      const line = value.slice(lineStart, lineEnd).replace(/^#{1,3}\s+/, "");
+      const replacement = `## ${line}`;
+      noteContentInput.value = value.slice(0, lineStart) + replacement + value.slice(lineEnd);
+      noteContentInput.setSelectionRange(lineStart + replacement.length, lineStart + replacement.length);
+    } else {
+      const markers = { bold: "**", italic: "*", strike: "~~", code: "`" };
+      const marker = markers[format];
+      if (!marker) return;
+      const selected = value.slice(start, end) || "text";
+      const replacement = `${marker}${selected}${marker}`;
+      noteContentInput.value = value.slice(0, start) + replacement + value.slice(end);
+      noteContentInput.setSelectionRange(start + marker.length, start + marker.length + selected.length);
+    }
+    noteContentInput.focus();
+    noteContentInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function addChecklistItem() {
+    const value = noteContentInput.value;
+    const start = noteContentInput.selectionStart;
+    const end = noteContentInput.selectionEnd;
+    const prefix = start > 0 && value[start - 1] !== "\n" ? "\n" : "";
+    const insertion = `${prefix}- [ ] `;
+    noteContentInput.value = value.slice(0, start) + insertion + value.slice(end);
+    const cursor = start + insertion.length;
+    noteContentInput.setSelectionRange(cursor, cursor);
+    noteContentInput.focus();
+    noteContentInput.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function handleChecklistToggle(event) {
+    if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-checklist-line]")) return;
+    const index = Number(event.target.dataset.checklistLine);
+    const lines = noteContentInput.value.split(/\r?\n/);
+    const checklist = lines[index] && lines[index].match(/^(\s*-\s+\[)([ xX])(\])(\s*.*)$/);
+    if (!checklist) {
+      renderNotePreview();
+      return;
+    }
+    lines[index] = `${checklist[1]}${event.target.checked ? "x" : " "}${checklist[3]}${checklist[4]}`;
+    noteContentInput.value = lines.join("\n");
+    scheduleNoteSave(true);
+  }
+
+  function queueNoteSave() {
+    const title = noteTitleInput.value;
+    const tags = noteTagsInput.value.split(",").map(function (tag) { return tag.trim(); }).filter(Boolean);
+    const content = noteContentInput.value;
+    const pinned = notePinButton.getAttribute("aria-pressed") === "true";
+    if (!activeNoteId && !title.trim() && !content.trim() && tags.length === 0 && !pinned) {
+      showNoteStatus("Your note will save as you type.");
+      return Promise.resolve();
+    }
+
+    const save = function () {
+      showNoteStatus("Saving…");
+      const operation = activeNoteId
+        ? window.CorelinkNotes.updateNote(activeNoteId, { title, content, tags, pinned })
+        : window.CorelinkNotes.createNote({ title, content, tags, pinned });
+      return operation.then(function (note) {
+        if (!note) throw new Error("This note could not be found.");
+        activeNoteId = note.id;
+        noteDeleteButton.hidden = false;
+        renderNotes();
+        showNoteStatus("Saved");
+      });
+    };
+
+    const pending = noteSaveQueue.then(save).then(function (note) {
+      noteSaveError = null;
+      return note;
+    }).catch(function (error) {
+      noteSaveError = error;
+      showNoteStatus(operationFailure(error, "Corelink could not save this note.", "Your previous saved note is unchanged. Check browser storage and try again."));
+      throw error;
+    });
+    noteSaveQueue = pending.catch(function () {});
+    return pending;
+  }
+
+  function scheduleNoteSave(skipPreview) {
+    if (noteSaveTimer) window.clearTimeout(noteSaveTimer);
+    if (!skipPreview) renderNotePreview();
+    showNoteStatus("Unsaved changes");
+    noteSaveTimer = window.setTimeout(function () {
+      noteSaveTimer = null;
+      queueNoteSave().catch(function () {});
+    }, 350);
+  }
+
+  async function flushNoteSave() {
+    if (noteSaveTimer) {
+      window.clearTimeout(noteSaveTimer);
+      noteSaveTimer = null;
+      await queueNoteSave();
+    } else {
+      await noteSaveQueue;
+    }
+    if (noteSaveError) throw noteSaveError;
+  }
+
+  async function openNote(id) {
+    await flushNoteSave();
+    const note = window.CorelinkNotes.getNote(id);
+    if (!note) {
+      renderNotes();
+      return;
+    }
+    activeNoteId = note.id;
+    noteTitleInput.value = note.title || "";
+    noteTagsInput.value = Array.isArray(note.tags) ? note.tags.join(", ") : "";
+    noteContentInput.value = note.content;
+    renderNotePreview();
+    notePinButton.setAttribute("aria-pressed", note.pinned ? "true" : "false");
+    notePinButton.textContent = note.pinned ? "Unpin note" : "Pin note";
+    noteDeleteButton.hidden = false;
+    showNoteStatus("Saved");
+    renderNotes();
+    noteContentInput.focus();
+  }
+
+  async function deleteCurrentNote() {
+    if (!activeNoteId) return;
+    try {
+      await flushNoteSave();
+      await window.CorelinkNotes.deleteNote(activeNoteId);
+      activeNoteId = null;
+      noteTitleInput.value = "";
+      noteTagsInput.value = "";
+      noteContentInput.value = "";
+      renderNotePreview();
+      notePinButton.setAttribute("aria-pressed", "false");
+      notePinButton.textContent = "Pin note";
+      noteDeleteButton.hidden = true;
+      showNoteStatus("Note deleted");
+      renderNotes();
+      noteTitleInput.focus();
+    } catch (error) {
+      showNoteStatus(operationFailure(error, "Corelink could not delete this note.", "The note was not deleted. Check browser storage and try again."));
+    }
+  }
+
+  function initializeNotes() {
+    notesList = document.getElementById("notes-list");
+    notesSearchInput = document.getElementById("notes-search");
+    noteTitleInput = document.getElementById("note-title");
+    noteTagsInput = document.getElementById("note-tags");
+    noteContentInput = document.getElementById("note-content");
+    notePreview = document.getElementById("note-preview");
+    noteFormatToolbar = document.querySelector(".note-format-toolbar");
+    noteAddChecklistButton = document.getElementById("note-add-checklist");
+    noteSaveStatus = document.getElementById("note-save-status");
+    noteDeleteButton = document.getElementById("note-delete");
+    notePinButton = document.getElementById("note-pin");
+    const newNoteButton = document.getElementById("note-new");
+    if (!notesList || !noteTitleInput || !noteContentInput || !noteDeleteButton) return;
+    notesSearchInput.addEventListener("input", renderNotes);
+    notesList.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-note-id]");
+      if (button) openNote(button.dataset.noteId).catch(function (error) {
+        showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
+      });
+    });
+    newNoteButton.addEventListener("click", async function () {
+      try {
+        await flushNoteSave();
+      } catch (error) {
+        showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
+        return;
+      }
+      activeNoteId = null;
+      noteTitleInput.value = "";
+      noteTagsInput.value = "";
+      noteContentInput.value = "";
+      renderNotePreview();
+      notePinButton.setAttribute("aria-pressed", "false");
+      notePinButton.textContent = "Pin note";
+      noteDeleteButton.hidden = true;
+      showNoteStatus("Your note will save as you type.");
+      renderNotes();
+      noteContentInput.focus();
+    });
+    noteTitleInput.addEventListener("input", scheduleNoteSave);
+    noteTagsInput.addEventListener("input", scheduleNoteSave);
+    noteContentInput.addEventListener("input", scheduleNoteSave);
+    noteFormatToolbar.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-note-format]");
+      if (button) applyNoteFormat(button.dataset.noteFormat);
+    });
+    noteAddChecklistButton.addEventListener("click", addChecklistItem);
+    notePreview.addEventListener("change", handleChecklistToggle);
+    renderNotePreview();
+    notePinButton.addEventListener("click", function () {
+      const pinned = notePinButton.getAttribute("aria-pressed") !== "true";
+      notePinButton.setAttribute("aria-pressed", pinned ? "true" : "false");
+      notePinButton.textContent = pinned ? "Unpin note" : "Pin note";
+      scheduleNoteSave();
+    });
+    noteDeleteButton.addEventListener("click", deleteCurrentNote);
+    window.addEventListener("pagehide", function () {
+      if (noteSaveTimer) {
+        window.clearTimeout(noteSaveTimer);
+        noteSaveTimer = null;
+        queueNoteSave().catch(function () {});
+      }
+    });
+  }
+
+  function renderNotesUnavailable() {
+    if (!notesList) return;
+    notesList.textContent = "Notes could not be loaded. Refresh to try again.";
+    notesList.setAttribute("aria-busy", "false");
+    showNoteStatus("Saved notes could not be loaded. Refresh to try again.");
+  }
+
+  function initializeHabits() {
+    habitForm = document.getElementById("habit-quick-entry");
+    habitNameInput = document.getElementById("habit-name");
+    habitEntryStatus = document.getElementById("habit-entry-status");
+    habitList = document.getElementById("habit-list");
+    habitSchedule = document.getElementById("habit-schedule");
+    habitWeekdays = document.getElementById("habit-weekdays");
+    habitIntervalField = document.getElementById("habit-interval-field");
+    habitInterval = document.getElementById("habit-interval");
+    if (!habitForm || !habitNameInput || !habitList) return;
+    habitForm.addEventListener("submit", handleHabitSubmit);
+    habitSchedule.addEventListener("change", syncHabitScheduleControls);
+    habitNameInput.addEventListener("input", function () {
+      habitNameInput.setCustomValidity("");
+      showHabitStatus("");
+    });
+    habitList.addEventListener("change", handleHabitCompletion);
+    syncHabitScheduleControls();
+  }
+
+  function renderTodoUnavailable() {
+    for (const section of TASK_SECTIONS) {
+      const container = document.querySelector(`[data-task-section="${section.key}"]`);
+      if (!container) continue;
+      const message = document.createElement("p");
+      message.className = "empty-state";
+      message.textContent = "Tasks could not be loaded. Refresh to try again.";
+      container.replaceChildren(message);
+      container.setAttribute("aria-busy", "false");
+    }
+    if (taskHistoryContent) taskHistoryContent.textContent = "History could not be loaded. Refresh to try again.";
+  }
+
+  async function handleTaskSubmit(event) {
+    event.preventDefault();
+    const title = taskTitleInput.value.trim();
+    if (!title) {
+      taskTitleInput.setCustomValidity("Enter a task title.");
+      taskTitleInput.reportValidity();
+      return;
+    }
+    taskTitleInput.setCustomValidity("");
+    try {
+      await window.CorelinkTasks.createTask({ title });
+      taskForm.reset();
+      showTaskStatus("");
+      renderTodo();
+      taskTitleInput.focus();
+    } catch (error) {
+      showTaskStatus(operationFailure(error, "Corelink could not save this task.", "Nothing was saved. Check browser storage and try again."));
+    }
+  }
+
+  function initializeTaskEntry() {
+    taskForm = document.getElementById("task-quick-entry");
+    taskTitleInput = document.getElementById("task-title");
+    taskEntryStatus = document.getElementById("task-entry-status");
+    if (!taskForm || !taskTitleInput) return;
+    taskForm.addEventListener("submit", handleTaskSubmit);
+    taskTitleInput.addEventListener("input", function () {
+      taskTitleInput.setCustomValidity("");
+    });
+  }
+
+  function refreshFixedTasks() {
+    if (!taskRefreshPromise) {
+      taskRefreshPromise = window.CorelinkTasks.refreshFixedOccurrences()
+        .finally(function () { taskRefreshPromise = null; });
+    }
+    return taskRefreshPromise;
+  }
+
+  async function refreshTasksOnResume() {
+    if (document.documentElement.dataset.appState !== "ready") return;
+    try {
+      const tasksChanged = await refreshFixedTasks();
+      if (tasksChanged) renderTodo();
+      syncReminderDateInput();
+      renderHabits();
+    } catch (error) {
+      showStatus(operationFailure(error, "Corelink could not refresh recurring tasks.", "Saved data is still available. Check browser storage and refresh to retry."));
+    }
+  }
+
+  async function startApp() {
+    appStatus = document.getElementById("app-status");
+    initializeDetailDialog();
+    initializeToday();
+    initializeTaskEntry();
+    initializeHabits();
+    initializeNotes();
+    initializeBackupControls();
+    document.documentElement.dataset.appState = "loading";
+    showStatus("Loading your saved data…");
+    try {
+      await window.CorelinkState.initialize();
+    } catch (error) {
+      document.documentElement.dataset.appState = "error";
+      showStatus(operationFailure(
+        error,
+        "Corelink could not load saved data.",
+        "Your existing browser data was left unchanged. Refresh to retry; if this continues, close other Corelink tabs."
+      ));
+      renderTodoUnavailable();
+      renderHabitsUnavailable();
+      renderTodayUnavailable();
+      renderNotesUnavailable();
+      return;
+    }
+
+    renderTodo();
+    renderHistory();
+    renderHabits();
+    renderNotes();
+    document.documentElement.dataset.appState = "ready";
+    setBackupControlsDisabled(false);
+
+    try {
+      const tasksChanged = await refreshFixedTasks();
+      if (tasksChanged) {
+        renderTodo();
+        renderHistory();
+      }
+      showStatus("");
+    } catch (error) {
+      showStatus(operationFailure(
+        error,
+        "Saved data loaded, but recurring tasks could not be refreshed.",
+        "Your saved data is still available. Check browser storage and refresh to retry."
+      ));
+    }
+  }
+
+  window.addEventListener("pageshow", refreshTasksOnResume);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) refreshTasksOnResume();
+  });
+
+  window.CorelinkApp = Object.freeze({ openDetails, closeDetails });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startApp, { once: true });
+  } else {
+    startApp();
+  }
+})();

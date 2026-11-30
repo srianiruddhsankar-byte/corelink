@@ -1,0 +1,31 @@
+# Changelog
+
+## Unreleased — Release 1 (in progress)
+
+### Added
+- Dashboard shell with four cards and the dark bento visual style (CORE-01)
+- Laptop, tablet and mobile layouts (CORE-02)
+- Browser-local storage (IndexedDB), shared state and app startup (CORE-03)
+- Reusable detail dialog (CORE-04)
+- Task records, High/Normal/Low priority and date sections (CORE-05)
+- To-do quick entry and section lists grouped by priority (CORE-06)
+- Task detail editing, regular completion History and distinct deletion (CORE-07)
+- Fixed daily, selected-weekday and every-N-days recurrence (CORE-08). Missed occurrences collapse to the current scheduled date; completed occurrences reset at the next scheduled date while their completion timestamps remain in the recurring record. Refresh runs on startup and when the page resumes.
+- Completion-based daily, selected-weekday and every-N-days recurrence, with fixed/completion mode switching that preserves the task series and completion history (CORE-09).
+- Confirmed task-detail recurrence controls for all schedules/modes, positive whole-number interval validation, and completed-occurrence display with strike-through (CORE-10).
+
+- Added habit records with daily, selected-weekday and every-N-day schedules, local-date completion history, duplicate prevention, schedule-safe history edits, calendar-day status and current/best streak calculations (CORE-11).
+
+- Built the Habits card with daily/weekday/every-N quick creation, a same-record completion checkbox, current streak and an accessible seven-day status grid (CORE-12).
+
+- Added expanded habit details with the full local-date calendar, schedule, best/current streaks, completion history and same-record completion action (CORE-13).
+- Added quick note capture with autosave, generated titles, reopening, editing and deletion (CORE-14).
+- Added optional note tags and pinning, with pinned notes sorted first (CORE-15).
+- Added safe formatted note previews, lightweight text styles and autosaving interactive checklist items (CORE-16).
+- Added live Notes search across titles, content and tags with case-insensitive matching and a no-results state (CORE-17).
+- Added a derived Today view for due-today tasks, incomplete overdue tasks and incomplete scheduled habits, with linked completion actions (CORE-18).
+- Added independent local reminders to Today with timed/date-only expiry, completion and dismissal (CORE-19).
+- Added versioned JSON export of the complete local data envelope with a clearly named download (CORE-20).
+- Added full backup validation and two-step, atomic replace-all restore with cancellation safety (CORE-21).
+- Added compact dashboard-header backup export/import controls with confirmation flow, status feedback and focus restoration (CORE-22).
+- Improved loading, empty and storage-failure feedback; preserve loaded dashboard data when recurring-task refresh fails and keep unsaved note edits in place after autosave errors (CORE-23).
