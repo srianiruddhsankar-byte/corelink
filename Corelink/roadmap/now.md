@@ -6,7 +6,7 @@
 
 ## Active task: CORE-25 — Run Release 1 integration and acceptance verification
 
-- **Status:** source and isolated domain checks pass; browser verification pending because no browser tab is connected to this session
+- **Status:** source and isolated domain checks pass; UI Polish (1/3) through (3/3) and Soft Paper visual redesign and Dashboard Hierarchy, Today & Clock (1/5) complete; browser verification pending because the preview blocks local file URLs
 - **Depends on:** CORE-01 through CORE-24. CORE-24 source audit passed; its keyboard/rendered-content browser checks remain part of this final pass.
 - **Files:** none for verification; fix only defects in their approved files, then re-verify
 - **Build:** complete the Release 1 checklist in `roadmap/next.md`; do not deploy or publish.
