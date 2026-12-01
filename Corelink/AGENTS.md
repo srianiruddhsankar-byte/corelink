@@ -1,33 +1,43 @@
-# Corelink — Codex instructions
+# Corelink: agent instructions
 
-Personal single-screen dashboard (Today, To-do, Habits, Notes). Release 1 = plain HTML/CSS/JS, data stored in the browser. Process: WORKFLOW.md.
+Corelink is a one-screen personal dashboard with exactly four cards: Today, To-do, Habits and Notes. It should be extremely simple, fast and reliable on phone, tablet and laptop. Claude plans, builds, tests and reviews. Ani decides and merges. Process: `WORKFLOW.md`.
 
 ## Each task
-- Read this file and `roadmap/now.md`. Read only the sections of `docs/architecture.md` the task touches.
-- Don't read `roadmap/next.md` or `WORKFLOW.md` in full unless the task needs it.
-- Build only the task in `roadmap/now.md`. Then report: files changed, checks run, and steps for the user to test it in the browser.
-- Wait for the user before starting the next task.
+- Read this file and `roadmap/now.md`. In `docs/architecture.md`, read only the sections the task touches.
+- Build only the active task, on its own branch, as one PR.
+- Report: files changed, tests run, and steps for Ani to test in the browser.
 
-## Rules
-- Plain HTML, CSS and JavaScript only. No framework, build step, dependency or external service.
-- Don't change scope or architecture without approval. New ideas go in `ideas/ideas.md`.
-- Bugs not fixed in this task go in `ideas/problems.md` (next free P- ID).
-- Stuck after 3 failed attempts: stop and report.
-- No git commit, push, GitHub or deploy unless the user asks.
-- Never insert user text as raw HTML (no `innerHTML` with user content).
-- Never commit secrets. `.env` stays in `.gitignore`.
+## Build order
+1. Cleanup and simplify (app to repo root, `.gitignore`, finish browser and accessibility checks, content-first cards)
+2. Supabase logins (Google and email link) with offline-first cloud sync
+3. Install to home screen (PWA) and notifications
+4. Google Calendar in Today
+5. Optional Jarvis link
+
+Don't start later steps unless Ani asks.
+
+## Stack rules
+- Plain HTML, CSS and JavaScript. No framework, no build step.
+- Only one runtime library is allowed: Supabase's official JS client. Ask before adding any other.
+- Dev-only tools (Playwright, Node test scripts) are allowed but must never ship in the app.
+- Cards talk to the storage layer, never to Supabase directly.
+- Small, clearly named files.
+
+## Safety rules
+- Never put secrets in code or chat. `.env` stays git-ignored. Commit `.env.example` with names only. Only the Supabase public anon key may appear in client code.
+- Row Level Security on every table: a user sees only their own rows.
+- Never lose data: no silent overwrites in sync, safe migrations, and export/import stays available.
+- Never insert user text as HTML (no `innerHTML` with user content).
+- Claude never merges, deploys or changes production without Ani's OK.
+- After 3 failed attempts at the same thing: stop and report.
+- New ideas go in `ideas/ideas.md`. Unfixed bugs go in `ideas/problems.md` (next free P- ID).
 
 ## Run and check
-- Run: open `index.html` in a browser.
-- Check: `node --check js/*.js`. The user tests in the browser.
+- Run: serve the folder (for example `npx serve .`) and open it in a browser.
+- Check: `node --check js/*.js`, the automated tests once they exist, and a real-browser check at laptop and phone widths with no console errors.
 
 ## Definition of done
-- The task's acceptance criteria are met
-- Checks pass and the user's browser test passes
-- No changes outside the task
-- No secrets committed
-- Docs updated
-
-## Docs
-- Keep docs short, in bullet points. Don't restate these rules in other files.
-- After each task: update `roadmap/now.md`, add features/fixes to `CHANGELOG.md`, and move finished ideas/problems to `ideas/done.md` (keep their IDs).
+- The task's "Done when" items are met
+- Tests and browser checks pass
+- No changes outside the task, and no secrets committed
+- `roadmap/now.md` and `CHANGELOG.md` updated, and finished ideas/problems moved to `ideas/done.md` (keep their IDs)
