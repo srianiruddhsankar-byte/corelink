@@ -43,9 +43,9 @@ The interaction model is explicitly **hybrid**: important information and primar
 
 ## 4. Visual design system
 
-The approved direction is **playful minimalism**: dark, colourful, clean, fun and productive. It should not feel corporate or premium. Use a dark foundation with a restrained set of bright accent colors to distinguish cards or states. Keep surfaces, borders and typography simple so the content remains prominent.
+The approved direction is a **soft paper workspace**: warm, calm and personal, with a light ivory background and clean paper-like cards. The dashboard should feel welcoming and colorful without looking corporate, generic or stark white. Keep surfaces opaque, borders subtle, shadows soft and visual noise low.
 
-**Proposed visual assumptions:** define color, spacing, radius, type and shadow values as CSS custom properties in one stylesheet; use a consistent small spacing scale and a legible system font stack; reserve saturated accents for highlights, focus, category cues and completion feedback. Avoid decorative imagery and heavy gradients unless later visual review approves them. Exact colors and tokens remain open for visual review.
+Use the four quadrant accents consistently: warm terracotta for Today, teal for To-do, soft violet for Habits and coral for Notes. Reserve these colors for small indicators, headings, selected states and relevant controls; keep text readable against light surfaces. Define colors, spacing, radius and shadows as CSS custom properties, and use a clean system font stack. Avoid wallpaper, heavy overlays, strong glass effects and decorative gradients.
 
 ## 5. Card specifications
 
@@ -97,6 +97,7 @@ Each recurring task has a recurrence mode, schedule definition, next due occurre
 Release 1 stores data in browser-local storage, with no server. Data should be structured and versioned so it can be validated, migrated and exported. Core records include tasks (including recurrence definition and current occurrence state), task history, habits and schedules, habit completion dates, notes, and temporary reminders. Keep relationships by stable IDs; Today is a derived view and should not store duplicate task or habit records.
 
 **Proposed persistence assumption:** use IndexedDB for structured local records if it can be used without adding a dependency; otherwise use a small, versioned localStorage-backed store if the MVP's expected data size remains modest. The implementation choice must preserve browser-local behavior and export/import portability.
+Small interface preferences such as the dashboard clock style may use a separate localStorage key; keep them out of the domain data envelope and its backups.
 
 Provide explicit export and import actions for a complete backup. Export a documented, versioned JSON file. Import validates the file before changing current data and reports invalid/incompatible input without partially overwriting the user's data. **Confirmed A2:** import validates a backup, reminds users to export current data, and requires explicit confirmation before replace-all; merge behavior is outside MVP. No automatic cloud backup is included.
 

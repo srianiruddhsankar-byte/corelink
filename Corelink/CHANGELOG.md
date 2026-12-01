@@ -29,3 +29,8 @@
 - Added full backup validation and two-step, atomic replace-all restore with cancellation safety (CORE-21).
 - Added compact dashboard-header backup export/import controls with confirmation flow, status feedback and focus restoration (CORE-22).
 - Improved loading, empty and storage-failure feedback; preserve loaded dashboard data when recurring-task refresh fails and keep unsaved note edits in place after autosave errors (CORE-23).
+- Refined the four-card dashboard surfaces, typography, spacing and soft quadrant accents; cards now grow with content and support a subtle glass treatment (UI Polish 1/3).
+- Moved reminder, task, habit and note creation into a shared responsive dialog opened by consistent card-level + Add buttons; guarded unsaved form input and preserved Notes autosave (UI Polish 2/3).
+- Organized Today activity and reminder rows, made To-do sections collapsible with empty groups hidden, tightened Habits and Notes density, and applied restrained quadrant accents and completed states (UI Polish 3/3).
+- Replaced the dark space-inspired styling with a warm paper palette, light cards and consistent terracotta, teal, violet and coral accents (Soft Paper visual redesign).
+- Refined card heading hierarchy and Today row density; added a local live date/time header with persistent digital and analog clock styles (Dashboard Hierarchy, Today & Clock 1/5).
