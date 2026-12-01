@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Changed
+- Roadmap reordered: known bugs and mistakes first (`roadmap/now.md`), then features from high to low priority (`roadmap/next.md`). The Release 1 task plan moved to `roadmap/archive/`.
+
 ### Added
 - Dashboard shell with four cards and the dark bento visual style (CORE-01)
 - Laptop, tablet and mobile layouts (CORE-02)

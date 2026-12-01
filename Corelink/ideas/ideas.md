@@ -1,7 +1,3 @@
 # Ideas
 
-Not approved for building. Release 2 candidates from `docs/architecture.md`.
-
-- **I-001** — Supabase private accounts and deployment
-- **I-002** — Google Calendar integration
-- **I-003** — Optional Jarvis integration
+Not yet ranked. Ranked work lives in `roadmap/next.md` (Supabase, Google Calendar and Jarvis are now NEXT-05, NEXT-07 and NEXT-08).
