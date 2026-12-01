@@ -3,7 +3,7 @@
 Fix known bugs and mistakes before any new feature. Work top to bottom, one small PR per item.
 The ranked feature list that follows is in `roadmap/next.md`.
 
-- **Before starting:** merge or close the two open PRs (#1 Claude workflow docs, #2 paper look). The fixes below build on them.
+- **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
 - **Active:** FIX-01
 
 ## Fix first
