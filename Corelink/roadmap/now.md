@@ -4,11 +4,12 @@ Fix known bugs and mistakes before any new feature. Work top to bottom, one smal
 The ranked feature list that follows is in `roadmap/next.md`.
 
 - **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
-- **Active:** FIX-01
+- **Done:** FIX-01 (two tabs no longer erase each other)
+- **Active:** FIX-02
 
 ## Fix first
 
-### FIX-01 — Two open tabs erase each other's changes
+### FIX-01 — Two open tabs erase each other's changes ✅ Done
 - **Problem:** each tab keeps its own copy of all data and saves the whole copy. With Corelink open in two tabs, saving in one silently wipes what was added in the other. (Reproduced: added a task in tab A, then one in tab B; after reload only B's task was left.)
 - **Done when:** changes made in one tab show up in the other, and nothing is lost when both tabs save.
 

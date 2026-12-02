@@ -63,23 +63,17 @@
 
     return queueWrite(async function () {
       requireEnvelope();
-      const nextEnvelope = clone(envelope);
-      const result = mutator(nextEnvelope.data);
-      if (result && typeof result.then === "function") {
-        throw new TypeError("Corelink state update functions must be synchronous.");
-      }
-      if (result === false) return false;
-      await window.CorelinkStorage.save(nextEnvelope);
-      envelope = nextEnvelope;
-      return result === undefined ? undefined : clone(result);
-    });
-  }
-
-  function save() {
-    return queueWrite(async function () {
-      requireEnvelope();
-      await window.CorelinkStorage.save(envelope);
-      return getSnapshot();
+      const outcome = await window.CorelinkStorage.update(function (data) {
+        const result = mutator(data);
+        if (result && typeof result.then === "function") {
+          throw new TypeError("Corelink state update functions must be synchronous.");
+        }
+        return result;
+      });
+      envelope = outcome.envelope;
+      if (outcome.changed) announceChange();
+      if (outcome.result === false) return false;
+      return outcome.result === undefined ? undefined : clone(outcome.result);
     });
   }
 
@@ -88,7 +82,61 @@
     return queueWrite(async function () {
       const savedEnvelope = await window.CorelinkStorage.replace(replacement);
       envelope = clone(savedEnvelope);
+      announceChange();
       return getSnapshot();
+    });
+  }
+
+  // Cross-tab sync: after each save this tab tells the others, and each other
+  // tab reloads the saved data and re-renders. Tabs never send data to each
+  // other; storage stays the single source of truth.
+  const listeners = [];
+  let channel = null;
+  try {
+    if (typeof window.BroadcastChannel === "function") {
+      channel = new window.BroadcastChannel("corelink-sync");
+      channel.onmessage = function () { reload(); };
+    }
+  } catch (error) {
+    channel = null;
+  }
+
+  function announceChange() {
+    if (!channel) return;
+    try {
+      channel.postMessage("changed");
+    } catch (error) {
+      // Other tabs still catch up when they become visible again.
+    }
+  }
+
+  function notifyListeners() {
+    for (const listener of listeners) {
+      try {
+        listener();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }
+
+  function onExternalChange(listener) {
+    if (typeof listener === "function") listeners.push(listener);
+  }
+
+  // Loads the newest saved data. Calls listeners only when it differs from
+  // what this tab already shows, so a reload is cheap and safe to repeat.
+  function reload() {
+    if (!envelope) return Promise.resolve(false);
+    return queueWrite(async function () {
+      const latest = await window.CorelinkStorage.load();
+      if (JSON.stringify(latest) === JSON.stringify(envelope)) return false;
+      envelope = clone(latest);
+      notifyListeners();
+      return true;
+    }).catch(function (error) {
+      console.error(error);
+      return false;
     });
   }
 
@@ -243,8 +291,9 @@
     getRecords,
     getRecord,
     update,
-    save,
     replace,
+    reload,
+    onExternalChange,
     createId,
     localDateKey,
     dateFromLocalDateKey,

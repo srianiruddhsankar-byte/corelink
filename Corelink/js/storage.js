@@ -268,8 +268,28 @@
     });
   }
 
-  function save(envelope) {
-    return writeEnvelope(envelope);
+  // Reads the newest saved data, applies the change and writes it back in one
+  // IndexedDB transaction. Browsers run readwrite transactions on the same
+  // store one at a time, even across tabs, so another tab's save can never be
+  // overwritten by a stale copy here.
+  function update(mutator) {
+    return runTransaction("readwrite", function (store, setResult, setError) {
+      const request = store.get(ENVELOPE_KEY);
+      request.onsuccess = function () {
+        try {
+          const envelope = validateEnvelope(request.result);
+          const result = mutator(envelope.data);
+          const changed = result !== false;
+          if (changed) {
+            validateEnvelope(envelope);
+            store.put(envelope, ENVELOPE_KEY);
+          }
+          setResult({ envelope, result, changed });
+        } catch (error) {
+          setError(error);
+        }
+      };
+    });
   }
 
   function replace(envelope) {
@@ -281,7 +301,7 @@
     createEmptyEnvelope,
     validateEnvelope,
     load,
-    save,
+    update,
     replace,
     StorageError
   });
