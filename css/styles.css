@@ -2009,3 +2009,60 @@ textarea::placeholder {
     margin-top: 0.1rem;
   }
 }
+
+/* NEXT-05b: account popup */
+.backup-controls #account-button.is-signed-in {
+  border-color: var(--color-border-strong);
+}
+
+.account-panel p {
+  margin: var(--space-4) 0 var(--space-3);
+  line-height: 1.45;
+}
+
+.account-panel button,
+.account-email-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.account-panel button {
+  cursor: pointer;
+}
+
+.account-panel button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.account-panel .account-primary {
+  border-color: var(--color-border-strong);
+  font-weight: 600;
+}
+
+.account-panel .account-or {
+  margin: var(--space-3) 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.account-email-form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.account-status {
+  margin: var(--space-4) 0 0;
+  color: var(--color-muted);
+}
+
+.account-status[hidden],
+.account-panel[hidden] {
+  display: none;
+}

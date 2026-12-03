@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Corelink</title>
     <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/vendor/supabase.js"></script>
+    <script defer src="js/config.js"></script>
+    <script defer src="js/auth.js"></script>
     <script defer src="js/storage.js"></script>
     <script defer src="js/state.js"></script>
     <script defer src="js/tasks.js"></script>
@@ -12,6 +15,7 @@
     <script defer src="js/notes.js"></script>
     <script defer src="js/cards.js"></script>
     <script defer src="js/backup.js"></script>
+    <script defer src="js/account.js"></script>
     <script defer src="js/app.js"></script>
   </head>
   <body>
@@ -26,7 +30,8 @@
             </div>
           </div>
         </div>
-        <div class="backup-controls" role="group" aria-label="Backup controls">
+        <div class="backup-controls" role="group" aria-label="Account and backup">
+          <button id="account-button" type="button" aria-haspopup="dialog" aria-controls="account-dialog">Sign in</button>
           <button id="backup-export" type="button" disabled>Export backup<span id="backup-due-hint" class="visually-hidden" hidden> (no backup in 7 days)</span></button>
           <button id="backup-import" type="button" disabled>Import backup</button>
           <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
@@ -188,6 +193,30 @@
               <button id="note-delete" type="button" hidden>Delete note</button>
             </div>
           </div>
+      </div>
+    </dialog>
+
+    <dialog id="account-dialog" class="create-dialog account-dialog" aria-labelledby="account-dialog-title">
+      <div class="create-dialog__panel">
+        <header class="create-dialog__header">
+          <h2 id="account-dialog-title">Back up and sync</h2>
+          <button id="account-dialog-close" class="create-dialog__close" type="button">Close</button>
+        </header>
+        <div id="account-signed-out" class="account-panel">
+          <p>Sign in to keep your data safe online and use it on your other devices. Corelink still works without an account.</p>
+          <button id="account-google" class="account-primary" type="button">Continue with Google</button>
+          <p class="account-or" aria-hidden="true">or</p>
+          <form id="account-email-form" class="account-email-form">
+            <label for="account-email">Email</label>
+            <input id="account-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+            <button id="account-email-submit" type="submit">Email me a sign-in link</button>
+          </form>
+        </div>
+        <div id="account-signed-in" class="account-panel" hidden>
+          <p>Signed in as <strong id="account-user"></strong>.</p>
+          <button id="account-sign-out" type="button">Sign out</button>
+        </div>
+        <p id="account-status" class="account-status" role="status" aria-live="polite" hidden></p>
       </div>
     </dialog>
 
