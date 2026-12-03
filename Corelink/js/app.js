@@ -85,9 +85,11 @@
   let noteDialogTitle;
   let noteDialogTrigger = null;
   let taskRefreshPromise = null;
+  let shownDateKey = window.CorelinkState.localDateKey(new Date());
 
   function updateDashboardClock() {
     const now = new Date();
+    checkForNewDay(now);
     if (dashboardClockDate) {
       dashboardClockDate.textContent = now.toLocaleDateString([], {
         weekday: "short",
@@ -1921,6 +1923,28 @@
     }
   }
 
+  // The date changed while the page was open (midnight, or waking from sleep):
+  // refresh recurring tasks and redraw every card that depends on "today".
+  function checkForNewDay(now) {
+    const dateKey = window.CorelinkState.localDateKey(now);
+    if (dateKey === shownDateKey) return;
+    if (document.documentElement.dataset.appState !== "ready") return;
+    shownDateKey = dateKey;
+    refreshForNewDay();
+  }
+
+  async function refreshForNewDay() {
+    try {
+      await refreshFixedTasks();
+    } catch (error) {
+      showStatus(operationFailure(error, "Corelink could not refresh recurring tasks.", "Saved data is still available. Check browser storage and refresh to retry."));
+    }
+    syncReminderDateInput();
+    renderTodo();
+    renderHistory();
+    renderHabits();
+  }
+
   // Another tab saved: show the newest data. Open editors keep what you typed.
   function renderAfterExternalChange() {
     if (document.documentElement.dataset.appState !== "ready") return;
@@ -1963,6 +1987,7 @@
     renderHistory();
     renderHabits();
     renderNotes();
+    shownDateKey = window.CorelinkState.localDateKey(new Date());
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
     setBackupControlsDisabled(false);
@@ -1984,6 +2009,7 @@
   }
 
   window.addEventListener("pageshow", refreshTasksOnResume);
+  window.addEventListener("focus", updateDashboardClock);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
     window.CorelinkState.reload();
