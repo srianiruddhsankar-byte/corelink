@@ -5,6 +5,7 @@ The ranked feature list that follows is in `roadmap/next.md`.
 
 - **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
 - **Done:** FIX-01 (two tabs no longer erase each other)
+- **Done:** FIX-07 (cards show their items, popups instead of scrolling)
 - **Active:** FIX-02
 
 ## Fix first
@@ -12,6 +13,10 @@ The ranked feature list that follows is in `roadmap/next.md`.
 ### FIX-01 — Two open tabs erase each other's changes ✅ Done
 - **Problem:** each tab keeps its own copy of all data and saves the whole copy. With Corelink open in two tabs, saving in one silently wipes what was added in the other. (Reproduced: added a task in tab A, then one in tab B; after reload only B's task was left.)
 - **Done when:** changes made in one tab show up in the other, and nothing is lost when both tabs save.
+
+### FIX-07 — Cards hide their items, so you have to scroll ✅ Done
+- **Problem:** the cards showed only a count ("1 active task"). The real items sat on a long page below, and "add note" opened an editor further down, so you had to scroll. The whole point of Corelink is one screen with no scrolling.
+- **Done when:** each card lists its items inside the card (as many as fit, then "+N more"); clicking a card opens its full list in a popup like the Add popup; adding or opening a note opens a note popup; the page never scrolls at laptop, tablet or phone sizes.
 
 ### FIX-02 — No undo for common mistakes
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.

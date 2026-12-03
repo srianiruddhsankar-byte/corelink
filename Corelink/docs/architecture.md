@@ -34,12 +34,12 @@ Possible later additions are Supabase-backed private accounts and deployment, Go
 
 The dashboard opens directly to the single-screen workspace. All four cards remain present; users do not navigate to separate module pages. A bento grid gives the cards differing space while preserving clear visual grouping.
 
-- **Laptop/desktop:** fit the dashboard to the viewport with no overall page scrolling. A card may scroll internally when its content exceeds its available space. Keep the most useful controls and current items visible before overflow.
-- **Tablet/mobile:** reflow cards into a readable narrow layout and allow normal page scrolling. Controls remain usable with touch and keyboard input; content must not require a fixed desktop width.
-- **Proposed responsive assumption:** use CSS grid with a wide multi-column arrangement at laptop widths, then reduce columns and ultimately stack cards as available width shrinks. Exact breakpoints and card proportions are visual tuning decisions for implementation, not product behavior.
+- **Every size (laptop, tablet, phone):** the dashboard fits the screen with no page scrolling (Ani, 2026-12-03). The four cards share the space below the header in a 2×2 grid.
+- **Card content:** each card lists its current items, showing as many as fit and a "+N more" button for the rest (`js/cards.js`). Ticking a checkbox in a card completes that task, habit or reminder.
+- **Full lists:** clicking a card (or its heading, or "+N more") opens that card's full list in a popup styled like the Add popup. Notes open in their own note popup. A popup may scroll inside itself; the page never does.
 - Provide visible focus states, semantic headings and labels, and adequate contrast. Completion, deletion and recurrence state must not be conveyed by color alone.
 
-The interaction model is explicitly **hybrid**: important information and primary actions remain visible on the dashboard cards, while clicking an item reveals secondary details in an overlay or expandable panel. These details stay in the dashboard context; there are no separate module pages. No onboarding or account flow is required for Release 1.
+The interaction model is explicitly **hybrid**: important information and primary actions remain visible on the dashboard cards, while clicking a card or an item reveals details in a popup. These details stay in the dashboard context; there are no separate module pages. No onboarding or account flow is required for Release 1.
 
 ## 4. Visual design system
 
@@ -115,6 +115,7 @@ Corelink/
 │   └── styles.css         # Design tokens, bento layout, responsive and state styles
 ├── js/
 │   ├── app.js             # Startup, event wiring and dashboard coordination
+│   ├── cards.js           # Item lists inside the four cards, fitted to the space
 │   ├── state.js           # In-memory state and derived Today view
 │   ├── tasks.js           # Task and recurrence rules
 │   ├── habits.js          # Habit schedules, streaks and completion history
