@@ -8,11 +8,14 @@ Corelink is a one-screen personal dashboard with exactly four cards: Today, To-d
 - Report: files changed, tests run, and steps for Ani to test in the browser.
 
 ## Build order
-1. Cleanup and simplify (app to repo root, `.gitignore`, finish browser and accessibility checks, content-first cards)
-2. Supabase logins (Google and email link) with offline-first cloud sync
-3. Install to home screen (PWA) and notifications
-4. Google Calendar in Today
-5. Optional Jarvis link
+Full order and details: `roadmap/now.md` (fixes and setup chores), then `roadmap/next.md` (features, with specs in `docs/specs/`).
+1. Fixes and cleanup (no-scroll cards, undo, midnight refresh, app to repo root, `.gitignore`, browser and accessibility checks, small tests, backup reminder)
+2. Ani's setup chores: Supabase project, Google sign-in, Vercel previews and settings (Claude writes the guides)
+3. Dashboard features from Ani's specs: detail views, To-do and History, habit tracker, Notes workspace, animations
+4. Supabase logins (Google and email link) with offline-first cloud sync
+5. Install to home screen (PWA) and notifications
+6. Google Calendar in Today
+7. Optional Jarvis link
 
 Don't start later steps unless Ani asks.
 
