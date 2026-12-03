@@ -6,12 +6,13 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
 - **Done:** FIX-01 (two tabs no longer erase each other, PR #4)
 - **Done:** FIX-07 (cards show their items, popups instead of scrolling, PR #5)
-- **Active:** FIX-02, then FIX-03, FIX-05, FIX-06, FIX-04
+- **Done:** FIX-02 (undo: untick and delete habits, restore tasks)
+- **Active:** FIX-03, then FIX-05, FIX-06, FIX-04
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
-2. FIX-02 — Undo: untick habit, delete habit, restore finished task
+2. ✅ FIX-02 — Undo: untick habit, delete habit, restore finished task (done)
 3. FIX-03 — Today refreshes at midnight
 4. FIX-05 — Repo and docs tidy-up
 5. FIX-06 — Keyboard and phone checks, small automated tests
@@ -31,7 +32,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done when:** each card lists its items inside the card (as many as fit, then "+N more"); clicking a card opens its full list in a popup like the Add popup; adding or opening a note opens a note popup; the page never scrolls at laptop, tablet or phone sizes.
 - **Note:** Ani confirmed on 2026-12-03 that detail views stay popups, not separate pages; the feature specs follow that.
 
-### FIX-02 — No undo for common mistakes
+### FIX-02 — No undo for common mistakes ✅ Done
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.
 - **Done when:** you can untick today's habit, delete a habit (with a confirm), and restore a task from History.
 

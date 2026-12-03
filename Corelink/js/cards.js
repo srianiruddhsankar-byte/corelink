@@ -119,9 +119,9 @@
       const id = isTask ? entry.task.id : entry.habit.id;
       row.append(
         createCheckbox(
-          completed ? `${name} done today` : `Complete ${isTask ? "task" : "habit"}: ${name}`,
+          completed ? `${name} done today${isTask ? "" : ", uncheck to undo"}` : `Complete ${isTask ? "task" : "habit"}: ${name}`,
           completed,
-          completed,
+          isTask && completed,
           isTask ? { todayTaskComplete: "true", taskId: id } : { todayHabitComplete: "true", habitId: id }
         ),
         createOpenButton(name, isTask ? { taskOpen: "true", taskId: id } : { habitOpen: "true", habitId: id })
@@ -171,9 +171,9 @@
       const row = createRow(status.completed ? "preview-item--done" : "");
       row.append(
         createCheckbox(
-          status.completed ? `${habit.name} done today` : status.scheduled ? `Complete habit: ${habit.name}` : `${habit.name} is not scheduled today`,
+          status.completed ? `${habit.name} done today, uncheck to undo` : status.scheduled ? `Complete habit: ${habit.name}` : `${habit.name} is not scheduled today`,
           status.completed,
-          !status.scheduled || status.completed,
+          !status.scheduled && !status.completed,
           { habitComplete: "true", habitId: habit.id }
         ),
         createOpenButton(habit.name, { habitOpen: "true", habitId: habit.id })

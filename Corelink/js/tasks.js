@@ -354,6 +354,21 @@
     return removed;
   }
 
+  // Moves a finished one-off task from History back to the To-do list.
+  async function restoreTask(id) {
+    let restored = null;
+    await window.CorelinkState.update(function (data) {
+      const index = data.taskHistory.findIndex(function (task) { return task.id === id; });
+      if (index < 0) return false;
+      const task = { ...data.taskHistory[index], completedAt: null, updatedAt: new Date().toISOString() };
+      data.taskHistory.splice(index, 1);
+      data.tasks.push(task);
+      restored = clone(task);
+      return true;
+    });
+    return restored;
+  }
+
   function isActive(task) {
     return Boolean(task.recurrence) || !task.completedAt;
   }
@@ -480,6 +495,7 @@
     updateTask,
     completeTask,
     deleteTask,
+    restoreTask,
     refreshFixedOccurrences,
     getTask,
     getHistory,
