@@ -12,7 +12,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-06 (keyboard and phone checks, small tests)
 - **Done:** FIX-04 (backup reminder)
 - **Done:** SETUP-01 to 03 (Supabase project, Google sign-in, Vercel), 2026-12-03
-- **This list is finished.** Next work comes from `roadmap/next.md`, starting with NEXT-09.
+- **This list is finished.** Next work comes from `roadmap/next.md`, starting with NEXT-05 (logins and sync), then NEXT-09.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
