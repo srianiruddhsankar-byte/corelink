@@ -140,6 +140,39 @@
     return outcome;
   }
 
+  async function uncompleteHabit(id, date) {
+    const dateKey = date instanceof Date
+      ? window.CorelinkState.localDateKey(date)
+      : normalizeDate(date || window.CorelinkState.localDateKey(new Date()));
+    let outcome = null;
+    await window.CorelinkState.update(function (data) {
+      const habit = data.habits.find(function (record) { return record.id === id; });
+      if (!habit) return false;
+      const completionDates = normalizeCompletionDates(habit.completionDates);
+      if (!completionDates.includes(dateKey)) {
+        outcome = { status: "not-completed", habit: clone(habit) };
+        return false;
+      }
+      habit.completionDates = completionDates.filter(function (day) { return day !== dateKey; });
+      habit.updatedAt = new Date().toISOString();
+      outcome = { status: "uncompleted", habit: clone(habit) };
+      return true;
+    });
+    return outcome;
+  }
+
+  async function deleteHabit(id) {
+    let removed = false;
+    await window.CorelinkState.update(function (data) {
+      const index = data.habits.findIndex(function (habit) { return habit.id === id; });
+      if (index < 0) return false;
+      data.habits.splice(index, 1);
+      removed = true;
+      return true;
+    });
+    return removed;
+  }
+
   function addDays(dateKey, amount) {
     const date = window.CorelinkState.dateFromLocalDateKey(dateKey);
     date.setDate(date.getDate() + amount);
@@ -281,6 +314,8 @@
     createHabit,
     updateHabit,
     completeHabit,
+    uncompleteHabit,
+    deleteHabit,
     getHabits,
     getHabit,
     getDayStatus,

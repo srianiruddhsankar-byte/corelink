@@ -556,6 +556,9 @@
     if (taskCompleteButton) taskCompleteButton.addEventListener("click", completeCurrentTask);
     if (taskDeleteButton) taskDeleteButton.addEventListener("click", deleteCurrentTask);
     if (habitDetailComplete) habitDetailComplete.addEventListener("click", completeHabitFromDetails);
+    const habitDeleteButton = document.getElementById("habit-detail-delete");
+    if (habitDeleteButton) habitDeleteButton.addEventListener("click", deleteHabitFromDetails);
+    if (taskHistoryContent) taskHistoryContent.addEventListener("click", restoreTaskFromHistory);
     if (repeatType) repeatType.addEventListener("change", syncRepeatControls);
     if (taskDetailForm) taskDetailForm.addEventListener("input", function () {
       showTaskDetailStatus("");
@@ -772,7 +775,7 @@
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = completed;
-        checkbox.disabled = completed;
+        checkbox.disabled = completed && entry.type === "task";
         if (entry.type === "task") {
           checkbox.dataset.todayTaskComplete = "true";
           checkbox.dataset.taskId = entry.task.id;
@@ -780,7 +783,7 @@
         } else {
           checkbox.dataset.todayHabitComplete = "true";
           checkbox.dataset.habitId = entry.habit.id;
-          checkbox.setAttribute("aria-label", `Complete habit: ${name}`);
+          checkbox.setAttribute("aria-label", completed ? `${name} completed today, uncheck to undo` : `Complete habit: ${name}`);
         }
         const actionText = document.createElement("span");
         actionText.textContent = completed ? "Done" : "Complete";
@@ -939,10 +942,15 @@
   }
 
   async function handleTodayCompletion(event) {
-    if (!(event.target instanceof HTMLInputElement) || !event.target.checked) return;
+    if (!(event.target instanceof HTMLInputElement)) return;
     const checkbox = event.target;
     try {
-      if (checkbox.matches("[data-today-task-complete]")) {
+      if (checkbox.matches("[data-today-habit-complete]") && !checkbox.checked) {
+        await window.CorelinkHabits.uncompleteHabit(checkbox.dataset.habitId);
+        renderHabits();
+      } else if (!checkbox.checked) {
+        return;
+      } else if (checkbox.matches("[data-today-task-complete]")) {
         const outcome = await window.CorelinkTasks.completeTask(checkbox.dataset.taskId);
         if (!outcome) throw new Error("This task is no longer available.");
         renderTodo();
@@ -1065,7 +1073,13 @@
         item.className = "task-history-item";
         const title = document.createElement("span");
         title.textContent = task.title;
-        item.appendChild(title);
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.className = "task-history-item__restore";
+        restore.dataset.restoreTask = task.id;
+        restore.textContent = "Restore";
+        restore.setAttribute("aria-label", `Restore ${task.title} to To-do`);
+        item.append(title, restore);
         if (task.completedAt) {
           const time = document.createElement("time");
           time.dateTime = task.completedAt;
@@ -1080,6 +1094,19 @@
       fragment.appendChild(list);
     }
     taskHistoryContent.replaceChildren(fragment);
+  }
+
+  async function restoreTaskFromHistory(event) {
+    const button = event.target instanceof Element && event.target.closest("[data-restore-task]");
+    if (!button) return;
+    try {
+      const task = await window.CorelinkTasks.restoreTask(button.dataset.restoreTask);
+      renderTodo();
+      renderHistory();
+      if (!task) showStatus("This task is no longer in History.");
+    } catch (error) {
+      showStatus(operationFailure(error, "Corelink could not restore this task.", "Nothing was changed. Check browser storage and try again."));
+    }
   }
 
   function formatHabitSchedule(schedule) {
@@ -1191,9 +1218,9 @@
     habitDetailStreaks.textContent = `Current streak: ${streaks.current} · Best streak: ${streaks.best}`;
     const today = window.CorelinkState.localDateKey(new Date());
     const status = window.CorelinkHabits.getDayStatus(habit.id, today);
-    habitDetailComplete.disabled = !status.scheduled || status.completed;
+    habitDetailComplete.disabled = !status.scheduled && !status.completed;
     habitDetailComplete.textContent = status.completed
-      ? "Done today"
+      ? "Undo today"
       : status.scheduled ? "Complete today" : "Not scheduled today";
     habitDetailTodayStatus.textContent = status.completed
       ? "This habit is complete for today."
@@ -1206,7 +1233,9 @@
     if (!activeHabitId) return;
     try {
       const id = activeHabitId;
-      await window.CorelinkHabits.completeHabit(id);
+      const status = window.CorelinkHabits.getDayStatus(id);
+      if (status && status.completed) await window.CorelinkHabits.uncompleteHabit(id);
+      else await window.CorelinkHabits.completeHabit(id);
       renderHabits();
       const updatedHabit = window.CorelinkHabits.getHabit(id);
       if (updatedHabit) renderHabitDetails(updatedHabit);
@@ -1216,8 +1245,25 @@
     } catch (error) {
       habitDetailTodayStatus.textContent = operationFailure(
         error,
-        "Corelink could not complete this habit.",
+        "Corelink could not update this habit.",
         "The habit was not changed. Check browser storage and try again."
+      );
+    }
+  }
+
+  async function deleteHabitFromDetails() {
+    if (!activeHabitId) return;
+    const habit = window.CorelinkHabits.getHabit(activeHabitId);
+    if (!habit || !window.confirm(`Delete "${habit.name}" and its whole history? This can't be undone.`)) return;
+    try {
+      await window.CorelinkHabits.deleteHabit(habit.id);
+      closeDetails();
+      renderHabits();
+    } catch (error) {
+      habitDetailTodayStatus.textContent = operationFailure(
+        error,
+        "Corelink could not delete this habit.",
+        "The habit was not deleted. Check browser storage and try again."
       );
     }
   }
@@ -1261,11 +1307,11 @@
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = status.completed;
-    checkbox.disabled = !status.scheduled || status.completed;
+    checkbox.disabled = !status.scheduled && !status.completed;
     checkbox.dataset.habitComplete = "true";
     checkbox.dataset.habitId = habit.id;
     checkbox.setAttribute("aria-label", status.completed
-      ? `${habit.name} completed today`
+      ? `${habit.name} completed today, uncheck to undo`
       : status.scheduled ? `Mark ${habit.name} complete today` : `${habit.name} is not scheduled today`);
     const completionText = document.createElement("span");
     completionText.textContent = status.completed
@@ -1375,13 +1421,13 @@
   async function handleHabitCompletion(event) {
     if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-habit-complete]")) return;
     const checkbox = event.target;
-    if (!checkbox.checked) return;
     try {
-      await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
+      if (checkbox.checked) await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
+      else await window.CorelinkHabits.uncompleteHabit(checkbox.dataset.habitId);
       showHabitStatus("");
       renderHabits();
     } catch (error) {
-      showHabitStatus(operationFailure(error, "Corelink could not complete this habit.", "Nothing was saved. Check browser storage and try again."));
+      showHabitStatus(operationFailure(error, "Corelink could not update this habit.", "Nothing was saved. Check browser storage and try again."));
       renderHabits();
     }
   }
