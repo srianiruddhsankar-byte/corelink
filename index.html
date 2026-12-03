@@ -27,7 +27,7 @@
           </div>
         </div>
         <div class="backup-controls" role="group" aria-label="Backup controls">
-          <button id="backup-export" type="button" disabled>Export backup</button>
+          <button id="backup-export" type="button" disabled>Export backup<span id="backup-due-hint" class="visually-hidden" hidden> (no backup in 7 days)</span></button>
           <button id="backup-import" type="button" disabled>Import backup</button>
           <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
         </div>

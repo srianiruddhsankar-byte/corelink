@@ -242,6 +242,15 @@
     showNoteStatus("Backup restored");
   }
 
+  function updateBackupReminder() {
+    if (!backupExportButton) return;
+    const due = window.CorelinkBackup.isBackupDue(new Date());
+    backupExportButton.classList.toggle("is-due", due);
+    backupExportButton.title = due ? "No backup in the last 7 days. Export one to keep your data safe." : "";
+    const hint = document.getElementById("backup-due-hint");
+    if (hint) hint.hidden = !due;
+  }
+
   function initializeBackupControls() {
     backupExportButton = document.getElementById("backup-export");
     backupImportButton = document.getElementById("backup-import");
@@ -253,6 +262,7 @@
       try {
         const fileName = window.CorelinkBackup.downloadBackup();
         showStatus("Backup downloaded: " + fileName);
+        updateBackupReminder();
       } catch (error) {
         showStatus(error && error.message ? error.message : "Corelink could not export a backup.");
       }
@@ -1991,6 +2001,7 @@
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
     setBackupControlsDisabled(false);
+    updateBackupReminder();
 
     try {
       const tasksChanged = await refreshFixedTasks();
@@ -2014,6 +2025,7 @@
     if (document.hidden) return;
     window.CorelinkState.reload();
     refreshTasksOnResume();
+    updateBackupReminder();
   });
 
   window.CorelinkApp = Object.freeze({ openDetails, closeDetails });
