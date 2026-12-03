@@ -14,6 +14,7 @@
 - Roadmap reordered: known bugs and mistakes first (`roadmap/now.md`), then features from high to low priority (`roadmap/next.md`). The Release 1 task plan moved to `roadmap/archive/`.
 
 ### Added
+- Small dev-only test set (FIX-06): `tests/logic.test.js` checks task recurrence and habit streaks with a fixed date, and `tests/smoke.test.js` checks keyboard use, focus return, safe text, reload and no page scroll at laptop, tablet and phone sizes. Shared helpers live in `tests/helpers.js`.
 - Dashboard shell with four cards and the dark bento visual style (CORE-01)
 - Laptop, tablet and mobile layouts (CORE-02)
 - Browser-local storage (IndexedDB), shared state and app startup (CORE-03)

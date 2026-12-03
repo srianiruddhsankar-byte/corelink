@@ -9,7 +9,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-02 (undo: untick and delete habits, restore tasks)
 - **Done:** FIX-03 (Today refreshes at midnight)
 - **Done:** FIX-05 (repo and docs tidy-up)
-- **Active:** FIX-06, then FIX-04
+- **Done:** FIX-06 (keyboard and phone checks, small tests)
+- **Active:** FIX-04
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
@@ -17,7 +18,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 2. ✅ FIX-02 — Undo: untick habit, delete habit, restore finished task (done)
 3. ✅ FIX-03 — Today refreshes at midnight (done)
 4. ✅ FIX-05 — Repo and docs tidy-up (done)
-5. FIX-06 — Keyboard and phone checks, small automated tests
+5. ✅ FIX-06 — Keyboard and phone checks, small automated tests (done)
 6. FIX-04 — Backup reminder until cloud sync exists
 7. SETUP-01 — Create the Supabase project (Ani)
 8. SETUP-02 — Set up Google sign-in (Ani)
@@ -46,9 +47,19 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Problem:** the app sits in a `Corelink/` subfolder; `_to_delete/` was committed; there is no `.gitignore` even though the rules rely on one to keep secrets out; `js/storage.js` still carries old localStorage migration code (P-001); `docs/architecture.md` rules out logins, Supabase and Vercel, and docs disagree on which tasks are done.
 - **Done when:** app files live at the repo root, `_to_delete/` is gone, `.gitignore` exists, P-001 is decided, and the docs match the current plan (Supabase allowed, paper look, Claude workflow).
 
-### FIX-06 — Finish the checks and add tests
+### FIX-06 — Finish the checks and add tests ✅ Done
 - **Problem:** the keyboard, phone-size and reload checks from the old plan (CORE-24/25) were never finished, and there are no automated tests, so recurrence and streak logic was only checked by hand.
 - **Done when:** a small dev-only test set (Node unit tests for recurrence and streaks, a Playwright smoke test at laptop and phone widths) runs and passes, and the CORE-24/25 checklist is ticked.
+- **Checklist (all pass, checked by the tests at 1280×800, 820×1180 and 390×844):**
+  - [x] Exactly four cards, and the page never scrolls
+  - [x] Tab reaches the Add buttons and card headings, with a visible focus ring
+  - [x] Enter opens popups, Escape closes them, and focus goes back to the button that opened them
+  - [x] The Add popup puts the cursor in the title field
+  - [x] Typed HTML in tasks and notes shows as text and never runs
+  - [x] Tasks, habits and notes survive a reload
+  - [x] Recurrence (daily, weekdays, every N days, after-completion, missed days) and streaks are right in a non-UTC time zone
+  - [x] No console errors
+- **Run:** `node tests/logic.test.js` and `node tests/smoke.test.js` from the repo root (needs Playwright).
 
 ### FIX-04 — Backup nudge until cloud sync exists
 - **Problem:** data lives only in this browser. Losing the phone or clearing the browser loses everything; the only protection is pressing Export by hand.
