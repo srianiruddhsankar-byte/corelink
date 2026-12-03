@@ -1,0 +1,232 @@
+(function () {
+  "use strict";
+
+  // Short item lists shown inside the four dashboard cards.
+  // Each list shows as many items as fit; the rest are counted in "+N more".
+  // Clicks and ticks are handled by app.js through the data-* attributes set here.
+
+  const PRIORITIES = ["High", "Normal", "Low"];
+  const CARD_NAMES = ["today", "todo", "habits", "notes"];
+  const cards = {};
+  let resizeObserver = null;
+
+  function getCard(name) {
+    if (!cards[name]) {
+      const list = document.getElementById(`${name}-preview`);
+      const more = document.querySelector(`[data-card-more="${name}"]`);
+      if (!list || !more) return null;
+      cards[name] = { list, more };
+      if (resizeObserver) resizeObserver.observe(list);
+    }
+    return cards[name];
+  }
+
+  function createRow(className) {
+    const row = document.createElement("li");
+    row.className = `preview-item${className ? ` ${className}` : ""}`;
+    return row;
+  }
+
+  function createCheckbox(label, checked, disabled, data) {
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "preview-item__check";
+    checkbox.checked = checked;
+    checkbox.disabled = disabled;
+    checkbox.setAttribute("aria-label", label);
+    Object.assign(checkbox.dataset, data);
+    return checkbox;
+  }
+
+  function createOpenButton(text, data) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preview-item__open";
+    button.setAttribute("aria-haspopup", "dialog");
+    button.textContent = text;
+    Object.assign(button.dataset, data);
+    return button;
+  }
+
+  function createTag(text, className) {
+    const tag = document.createElement("span");
+    tag.className = `preview-item__tag${className ? ` ${className}` : ""}`;
+    tag.textContent = text;
+    return tag;
+  }
+
+  function fit(name) {
+    const card = getCard(name);
+    if (!card) return;
+    const items = [...card.list.querySelectorAll(":scope > .preview-item")];
+    items.forEach(function (item) { item.hidden = false; });
+    card.more.hidden = true;
+    if (card.list.clientHeight === 0 || card.list.scrollHeight <= card.list.clientHeight + 1) return;
+
+    card.more.hidden = false;
+    let hiddenCount = 0;
+    for (let index = items.length - 1; index >= 0; index -= 1) {
+      if (card.list.scrollHeight <= card.list.clientHeight + 1) break;
+      items[index].hidden = true;
+      hiddenCount += 1;
+    }
+    if (hiddenCount === 0) {
+      card.more.hidden = true;
+      return;
+    }
+    card.more.textContent = hiddenCount === items.length
+      ? `Show ${hiddenCount} ${hiddenCount === 1 ? "item" : "items"}`
+      : `+${hiddenCount} more`;
+  }
+
+  function show(name, rows, emptyText) {
+    const card = getCard(name);
+    if (!card) return;
+    if (rows.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "preview-empty";
+      empty.textContent = emptyText;
+      rows = [empty];
+    }
+    card.list.replaceChildren(...rows);
+    card.list.setAttribute("aria-busy", "false");
+    fit(name);
+  }
+
+  function showMessage(name, message) {
+    show(name, [], message);
+  }
+
+  function formatShortDate(dateKey) {
+    const date = window.CorelinkState.dateFromLocalDateKey(dateKey);
+    return date.toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+
+  function formatTime(time) {
+    const [hour, minute] = time.split(":").map(Number);
+    return new Date(2000, 0, 1, hour, minute).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  // entries: [{ type: "task" | "habit", task, habit, status, completed }] from app.js
+  function renderToday(entries, reminders) {
+    const open = [];
+    const done = [];
+    for (const entry of entries) {
+      const isTask = entry.type === "task";
+      const name = isTask ? entry.task.title : entry.habit.name;
+      const completed = isTask ? Boolean(entry.task.recurrence && entry.task.completedAt) : Boolean(entry.completed);
+      const row = createRow(completed ? "preview-item--done" : "");
+      const id = isTask ? entry.task.id : entry.habit.id;
+      row.append(
+        createCheckbox(
+          completed ? `${name} done today` : `Complete ${isTask ? "task" : "habit"}: ${name}`,
+          completed,
+          completed,
+          isTask ? { todayTaskComplete: "true", taskId: id } : { todayHabitComplete: "true", habitId: id }
+        ),
+        createOpenButton(name, isTask ? { taskOpen: "true", taskId: id } : { habitOpen: "true", habitId: id })
+      );
+      if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
+      else if (!isTask) row.appendChild(createTag("Habit"));
+      (completed ? done : open).push(row);
+    }
+    for (const reminder of reminders) {
+      const row = createRow("preview-item--reminder");
+      const title = document.createElement("span");
+      title.className = "preview-item__text";
+      title.textContent = reminder.title;
+      row.append(
+        createCheckbox(`Complete reminder: ${reminder.title}`, false, false, { reminderComplete: reminder.id }),
+        title,
+        createTag(reminder.dueTime ? formatTime(reminder.dueTime) : "Reminder")
+      );
+      open.push(row);
+    }
+    show("today", open.concat(done), "Nothing due today.");
+  }
+
+  // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
+  function renderTodo(sections) {
+    const rows = [];
+    const labels = { overdue: "Overdue", today: "Today" };
+    for (const section of ["overdue", "today", "upcoming", "noDueDate"]) {
+      for (const priority of PRIORITIES) {
+        for (const task of (sections[section] && sections[section][priority]) || []) {
+          const completed = Boolean(task.recurrence && task.completedAt);
+          const row = createRow(completed ? "preview-item--done" : "");
+          row.appendChild(createOpenButton(task.title, { taskOpen: "true", taskId: task.id }));
+          if (priority === "High") row.appendChild(createTag("High", "preview-item__tag--accent"));
+          const due = labels[section] || (task.dueDate ? formatShortDate(task.dueDate) : "");
+          if (due) row.appendChild(createTag(due, section === "overdue" ? "preview-item__tag--alert" : ""));
+          rows.push(row);
+        }
+      }
+    }
+    show("todo", rows, "No tasks yet.");
+  }
+
+  function renderHabits(habits, today) {
+    const rows = habits.map(function (habit) {
+      const status = window.CorelinkHabits.getDayStatus(habit.id, today);
+      const row = createRow(status.completed ? "preview-item--done" : "");
+      row.append(
+        createCheckbox(
+          status.completed ? `${habit.name} done today` : status.scheduled ? `Complete habit: ${habit.name}` : `${habit.name} is not scheduled today`,
+          status.completed,
+          !status.scheduled || status.completed,
+          { habitComplete: "true", habitId: habit.id }
+        ),
+        createOpenButton(habit.name, { habitOpen: "true", habitId: habit.id })
+      );
+      const streak = window.CorelinkHabits.getStreaks(habit.id).current;
+      if (streak > 0) row.appendChild(createTag(`${streak}-day streak`));
+      else if (!status.scheduled) row.appendChild(createTag("Not today"));
+      return row;
+    });
+    show("habits", rows, "No habits yet.");
+  }
+
+  function renderNotes(notes) {
+    const rows = notes.map(function (note) {
+      const row = createRow("preview-item--note");
+      const button = createOpenButton("", { noteId: note.id });
+      const title = document.createElement("span");
+      title.className = "preview-item__title";
+      title.textContent = window.CorelinkNotes.getDisplayTitle(note);
+      button.appendChild(title);
+      if (note.title && note.title.trim()) {
+        const snippet = document.createElement("span");
+        snippet.className = "preview-item__snippet";
+        snippet.textContent = note.content.replace(/\s+/g, " ").trim();
+        button.appendChild(snippet);
+      }
+      row.appendChild(button);
+      if (note.pinned) row.appendChild(createTag("Pinned", "preview-item__tag--accent"));
+      return row;
+    });
+    show("notes", rows, "No notes yet.");
+  }
+
+  function initialize() {
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(function (entries) {
+        for (const entry of entries) {
+          const name = CARD_NAMES.find(function (key) { return cards[key] && cards[key].list === entry.target; });
+          if (name) fit(name);
+        }
+      });
+    } else {
+      window.addEventListener("resize", function () { CARD_NAMES.forEach(fit); });
+    }
+    CARD_NAMES.forEach(getCard);
+  }
+
+  window.CorelinkCards = Object.freeze({
+    initialize,
+    renderToday,
+    renderTodo,
+    renderHabits,
+    renderNotes,
+    showMessage
+  });
+})();

@@ -33,16 +33,18 @@
   box-sizing: border-box;
 }
 
+/* The dashboard always fits the screen: the header takes what it needs and
+   the four cards share the rest. Long lists open in popups instead. */
 body {
-  display: grid;
-  grid-template-rows: auto auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
   margin: 0;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(0.75rem, 2.5vw, 2rem);
   background: var(--color-background);
   color: var(--color-text);
   font-family: inherit;
@@ -50,9 +52,10 @@ body {
 }
 
 .app-header {
+  flex: 0 0 auto;
   width: 100%;
   max-width: 76rem;
-  margin: 0 auto var(--space-6);
+  margin: 0 auto clamp(0.75rem, 2vw, 1.5rem);
 }
 
 .app-header__row {
@@ -216,10 +219,10 @@ h2 {
 
 .dashboard {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(18rem, auto));
-  align-items: start;
-  gap: var(--space-4);
+  grid-template-rows: repeat(2, minmax(8rem, 1fr));
+  gap: clamp(0.6rem, 1.5vw, 1rem);
   width: 100%;
   max-width: 76rem;
   min-height: 0;
@@ -229,10 +232,13 @@ h2 {
 .card {
   --card-accent: var(--color-today);
 
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  min-height: 18rem;
-  overflow-wrap: anywhere;
+  min-height: 0;
+  overflow: hidden;
   padding: var(--card-padding);
+  cursor: pointer;
   border: 1px solid var(--color-border);
   border-top: 2px solid var(--card-accent);
   border-radius: var(--radius-card);
@@ -497,57 +503,25 @@ textarea::placeholder {
   outline-offset: 3px;
 }
 
-@media (max-width: 900px) {
-  body {
-    grid-template-rows: auto auto;
-    height: auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  .dashboard {
-    grid-template-rows: none;
-    grid-auto-rows: minmax(14rem, auto);
-    min-height: auto;
-    align-content: start;
-  }
-
-  .card {
-    min-height: 14rem;
-    overflow: visible;
-  }
-}
-
 @media (max-width: 600px) {
+  :root {
+    --card-padding: 0.75rem;
+    --radius-card: 1rem;
+  }
+
   .app-header__row {
-    align-items: stretch;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .app-header__identity {
+    flex: 1 1 auto;
     justify-content: space-between;
     gap: var(--space-2);
-    flex-wrap: wrap;
-  }
-
-  .header-clock {
-    gap: 0.4rem;
   }
 
   .header-clock__date {
     font-size: 0.78rem;
-  }
-
-  .header-clock__analog {
-    width: 2rem;
-    height: 2rem;
-  }
-
-  .clock-style-toggle button {
-    min-height: 2.1rem;
-    padding-inline: 0.4rem;
   }
 
   .backup-controls {
@@ -556,23 +530,13 @@ textarea::placeholder {
 
   .backup-controls button {
     flex: 1;
+    min-height: 2.25rem;
+    padding-block: 0.2rem;
+    font-size: 0.85rem;
   }
 
-  body {
-    padding: var(--space-4);
-  }
-
-  .app-header {
-    margin-bottom: var(--space-4);
-  }
-
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(14rem, auto);
-  }
-
-  .card {
-    padding: var(--card-padding);
+  h2 {
+    font-size: 1.05rem;
   }
 }
 
@@ -811,10 +775,11 @@ textarea::placeholder {
 
 .card__header {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .card__header h2 {
@@ -1721,4 +1686,270 @@ textarea::placeholder {
   border-radius: var(--radius-control);
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+/* Card headings open the card's popup. */
+.card-heading-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.card__open-indicator {
+  color: var(--color-muted);
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.card-heading-button:hover .card__open-indicator {
+  opacity: 1;
+}
+
+/* Items shown inside each card. Only as many as fit are shown. */
+.card-preview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preview-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0 0.15rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.preview-item[hidden] {
+  display: none;
+}
+
+.preview-item:last-child {
+  border-bottom: 0;
+}
+
+.preview-item__check {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--card-accent);
+  cursor: pointer;
+}
+
+.preview-item__check:disabled {
+  cursor: default;
+}
+
+.preview-item__open,
+.preview-item__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.35rem 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-item__open {
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preview-item__open:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--card-accent);
+  text-underline-offset: 0.2em;
+}
+
+.preview-item--done .preview-item__open {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.preview-item__title {
+  font-weight: 600;
+}
+
+.preview-item__snippet {
+  margin-left: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.9em;
+}
+
+.preview-item__tag {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-item__tag--alert {
+  color: var(--color-today);
+  font-weight: 650;
+}
+
+.preview-item__tag--accent {
+  color: var(--card-accent);
+  font-weight: 600;
+}
+
+.preview-empty {
+  color: var(--color-muted);
+}
+
+.card-more {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  min-height: 2rem;
+  margin-top: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--card-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-more[hidden] {
+  display: none;
+}
+
+/* Card popups (full lists) and the note popup reuse the Add popup look. */
+.quadrant-dialog,
+.note-dialog {
+  width: min(42rem, calc(100% - 2rem));
+}
+
+.detail-page {
+  padding: var(--space-6);
+}
+
+.detail-page[hidden] {
+  display: none;
+}
+
+.detail-page__header {
+  margin-bottom: var(--space-4);
+}
+
+.detail-page__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.detail-page__section + .today-reminders {
+  margin-top: var(--space-6);
+}
+
+.detail-page h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.quadrant-dialog .notes-list {
+  max-height: none;
+}
+
+.note-dialog .note-editor {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 600px) {
+  .card-add {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0.2rem;
+  }
+
+  .card .card-add span + span {
+    display: none;
+  }
+
+  .card__open-indicator {
+    display: none;
+  }
+
+  .preview-item {
+    min-height: 2.5rem;
+    font-size: 0.92rem;
+  }
+
+  .preview-item__tag:not(.preview-item__tag--alert),
+  .preview-item__snippet {
+    display: none;
+  }
+
+  .detail-page {
+    padding: var(--space-4);
+  }
+
+  .quadrant-dialog,
+  .note-dialog {
+    width: 100%;
+  }
+}
+
+/* Short screens (phone held sideways): tighter cards so items still show. */
+@media (max-height: 500px) {
+  :root {
+    --card-padding: 0.6rem 0.8rem;
+  }
+
+  body {
+    padding: 0.6rem 0.9rem;
+  }
+
+  .app-header {
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: 1.4rem;
+  }
+
+  .backup-controls button,
+  .card-add,
+  .card-heading-button {
+    min-height: 2.1rem;
+  }
+
+  .card__header {
+    margin-bottom: 0.2rem;
+  }
+
+  .preview-item {
+    min-height: 2.1rem;
+  }
+
+  .card-more {
+    min-height: 1.8rem;
+    margin-top: 0.1rem;
+  }
 }
