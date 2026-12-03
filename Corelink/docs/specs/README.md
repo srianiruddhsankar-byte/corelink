@@ -13,5 +13,6 @@ They are **ranked features, not fixes**: build them only after everything in `ro
 
 ## How to use a spec
 - Each spec ended with "Implement directly". The repo rules still apply: one small PR per task (about 300 changed lines), so split a spec into several tasks in `roadmap/next.md` first and get Ani's OK on the split.
-- Read the "Open questions" box at the top of each spec before building. Some parts disagree with the current design and need Ani's decision.
+- **Detail views are popups, not separate pages** (Ani, 2026-12-03). Read every "page" in the specs as "popup".
+- Read the notes box at the top of each spec before building. It lists what to keep from fixes already shipped.
 - The no-scroll rule wins where a spec is unclear: the dashboard is one screen with no page scrolling (Ani, 2026-12-03).

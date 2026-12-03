@@ -29,7 +29,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 ### FIX-07 — Cards hide their items, so you have to scroll ✅ Done (PR #5)
 - **Problem:** the cards showed only a count ("1 active task"). The real items sat on a long page below, and "add note" opened an editor further down, so you had to scroll. The whole point of Corelink is one screen with no scrolling.
 - **Done when:** each card lists its items inside the card (as many as fit, then "+N more"); clicking a card opens its full list in a popup like the Add popup; adding or opening a note opens a note popup; the page never scrolls at laptop, tablet or phone sizes.
-- **Note:** feature spec 2/5 (NEXT-09) asks for dedicated detail *pages* instead of popups. That is an open question for Ani, recorded in `docs/specs/quadrant-detail-views.md`. FIX-07 shipped as popups; they stay until Ani decides.
+- **Note:** Ani confirmed on 2026-12-03 that detail views stay popups, not separate pages; the feature specs follow that.
 
 ### FIX-02 — No undo for common mistakes
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.

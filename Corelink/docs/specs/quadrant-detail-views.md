@@ -1,11 +1,9 @@
-# Spec 2/5 — Quadrant detail views
+# Spec 2/5 — Quadrant detail views (as popups)
 
 **Roadmap:** NEXT-09 · **Depends on:** FIX-07 (done, PR #5) · **Status:** not started
 
-> **Open question for Ani (decide before building):**
-> This spec asks for a *dedicated page* per quadrant. PR #5 (FIX-07) opens each quadrant's full list in a *popup* instead, which matches what Ani asked for on 2026-12-03 ("clicking a card opens a detail popup, like the Add popup"). `docs/architecture.md` also still says "no separate module pages".
-> Options: (a) keep popups and make them roomy enough to meet this spec, (b) switch to full-screen detail pages, (c) popups on laptop, full-screen views on phone.
-> Don't change `docs/architecture.md` or the PR #5 behavior until Ani picks one. Specs 3/5, 4/5 and 5/5 build on whichever is chosen.
+> **Decided by Ani (2026-12-03): popups, not separate pages.**
+> Wherever this spec says "page" or "dedicated page", build it as a roomy popup opened from the card, like the ones FIX-07 (PR #5) added. There are no separate pages or routes, which matches `docs/architecture.md`. Specs 3/5, 4/5 and 5/5 follow the same rule (for example, To-do History is a view inside the To-do popup).
 
 Implement the ability to click into each of the four dashboard quadrants: Today, To-do, Habits and Notes.
 
@@ -61,7 +59,7 @@ The Notes quadrant should open a dedicated note-taking workspace.
 - Ensure returning to the dashboard does not lose data or state unnecessarily.
 
 ## Done when (Claude's summary for the roadmap)
-- Every quadrant opens its detail view by clicking the card (not by clicking a checkbox or item control), and there is one obvious, consistent way back.
+- Every quadrant opens its detail popup by clicking the card (not by clicking a checkbox or item control), and there is one obvious, consistent way back.
 - Each detail view meets its section above, using the same storage layer as the cards (no copied data).
-- Works with keyboard, touch and mouse at laptop and phone widths; the back action (and the browser Back button, if pages are chosen) returns to the dashboard without losing anything.
-- Suggested split: (1) shared detail-view shell and navigation, (2) Today + To-do views, (3) Habits + Notes views.
+- Works with keyboard, touch and mouse at laptop and phone widths; closing the popup (close button, Escape, or tapping outside) returns to the dashboard without losing anything.
+- Suggested split: (1) shared roomy popup shell and close behavior, (2) Today + To-do views, (3) Habits + Notes views.
