@@ -64,7 +64,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 ### FIX-04 — Backup nudge until cloud sync exists ✅ Done
 - **Problem:** data lives only in this browser. Losing the phone or clearing the browser loses everything; the only protection is pressing Export by hand.
-- **Done when:** the header gently reminds you to export if you haven't in 7 days. Removed once cloud sync (NEXT-05) ships.
+- **Done when:** the header gently reminds you to export if you haven't in 7 days. Since NEXT-05c it only shows while signed out; signed in, sync is the backup.
 - **How it works:** after 7 days without an export, the Export button turns the Today colour with a small dot (hover title and screen-reader text say why). Exporting clears it. A new browser starts its 7 days on first visit. Test: `node tests/backup-reminder.test.js`.
 - **Why last among fixes:** it is a stopgap; the tidy-up and tests protect the app more. Still worth doing because logins (NEXT-05) need Ani's setup chores first.
 

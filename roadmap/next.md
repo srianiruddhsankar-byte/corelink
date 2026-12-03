@@ -6,7 +6,7 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 1. **NEXT-05 — Online data and logins (Supabase)** ← in progress. Moved first (Ani, 2026-12-03): Ani wants automatic backup instead of the manual reminder. Google and email-link sign-in, private data per person (Row Level Security), offline-first sync that never silently overwrites. Data survives a lost phone. Three PRs:
    - ✅ **05a — Database** (PR #14): `supabase/migrations/001_records.sql` (one `records` table, RLS, tombstones, versioned `sync_push`). Ani runs it in the Supabase SQL editor.
    - ✅ **05b — Sign-in:** Supabase JS client, `js/config.js` with the public URL and publishable key, Google and email-link sign-in in a popup. The app still works signed out.
-   - **05c — Sync:** offline-first sync through the storage layer, conflict copies instead of overwrites, then remove the backup reminder. Test with two accounts.
+   - ✅ **05c — Sync:** offline-first sync through the storage layer, conflict copies instead of overwrites, then remove the backup reminder. Test with two accounts.
 2. **NEXT-09 — Quadrant detail views** ([spec 2/5](../docs/specs/quadrant-detail-views.md)). Click any card to open a roomier popup for Today, To-do, Habits or Notes, with one clear way to close it. Popups, not separate pages (Ani, 2026-12-03).
 3. **NEXT-10 — To-do organization and History** ([spec 3/5](../docs/specs/todo-organization-history.md)). Colored Overdue / Today / Upcoming / No due date sections on the card; History moves to its own view with search, date filter and paging. Replaces NEXT-01.
 4. **NEXT-02 — Repeating tasks: polish.** Make repeat settings simple to set and easy to read on the card.

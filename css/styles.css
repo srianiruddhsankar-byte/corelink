@@ -2066,3 +2066,12 @@ textarea::placeholder {
 .account-panel[hidden] {
   display: none;
 }
+
+.account-sync {
+  color: var(--color-muted);
+}
+
+.backup-controls #account-button.has-sync-problem {
+  border-color: var(--color-today);
+  color: var(--color-today);
+}
