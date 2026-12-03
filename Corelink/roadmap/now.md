@@ -7,13 +7,14 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-01 (two tabs no longer erase each other, PR #4)
 - **Done:** FIX-07 (cards show their items, popups instead of scrolling, PR #5)
 - **Done:** FIX-02 (undo: untick and delete habits, restore tasks)
-- **Active:** FIX-03, then FIX-05, FIX-06, FIX-04
+- **Done:** FIX-03 (Today refreshes at midnight)
+- **Active:** FIX-05, then FIX-06, FIX-04
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
 2. ✅ FIX-02 — Undo: untick habit, delete habit, restore finished task (done)
-3. FIX-03 — Today refreshes at midnight
+3. ✅ FIX-03 — Today refreshes at midnight (done)
 4. FIX-05 — Repo and docs tidy-up
 5. FIX-06 — Keyboard and phone checks, small automated tests
 6. FIX-04 — Backup reminder until cloud sync exists
@@ -36,7 +37,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.
 - **Done when:** you can untick today's habit, delete a habit (with a confirm), and restore a task from History.
 
-### FIX-03 — Today goes stale at midnight
+### FIX-03 — Today goes stale at midnight ✅ Done
 - **Problem:** if the page stays open past midnight, the clock shows the new day but Today, To-do sections and recurring tasks still show yesterday until you switch tabs.
 - **Done when:** the cards refresh on their own when the date changes.
 

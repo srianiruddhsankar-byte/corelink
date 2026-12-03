@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Fixed
+- Today, To-do and Habits now refresh on their own when the date changes: at midnight with the page open, and when you come back to the tab or wake the device on a later day (FIX-03, P-004).
 - Common mistakes can now be undone: untick today's habit (on the cards or with "Undo today" in its popup), delete a habit after a confirm, and restore a finished task from History with its "Restore" button (FIX-02, P-003).
 - Two open tabs no longer erase each other's changes. Each save now reads the newest saved data and applies its change in one storage transaction, and other open tabs refresh on their own (FIX-01, P-002).
 - The dashboard fits the screen with no scrolling on laptop, tablet and phone. Each card now lists its items (as many as fit, then "+N more"); clicking a card opens its full list in a popup, and adding or opening a note opens a note popup instead of a section further down the page (FIX-07).
