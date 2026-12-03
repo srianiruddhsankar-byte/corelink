@@ -1,0 +1,18 @@
+# Secrets: only .env.example (names, no values) is committed
+.env
+.env.*
+!.env.example
+
+# Dev tools and local folders
+node_modules/
+test-results/
+playwright-report/
+pr-test/
+pr*-test/
+
+# OS and editor files
+.DS_Store
+*.swp
+.vscode/
+.idea/
+.vercel

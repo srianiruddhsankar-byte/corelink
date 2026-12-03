@@ -1,6 +1,6 @@
 # Corelink — Stage 2: MVP Design
 
-**Status:** Approved (Stage 2). Implementation in progress — see `roadmap/now.md`.
+**Status:** Release 1 (local-only) is built. Current work and the plan after it: `roadmap/now.md`, then `roadmap/next.md`. Look: light "soft paper" theme.
 
 ## 1. Goal and product shape
 
@@ -24,11 +24,11 @@ The product is a single-screen dashboard with exactly four cards: **Today**, **T
 - Browser-local persistence, plus user-triggered export and import of backups.
 - Plain HTML, CSS and JavaScript, without a framework or build step. Small, clearly named files; MIT license.
 
-Release 1 excludes authentication, hosted storage, deployment setup, external integrations and AI.
+Release 1 itself has no logins or cloud storage. The app is hosted on Vercel (free tier).
 
-### Release 2 — future scope only
+### After Release 1 — planned (see `roadmap/next.md`)
 
-Possible later additions are Supabase-backed private accounts and deployment, Google Calendar integration, and optional Jarvis integration. These are compatibility considerations, not Release 1 features or commitments. Their exact behavior, data sharing, permissions and rollout require a later design decision.
+In order: Supabase logins (Google and email link) with offline-first cloud sync and Row Level Security; install to home screen (PWA) and notifications; Google Calendar in Today; an optional "Connect Jarvis" key. Supabase's official JS client is the one allowed runtime library.
 
 ## 3. Dashboard, layout and interaction model
 
@@ -109,7 +109,7 @@ Use plain HTML, CSS and JavaScript with no framework, build step or unnecessary 
 Proposed small-file structure:
 
 ```text
-Corelink/
+(repo root)
 ├── index.html             # Single dashboard document and four card containers
 ├── css/
 │   └── styles.css         # Design tokens, bento layout, responsive and state styles
@@ -120,18 +120,22 @@ Corelink/
 │   ├── tasks.js           # Task and recurrence rules
 │   ├── habits.js          # Habit schedules, streaks and completion history
 │   ├── notes.js           # Note creation, title fallback and editing
-│   ├── storage.js         # Versioned local persistence and migrations
+│   ├── storage.js         # Versioned local persistence (IndexedDB)
 │   └── backup.js          # Export, validation and import
 ├── docs/
-│   └── architecture.md    # Stage 2 design specification
+│   ├── architecture.md    # Design specification
+│   └── specs/             # Ani's feature specs
+├── roadmap/               # now.md (fixes), next.md (features)
+├── ideas/                 # ideas, problems (P-IDs), done
+├── tests/                 # Dev-only tests, never shipped
 └── LICENSE                # MIT license
 ```
 
-This is a proposed organization, not a requirement to create every file now. The MVP should avoid abstractions that add complexity without supporting an identified need. If a later backend is approved, keep UI-facing domain operations distinct from the local storage adapter so a Supabase adapter can be introduced without coupling cards to a vendor API.
+This is a proposed organization, not a requirement to create every file now. The MVP should avoid abstractions that add complexity without supporting an identified need. For Supabase, keep UI-facing domain operations distinct from the local storage adapter so a Supabase adapter can be introduced without coupling cards to a vendor API.
 
 ## 9. Future compatibility
 
-- **Supabase/private accounts:** Release 1 has no identity or remote sync. A future design may add private accounts and hosted persistence. The data model should use stable IDs and explicit ownership boundaries so records can later be associated with an account. Authentication, authorization rules, sync conflicts, migration and deployment remain Release 2 design work.
+- **Supabase/private accounts:** Release 1 has no identity or remote sync. Planned next: private accounts and cloud sync on Supabase (NEXT-05). The data model should use stable IDs and explicit ownership boundaries so records can later be associated with an account. Sync must never silently overwrite data; every table uses Row Level Security.
 - **Google Calendar:** no calendar reads or writes in Release 1. Keep task/reminder dates explicit and avoid treating a browser-local record as a calendar event. Later integration requires user-controlled authorization, event mapping and duplicate/conflict behavior to be designed.
 - **Optional Jarvis:** no AI in Release 1. Future integration must be optional, clearly scoped and separately approved; no personal data should be sent to an AI service by default. Define consent and data handling before implementation.
 - Do not add paid services or unnecessary dependencies to enable hypothetical future scope.
@@ -144,10 +148,10 @@ Render user-entered text as text, not executable markup. Validate imported data 
 
 ## 11. Acceptance criteria
 
-Stage 2 design is complete when the document is reviewed and approved. When implementation is later authorized, the MVP should satisfy these observable outcomes:
+Release 1 (the local-only MVP) satisfies these observable outcomes:
 
 1. Opening the app lands on one dashboard containing exactly Today, To-do, Habits and Notes, with no homepage, sidebar, menu or separate module page.
-2. At laptop size, the full dashboard fits the viewport without page scrolling; overflow can be handled inside a card. At tablet/mobile sizes, cards reflow and the page can scroll without clipping usable controls.
+2. At laptop size, the full dashboard fits the viewport without page scrolling; overflow can be handled inside a card. At tablet and phone sizes the page also never scrolls; long lists open in popups.
 3. To-do presents Overdue, Today, Upcoming and No due date sections; each section orders tasks High, Normal and Low. Priority options are High, Normal and Low, and clicking a task opens its details for editing.
 4. A task can be added quickly with only a title, with details optional; it can be edited and deleted.
 5. Completing a regular task removes it from the active list and preserves it in History. Completing it from Today updates the same record.
@@ -162,7 +166,7 @@ Stage 2 design is complete when the document is reviewed and approved. When impl
 
 ## 12. Explicit exclusions
 
-The following are outside Release 1: homepage, sidebar, menus, separate module pages, additional dashboard cards, authentication, multi-user/team features, cloud sync, Supabase, hosted deployment, Google Calendar, Jarvis/AI, paid services, required external dependencies, framework/build tooling, calendar event management, note attachments and collaboration. Stage 3 task breakdown and all implementation work are also excluded until Stage 2 is reviewed and approved.
+Never in scope: homepage, sidebar, menus, separate module pages, additional dashboard cards, team/shared features, paid services, framework/build tooling, note attachments and collaboration. Logins, cloud sync, notifications, Google Calendar and Jarvis are planned later (see `roadmap/next.md`), not part of Release 1.
 
 ## 13. Assumptions and open decisions
 

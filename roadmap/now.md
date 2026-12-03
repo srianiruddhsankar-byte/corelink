@@ -8,14 +8,15 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-07 (cards show their items, popups instead of scrolling, PR #5)
 - **Done:** FIX-02 (undo: untick and delete habits, restore tasks)
 - **Done:** FIX-03 (Today refreshes at midnight)
-- **Active:** FIX-05, then FIX-06, FIX-04
+- **Done:** FIX-05 (repo and docs tidy-up)
+- **Active:** FIX-06, then FIX-04
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
 2. ✅ FIX-02 — Undo: untick habit, delete habit, restore finished task (done)
 3. ✅ FIX-03 — Today refreshes at midnight (done)
-4. FIX-05 — Repo and docs tidy-up
+4. ✅ FIX-05 — Repo and docs tidy-up (done)
 5. FIX-06 — Keyboard and phone checks, small automated tests
 6. FIX-04 — Backup reminder until cloud sync exists
 7. SETUP-01 — Create the Supabase project (Ani)
@@ -41,7 +42,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Problem:** if the page stays open past midnight, the clock shows the new day but Today, To-do sections and recurring tasks still show yesterday until you switch tabs.
 - **Done when:** the cards refresh on their own when the date changes.
 
-### FIX-05 — Repo and docs tidy-up
+### FIX-05 — Repo and docs tidy-up ✅ Done
 - **Problem:** the app sits in a `Corelink/` subfolder; `_to_delete/` was committed; there is no `.gitignore` even though the rules rely on one to keep secrets out; `js/storage.js` still carries old localStorage migration code (P-001); `docs/architecture.md` rules out logins, Supabase and Vercel, and docs disagree on which tasks are done.
 - **Done when:** app files live at the repo root, `_to_delete/` is gone, `.gitignore` exists, P-001 is decided, and the docs match the current plan (Supabase allowed, paper look, Claude workflow).
 
@@ -70,5 +71,5 @@ None of these change the app. They are accounts and settings only Ani can create
 
 ### SETUP-03 — Finish Vercel setup
 - **Why:** Vercel deploys `main` on merge, but there are no PR previews, so every unmerged PR has to be tested by copying files to Ani's Mac. Logins will also need the Supabase settings on Vercel.
-- **Steps (outline):** check the Vercel project is linked to the GitHub repo through the Vercel GitHub app so each PR gets a preview link; after FIX-05 moves the app to the repo root, set the Vercel root directory to match; add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables (or a small public config file, decided in NEXT-05); add the Vercel preview and production URLs to Supabase's redirect list.
+- **Steps (outline):** check the Vercel project is linked to the GitHub repo through the Vercel GitHub app so each PR gets a preview link; after FIX-05 moves the app to the repo root, set the Vercel root directory to blank (done with FIX-05); add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables (or a small public config file, decided in NEXT-05); add the Vercel preview and production URLs to Supabase's redirect list.
 - **Done when:** a PR shows a Vercel preview link, production still deploys from `main`, and the Supabase values are in Vercel.

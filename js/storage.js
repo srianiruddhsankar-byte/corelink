@@ -5,7 +5,6 @@
   const DATABASE_VERSION = 1;
   const STORE_NAME = "state";
   const ENVELOPE_KEY = "current";
-  const LEGACY_STORAGE_KEY = "corelink.data";
   const CURRENT_VERSION = 1;
   const REQUIRED_COLLECTIONS = ["tasks", "taskHistory", "habits", "notes", "reminders"];
 
@@ -202,43 +201,6 @@
     });
   }
 
-  function readLegacyEnvelope() {
-    let legacyStorage;
-    try {
-      legacyStorage = window.localStorage;
-    } catch (cause) {
-      throw new StorageError(
-        "migration_unavailable",
-        "Corelink could not read its previous browser data; the original was left untouched.",
-        cause
-      );
-    }
-
-    let serialized;
-    try {
-      serialized = legacyStorage.getItem(LEGACY_STORAGE_KEY);
-    } catch (cause) {
-      throw new StorageError(
-        "migration_unavailable",
-        "Corelink could not read its previous browser data; the original was left untouched.",
-        cause
-      );
-    }
-    if (serialized === null) return null;
-
-    let envelope;
-    try {
-      envelope = JSON.parse(serialized);
-    } catch (cause) {
-      throw new StorageError(
-        "corrupt_data",
-        "Corelink previous data is not valid JSON. The original data was left untouched.",
-        cause
-      );
-    }
-    return validateEnvelope(envelope);
-  }
-
   function load() {
     return runTransaction("readwrite", function (store, setResult, setError) {
       const request = store.get(ENVELOPE_KEY);
@@ -246,7 +208,7 @@
         try {
           const needsInitialization = request.result === undefined;
           const storedEnvelope = needsInitialization
-            ? (readLegacyEnvelope() || createEmptyEnvelope())
+            ? createEmptyEnvelope()
             : request.result;
           const validatedEnvelope = validateEnvelope(storedEnvelope);
           if (needsInitialization) store.put(validatedEnvelope, ENVELOPE_KEY);

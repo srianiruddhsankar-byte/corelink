@@ -1,5 +1,5 @@
 # Claude instructions
 
-Repo rules live in AGENTS.md (the app is in `Corelink/` until the cleanup task moves it to the root).
+Repo rules live in AGENTS.md.
 
-@Corelink/AGENTS.md
+@AGENTS.md
