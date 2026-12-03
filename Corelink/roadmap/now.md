@@ -1,12 +1,24 @@
 # Now
 
-Fix known bugs and mistakes before any new feature. Work top to bottom, one small PR per item.
-The ranked feature list that follows is in `roadmap/next.md`.
+Fixes and chores come first: make the app as efficient and reliable as possible before any new feature (Ani, 2026-12-03). Work top to bottom, one small PR per item.
+New features wait in `roadmap/next.md` until this whole list is done. Their full specs are in `docs/specs/`.
 
 - **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
-- **Done:** FIX-01 (two tabs no longer erase each other)
-- **Done:** FIX-07 (cards show their items, popups instead of scrolling)
-- **Active:** FIX-02
+- **Done:** FIX-01 (two tabs no longer erase each other, PR #4)
+- **Done:** FIX-07 (cards show their items, popups instead of scrolling, PR #5)
+- **Active:** FIX-02, then FIX-03, FIX-05, FIX-06, FIX-04
+- **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
+
+## Order at a glance
+1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
+2. FIX-02 — Undo: untick habit, delete habit, restore finished task
+3. FIX-03 — Today refreshes at midnight
+4. FIX-05 — Repo and docs tidy-up
+5. FIX-06 — Keyboard and phone checks, small automated tests
+6. FIX-04 — Backup reminder until cloud sync exists
+7. SETUP-01 — Create the Supabase project (Ani)
+8. SETUP-02 — Set up Google sign-in (Ani)
+9. SETUP-03 — Finish Vercel setup (Ani)
 
 ## Fix first
 
@@ -14,9 +26,10 @@ The ranked feature list that follows is in `roadmap/next.md`.
 - **Problem:** each tab keeps its own copy of all data and saves the whole copy. With Corelink open in two tabs, saving in one silently wipes what was added in the other. (Reproduced: added a task in tab A, then one in tab B; after reload only B's task was left.)
 - **Done when:** changes made in one tab show up in the other, and nothing is lost when both tabs save.
 
-### FIX-07 — Cards hide their items, so you have to scroll ✅ Done
+### FIX-07 — Cards hide their items, so you have to scroll ✅ Done (PR #5)
 - **Problem:** the cards showed only a count ("1 active task"). The real items sat on a long page below, and "add note" opened an editor further down, so you had to scroll. The whole point of Corelink is one screen with no scrolling.
 - **Done when:** each card lists its items inside the card (as many as fit, then "+N more"); clicking a card opens its full list in a popup like the Add popup; adding or opening a note opens a note popup; the page never scrolls at laptop, tablet or phone sizes.
+- **Note:** Ani confirmed on 2026-12-03 that detail views stay popups, not separate pages; the feature specs follow that.
 
 ### FIX-02 — No undo for common mistakes
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.
@@ -26,10 +39,6 @@ The ranked feature list that follows is in `roadmap/next.md`.
 - **Problem:** if the page stays open past midnight, the clock shows the new day but Today, To-do sections and recurring tasks still show yesterday until you switch tabs.
 - **Done when:** the cards refresh on their own when the date changes.
 
-### FIX-04 — Backup nudge until cloud sync exists
-- **Problem:** data lives only in this browser. Losing the phone or clearing the browser loses everything; the only protection is pressing Export by hand.
-- **Done when:** the header gently reminds you to export if you haven't in 7 days. Removed once cloud sync (NEXT-05) ships.
-
 ### FIX-05 — Repo and docs tidy-up
 - **Problem:** the app sits in a `Corelink/` subfolder; `_to_delete/` was committed; there is no `.gitignore` even though the rules rely on one to keep secrets out; `js/storage.js` still carries old localStorage migration code (P-001); `docs/architecture.md` rules out logins, Supabase and Vercel, and docs disagree on which tasks are done.
 - **Done when:** app files live at the repo root, `_to_delete/` is gone, `.gitignore` exists, P-001 is decided, and the docs match the current plan (Supabase allowed, paper look, Claude workflow).
@@ -37,3 +46,27 @@ The ranked feature list that follows is in `roadmap/next.md`.
 ### FIX-06 — Finish the checks and add tests
 - **Problem:** the keyboard, phone-size and reload checks from the old plan (CORE-24/25) were never finished, and there are no automated tests, so recurrence and streak logic was only checked by hand.
 - **Done when:** a small dev-only test set (Node unit tests for recurrence and streaks, a Playwright smoke test at laptop and phone widths) runs and passes, and the CORE-24/25 checklist is ticked.
+
+### FIX-04 — Backup nudge until cloud sync exists
+- **Problem:** data lives only in this browser. Losing the phone or clearing the browser loses everything; the only protection is pressing Export by hand.
+- **Done when:** the header gently reminds you to export if you haven't in 7 days. Removed once cloud sync (NEXT-05) ships.
+- **Why last among fixes:** it is a stopgap; the tidy-up and tests protect the app more. Still worth doing because logins (NEXT-05) need Ani's setup chores first.
+
+## Setup chores (Ani does these; Claude helps in chat, one step at a time)
+
+None of these change the app. They are accounts and settings only Ani can create. Claude never sees or stores the secret values: only names go in `.env.example`, and only Supabase's public anon key may appear in app code.
+
+### SETUP-01 — Create the Supabase project
+- **Why:** logins and cloud sync (NEXT-05) need it. Nothing is connected yet.
+- **Steps (outline):** sign up for Supabase (free tier), create a project, note the project URL and public anon key, turn on email sign-in (magic link), and set the Site URL and redirect URLs to the Vercel address and `http://localhost` for testing.
+- **Done when:** Ani has a Supabase project with email sign-in on, and the URL and anon key are saved somewhere safe (not in chat).
+
+### SETUP-02 — Set up Google sign-in
+- **Why:** NEXT-05 offers "Sign in with Google" next to email link.
+- **Steps (outline):** in Google Cloud Console create a project, set up the OAuth consent screen, create an OAuth client (web app) with Supabase's callback URL as the redirect, then paste the client ID and secret into Supabase → Authentication → Providers → Google.
+- **Done when:** Google is enabled in Supabase and a test sign-in from the Supabase dashboard works. NEXT-07 (Google Calendar) will later add a calendar scope to the same client.
+
+### SETUP-03 — Finish Vercel setup
+- **Why:** Vercel deploys `main` on merge, but there are no PR previews, so every unmerged PR has to be tested by copying files to Ani's Mac. Logins will also need the Supabase settings on Vercel.
+- **Steps (outline):** check the Vercel project is linked to the GitHub repo through the Vercel GitHub app so each PR gets a preview link; after FIX-05 moves the app to the repo root, set the Vercel root directory to match; add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables (or a small public config file, decided in NEXT-05); add the Vercel preview and production URLs to Supabase's redirect list.
+- **Done when:** a PR shows a Vercel preview link, production still deploys from `main`, and the Supabase values are in Vercel.

@@ -7,6 +7,7 @@
 - The dashboard fits the screen with no scrolling on laptop, tablet and phone. Each card now lists its items (as many as fit, then "+N more"); clicking a card opens its full list in a popup, and adding or opening a note opens a note popup instead of a section further down the page (FIX-07).
 
 ### Changed
+- Roadmap reordered again: all fixes first, then Ani's setup chores (Supabase, Google sign-in, Vercel), then features. Ani's feature specs 2/5 to 5/5 saved in `docs/specs/` and ranked as NEXT-09 to NEXT-13 (replacing NEXT-01, 03 and 04).
 - Roadmap reordered: known bugs and mistakes first (`roadmap/now.md`), then features from high to low priority (`roadmap/next.md`). The Release 1 task plan moved to `roadmap/archive/`.
 
 ### Added
