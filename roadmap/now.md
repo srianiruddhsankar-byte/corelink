@@ -10,7 +10,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-03 (Today refreshes at midnight)
 - **Done:** FIX-05 (repo and docs tidy-up)
 - **Done:** FIX-06 (keyboard and phone checks, small tests)
-- **Active:** FIX-04
+- **Done:** FIX-04 (backup reminder)
+- **Active:** SETUP-01 (Ani creates the Supabase project; Claude helps in chat)
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
@@ -19,7 +20,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 3. ✅ FIX-03 — Today refreshes at midnight (done)
 4. ✅ FIX-05 — Repo and docs tidy-up (done)
 5. ✅ FIX-06 — Keyboard and phone checks, small automated tests (done)
-6. FIX-04 — Backup reminder until cloud sync exists
+6. ✅ FIX-04 — Backup reminder until cloud sync exists (done)
 7. SETUP-01 — Create the Supabase project (Ani)
 8. SETUP-02 — Set up Google sign-in (Ani)
 9. SETUP-03 — Finish Vercel setup (Ani)
@@ -61,9 +62,10 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
   - [x] No console errors
 - **Run:** `node tests/logic.test.js` and `node tests/smoke.test.js` from the repo root (needs Playwright).
 
-### FIX-04 — Backup nudge until cloud sync exists
+### FIX-04 — Backup nudge until cloud sync exists ✅ Done
 - **Problem:** data lives only in this browser. Losing the phone or clearing the browser loses everything; the only protection is pressing Export by hand.
 - **Done when:** the header gently reminds you to export if you haven't in 7 days. Removed once cloud sync (NEXT-05) ships.
+- **How it works:** after 7 days without an export, the Export button turns the Today colour with a small dot (hover title and screen-reader text say why). Exporting clears it. A new browser starts its 7 days on first visit. Test: `node tests/backup-reminder.test.js`.
 - **Why last among fixes:** it is a stopgap; the tidy-up and tests protect the app more. Still worth doing because logins (NEXT-05) need Ani's setup chores first.
 
 ## Setup chores (Ani does these; Claude helps in chat, one step at a time)

@@ -196,6 +196,34 @@ body {
   cursor: pointer;
 }
 
+/* FIX-04: gentle reminder when the last export is 7+ days old. */
+.backup-controls button.is-due {
+  position: relative;
+  border-color: var(--color-today);
+  color: var(--color-today);
+}
+
+.backup-controls button.is-due::after {
+  content: "";
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-today);
+  box-shadow: 0 0 0 2px var(--color-background);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .backup-controls button:disabled {
   color: var(--color-muted);
   cursor: wait;

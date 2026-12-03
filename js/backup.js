@@ -275,6 +275,7 @@
 
     try {
       link.click();
+      markExported(now);
     } finally {
       link.remove();
       window.setTimeout(function () { window.URL.revokeObjectURL(objectUrl); }, 1000);
@@ -283,7 +284,43 @@
     return fileName;
   }
 
+  // Backup reminder (FIX-04): a stopgap until cloud sync. The last export time is a
+  // per-browser convenience, so it lives in localStorage and every access is guarded.
+  const LAST_EXPORT_KEY = "corelink.lastExportAt";
+  const REMINDER_DAYS = 7;
+
+  function readLastExport() {
+    try {
+      const value = Number(window.localStorage.getItem(LAST_EXPORT_KEY));
+      return Number.isFinite(value) && value > 0 ? value : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function markExported(now) {
+    try {
+      window.localStorage.setItem(LAST_EXPORT_KEY, String((now || new Date()).getTime()));
+    } catch (error) {
+      // Storage blocked: the reminder simply can't remember, which is harmless.
+    }
+  }
+
+  // True when the last export is 7 or more days old. A browser that has never
+  // exported starts its 7 days now, so a brand-new user isn't nagged on day one.
+  function isBackupDue(now) {
+    const time = (now || new Date()).getTime();
+    const last = readLastExport();
+    if (last === null) {
+      markExported(new Date(time));
+      return false;
+    }
+    return time - last >= REMINDER_DAYS * 24 * 60 * 60 * 1000;
+  }
+
   window.CorelinkBackup = Object.freeze({
+    markExported,
+    isBackupDue,
     createBackup,
     serializeBackup,
     validateBackup,
