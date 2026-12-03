@@ -11,8 +11,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-05 (repo and docs tidy-up)
 - **Done:** FIX-06 (keyboard and phone checks, small tests)
 - **Done:** FIX-04 (backup reminder)
-- **Active:** SETUP-01 (Ani creates the Supabase project; Claude helps in chat)
-- **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
+- **Done:** SETUP-01 to 03 (Supabase project, Google sign-in, Vercel), 2026-12-03
+- **This list is finished.** Next work comes from `roadmap/next.md`, starting with NEXT-09.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
@@ -21,9 +21,9 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 4. ✅ FIX-05 — Repo and docs tidy-up (done)
 5. ✅ FIX-06 — Keyboard and phone checks, small automated tests (done)
 6. ✅ FIX-04 — Backup reminder until cloud sync exists (done)
-7. SETUP-01 — Create the Supabase project (Ani)
-8. SETUP-02 — Set up Google sign-in (Ani)
-9. SETUP-03 — Finish Vercel setup (Ani)
+7. ✅ SETUP-01 — Create the Supabase project (Ani)
+8. ✅ SETUP-02 — Set up Google sign-in (Ani)
+9. ✅ SETUP-03 — Finish Vercel setup (Ani)
 
 ## Fix first
 
@@ -72,17 +72,20 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 None of these change the app. They are accounts and settings only Ani can create. Claude never sees or stores the secret values: only names go in `.env.example`, and only Supabase's public anon key may appear in app code.
 
-### SETUP-01 — Create the Supabase project
+### SETUP-01 — Create the Supabase project ✅ Done
+- **Result:** project `corelink` in a separate Supabase account (org Arc Reactor Labs, Free plan). Email sign-in on. Site URL is the production address; redirect URLs cover production, PR previews and `http://localhost:8044`. Data API on, and RLS turns on automatically for new tables.
 - **Why:** logins and cloud sync (NEXT-05) need it. Nothing is connected yet.
 - **Steps (outline):** sign up for Supabase (free tier), create a project, note the project URL and public anon key, turn on email sign-in (magic link), and set the Site URL and redirect URLs to the Vercel address and `http://localhost` for testing.
 - **Done when:** Ani has a Supabase project with email sign-in on, and the URL and anon key are saved somewhere safe (not in chat).
 
-### SETUP-02 — Set up Google sign-in
+### SETUP-02 — Set up Google sign-in ✅ Done
+- **Result:** Google Cloud project `Corelink` with a published consent screen and web client `Corelink web`. Google is enabled in Supabase, and a test sign-in landed back on the live site.
 - **Why:** NEXT-05 offers "Sign in with Google" next to email link.
 - **Steps (outline):** in Google Cloud Console create a project, set up the OAuth consent screen, create an OAuth client (web app) with Supabase's callback URL as the redirect, then paste the client ID and secret into Supabase → Authentication → Providers → Google.
 - **Done when:** Google is enabled in Supabase and a test sign-in from the Supabase dashboard works. NEXT-07 (Google Calendar) will later add a calendar scope to the same client.
 
-### SETUP-03 — Finish Vercel setup
+### SETUP-03 — Finish Vercel setup ✅ Done
+- **Result:** PR previews and production deploys already work. No Vercel environment variables: the app has no build step, so they can't reach the browser. NEXT-05 will put the public project URL and publishable key in a small `js/config.js` instead.
 - **Why:** Vercel deploys `main` on merge, but there are no PR previews, so every unmerged PR has to be tested by copying files to Ani's Mac. Logins will also need the Supabase settings on Vercel.
 - **Steps (outline):** check the Vercel project is linked to the GitHub repo through the Vercel GitHub app so each PR gets a preview link; after FIX-05 moves the app to the repo root, set the Vercel root directory to blank (done with FIX-05); add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as environment variables (or a small public config file, decided in NEXT-05); add the Vercel preview and production URLs to Supabase's redirect list.
 - **Done when:** a PR shows a Vercel preview link, production still deploys from `main`, and the Supabase values are in Vercel.
