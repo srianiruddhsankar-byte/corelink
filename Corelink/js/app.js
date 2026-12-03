@@ -1854,6 +1854,15 @@
     }
   }
 
+  // Another tab saved: show the newest data. Open editors keep what you typed.
+  function renderAfterExternalChange() {
+    if (document.documentElement.dataset.appState !== "ready") return;
+    renderTodo();
+    renderHistory();
+    renderHabits();
+    renderNotes();
+  }
+
   async function startApp() {
     appStatus = document.getElementById("app-status");
     initializeDashboardNavigation();
@@ -1888,6 +1897,7 @@
     renderHabits();
     renderNotes();
     document.documentElement.dataset.appState = "ready";
+    window.CorelinkState.onExternalChange(renderAfterExternalChange);
     setBackupControlsDisabled(false);
 
     try {
@@ -1908,7 +1918,9 @@
 
   window.addEventListener("pageshow", refreshTasksOnResume);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) refreshTasksOnResume();
+    if (document.hidden) return;
+    window.CorelinkState.reload();
+    refreshTasksOnResume();
   });
 
   window.CorelinkApp = Object.freeze({ openDetails, closeDetails });

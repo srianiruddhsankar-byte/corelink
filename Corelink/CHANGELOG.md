@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Fixed
+- Two open tabs no longer erase each other's changes. Each save now reads the newest saved data and applies its change in one storage transaction, and other open tabs refresh on their own (FIX-01, P-002).
+
 ### Changed
 - Roadmap reordered: known bugs and mistakes first (`roadmap/now.md`), then features from high to low priority (`roadmap/next.md`). The Release 1 task plan moved to `roadmap/archive/`.
 
