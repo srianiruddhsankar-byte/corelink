@@ -1,6 +1,6 @@
 # Spec 2/5 — Quadrant detail views
 
-**Roadmap:** NEXT-09 · **Depends on:** FIX-07 (PR #5) merged · **Status:** not started
+**Roadmap:** NEXT-09 · **Depends on:** FIX-07 (done, PR #5) · **Status:** not started
 
 > **Open question for Ani (decide before building):**
 > This spec asks for a *dedicated page* per quadrant. PR #5 (FIX-07) opens each quadrant's full list in a *popup* instead, which matches what Ani asked for on 2026-12-03 ("clicking a card opens a detail popup, like the Add popup"). `docs/architecture.md` also still says "no separate module pages".

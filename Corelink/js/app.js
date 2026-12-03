@@ -78,11 +78,12 @@
   let dashboardClockInterval = null;
   let dashboardClockDate;
   let dashboardDigitalTime;
-  let dashboardView;
-  let detailView;
+  let quadrantDialog;
   let detailPages = {};
-  let dashboardPageTrigger = null;
-  let dashboardScrollPosition = 0;
+  let quadrantTrigger = null;
+  let noteDialog;
+  let noteDialogTitle;
+  let noteDialogTrigger = null;
   let taskRefreshPromise = null;
 
   function updateDashboardClock() {
@@ -123,39 +124,34 @@
     });
   }
 
+  // Clicking a card (or its heading) opens that card's full list in a popup.
   function showQuadrantDetail(name, trigger) {
     const page = detailPages[name];
-    if (!dashboardView || !detailView || !page) return;
-    if (!detailView.hidden && detailView.dataset.activePage === name) return;
-    if (!dashboardView.hidden) {
-      dashboardPageTrigger = trigger || document.activeElement;
-      dashboardScrollPosition = window.scrollY;
-    }
+    if (!quadrantDialog || !page || typeof quadrantDialog.showModal !== "function") return;
+    if (quadrantDialog.open && quadrantDialog.dataset.activePage === name) return;
+    if (!quadrantDialog.open) quadrantTrigger = trigger || document.activeElement;
     Object.values(detailPages).forEach(function (detailPage) { detailPage.hidden = detailPage !== page; });
-    dashboardView.hidden = true;
-    detailView.hidden = false;
-    detailView.dataset.activePage = name;
-    detailView.setAttribute("aria-label", `${page.querySelector("h2").textContent} detail view`);
-    window.scrollTo(0, 0);
-    const backButton = page.querySelector("[data-dashboard-back]");
-    if (backButton) backButton.focus();
+    quadrantDialog.dataset.activePage = name;
+    quadrantDialog.setAttribute("aria-label", `${page.querySelector("h2").textContent} details`);
+    if (!quadrantDialog.open) quadrantDialog.showModal();
+    quadrantDialog.scrollTop = 0;
+    const closeButton = page.querySelector("[data-quadrant-close]");
+    if (closeButton) closeButton.focus();
   }
 
   function returnToDashboard() {
-    if (!dashboardView || !detailView) return;
-    dashboardView.hidden = false;
-    detailView.hidden = true;
-    detailView.dataset.activePage = "";
-    Object.values(detailPages).forEach(function (page) { page.hidden = true; });
-    window.scrollTo(0, dashboardScrollPosition);
-    const trigger = dashboardPageTrigger;
-    dashboardPageTrigger = null;
-    if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
+    if (quadrantDialog && quadrantDialog.open) quadrantDialog.close();
+  }
+
+  // A click on a control inside a card is handled by that control, not by the card.
+  // (A control may already be re-rendered and detached by the time this runs.)
+  function isInteractive(target, container) {
+    if (!container.contains(target)) return true;
+    return Boolean(target.closest("button, a, input, select, textarea, label, summary"));
   }
 
   function initializeDashboardNavigation() {
-    dashboardView = document.getElementById("dashboard-view");
-    detailView = document.getElementById("detail-view");
+    quadrantDialog = document.getElementById("quadrant-dialog");
     detailPages = Object.fromEntries([...document.querySelectorAll("[data-detail-page]")].map(function (page) {
       return [page.dataset.detailPage, page];
     }));
@@ -164,8 +160,39 @@
         showQuadrantDetail(button.dataset.openQuadrant, button);
       });
     });
-    document.querySelectorAll("[data-dashboard-back]").forEach(function (button) {
+    document.querySelectorAll("[data-card]").forEach(function (card) {
+      card.addEventListener("click", function (event) {
+        if (!(event.target instanceof Element) || isInteractive(event.target, card)) return;
+        showQuadrantDetail(card.dataset.card, card.querySelector("[data-open-quadrant]"));
+      });
+    });
+    document.querySelectorAll("[data-quadrant-close]").forEach(function (button) {
       button.addEventListener("click", returnToDashboard);
+    });
+    if (quadrantDialog) {
+      quadrantDialog.addEventListener("click", function (event) {
+        if (event.target === quadrantDialog) returnToDashboard();
+      });
+      quadrantDialog.addEventListener("close", function () {
+        quadrantDialog.dataset.activePage = "";
+        const trigger = quadrantTrigger;
+        quadrantTrigger = null;
+        if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
+      });
+    }
+
+    window.CorelinkCards.initialize();
+    const todayPreview = document.getElementById("today-preview");
+    const habitsPreview = document.getElementById("habits-preview");
+    const notesPreview = document.getElementById("notes-preview");
+    if (todayPreview) {
+      todayPreview.addEventListener("change", handleTodayCompletion);
+      todayPreview.addEventListener("click", handleReminderAction);
+    }
+    if (habitsPreview) habitsPreview.addEventListener("change", handleHabitCompletion);
+    if (notesPreview) notesPreview.addEventListener("click", function (event) {
+      const button = event.target instanceof Element && event.target.closest("[data-note-id]");
+      if (button) openNote(button.dataset.noteId, button).catch(function () {});
     });
   }
 
@@ -412,8 +439,7 @@
     const focusTarget = {
       reminder: reminderTitleInput,
       task: taskTitleInput,
-      habit: habitNameInput,
-      note: activeNoteId ? noteContentInput : noteTitleInput
+      habit: habitNameInput
     }[mode];
     if (focusTarget) focusTarget.focus();
   }
@@ -442,19 +468,10 @@
 
   async function requestCloseCreateDialog() {
     if (!createDialog || !createDialog.open) return;
-    if (createDialogMode === "note") {
-      try {
-        await flushNoteSave();
-      } catch (error) {
-        showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
-        return;
-      }
-    } else {
-      const form = getCreateDialogForm(createDialogMode);
-      if (form && createDialogBaseline !== createFormSnapshot(form)) {
-        if (!window.confirm("Discard your unsaved changes?")) return;
-        resetCreateForm(createDialogMode);
-      }
+    const form = getCreateDialogForm(createDialogMode);
+    if (form && createDialogBaseline !== createFormSnapshot(form)) {
+      if (!window.confirm("Discard your unsaved changes?")) return;
+      resetCreateForm(createDialogMode);
     }
     createDialog.close();
   }
@@ -489,17 +506,11 @@
       if (event.target === createDialog) requestCloseCreateDialog();
     });
     createDialog.addEventListener("close", function () {
-      const mode = createDialogMode;
       const trigger = createDialogTrigger;
       createDialogMode = null;
       createDialogBaseline = null;
       createDialogTrigger = null;
-      if (trigger && trigger.isConnected && typeof trigger.focus === "function") {
-        trigger.focus();
-      } else if (mode === "note") {
-        const noteAdd = document.querySelector('[data-create-dialog="note"]');
-        if (noteAdd) noteAdd.focus();
-      }
+      if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
     });
   }
 
@@ -702,16 +713,10 @@
       }
     }
 
-    const reminderCount = window.CorelinkState.getActiveReminders(now).length;
-    const todayOverview = document.getElementById("today-overview-summary");
-    if (todayOverview) {
-      if (items.length === 0 && reminderCount === 0) todayOverview.textContent = "Nothing due today.";
-      else {
-        const activityLabel = `${items.length} ${items.length === 1 ? "activity" : "activities"}`;
-        const reminderLabel = `${reminderCount} ${reminderCount === 1 ? "reminder" : "reminders"}`;
-        todayOverview.textContent = reminderCount ? `${activityLabel} · ${reminderLabel}` : activityLabel;
-      }
-    }
+    const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
+      return reminder.dueDate <= today;
+    });
+    window.CorelinkCards.renderToday(items, todayReminders);
 
     const fragment = document.createDocumentFragment();
     if (items.length === 0) {
@@ -970,8 +975,7 @@
   }
 
   function renderTodayUnavailable() {
-    const overview = document.getElementById("today-overview-summary");
-    if (overview) overview.textContent = "Today could not be loaded.";
+    window.CorelinkCards.showMessage("today", "Today could not be loaded.");
     if (todayList) {
       todayList.textContent = "Today could not be loaded. Refresh to try again.";
       todayList.setAttribute("aria-busy", "false");
@@ -1034,25 +1038,12 @@
   function renderTodo() {
     const sections = window.CorelinkTasks.getSections();
     let hasTasks = false;
-    let activeTaskCount = 0;
-    let overdueCount = 0;
     for (const section of TASK_SECTIONS) {
-      const groups = sections[section] || {};
-      const count = Object.values(groups).reduce(function (total, tasks) { return total + tasks.length; }, 0);
-      activeTaskCount += count;
-      if (section === "overdue") overdueCount = count;
-      hasTasks = renderTaskSection(section, groups) || hasTasks;
+      hasTasks = renderTaskSection(section, sections[section] || {}) || hasTasks;
     }
     const emptyState = document.getElementById("todo-empty-state");
     if (emptyState) emptyState.hidden = hasTasks;
-    const todoOverview = document.getElementById("todo-overview-summary");
-    if (todoOverview) {
-      if (activeTaskCount === 0) todoOverview.textContent = "No tasks yet.";
-      else {
-        const taskLabel = `${activeTaskCount} active ${activeTaskCount === 1 ? "task" : "tasks"}`;
-        todoOverview.textContent = overdueCount ? `${taskLabel} · ${overdueCount} overdue` : taskLabel;
-      }
-    }
+    window.CorelinkCards.renderTodo(sections);
     renderToday();
   }
 
@@ -1331,16 +1322,12 @@
     }
     habitList.replaceChildren(fragment);
     habitList.setAttribute("aria-busy", "false");
-    const habitsOverview = document.getElementById("habits-overview-summary");
-    if (habitsOverview) habitsOverview.textContent = habits.length
-      ? `${habits.length} ${habits.length === 1 ? "habit" : "habits"}`
-      : "No habits yet.";
+    window.CorelinkCards.renderHabits(habits, window.CorelinkState.localDateKey(new Date()));
     renderToday();
   }
 
   function renderHabitsUnavailable() {
-    const overview = document.getElementById("habits-overview-summary");
-    if (overview) overview.textContent = "Habits could not be loaded.";
+    window.CorelinkCards.showMessage("habits", "Habits could not be loaded.");
     if (!habitList) return;
     habitList.textContent = "Habits could not be loaded. Refresh to try again.";
     habitList.setAttribute("aria-busy", "false");
@@ -1451,10 +1438,7 @@
     }
     notesList.replaceChildren(fragment);
     notesList.setAttribute("aria-busy", "false");
-    const notesOverview = document.getElementById("notes-overview-summary");
-    if (notesOverview) notesOverview.textContent = allNotes.length
-      ? `${allNotes.length} saved ${allNotes.length === 1 ? "note" : "notes"}`
-      : "No notes yet.";
+    window.CorelinkCards.renderNotes(allNotes);
   }
 
   function appendInlineFormatting(parent, text) {
@@ -1663,8 +1647,8 @@
     noteDeleteButton.hidden = false;
     showNoteStatus("Saved");
     renderNotes();
-    openCreateDialog("note", trigger);
-    createDialogTitle.textContent = "Edit note";
+    openNoteDialog("Edit note", trigger);
+    noteContentInput.focus();
   }
 
   async function createNewNote(trigger) {
@@ -1684,8 +1668,30 @@
     noteDeleteButton.hidden = true;
     showNoteStatus("Your note will save as you type.");
     renderNotes();
-    showQuadrantDetail("notes", trigger);
+    openNoteDialog("New note", trigger);
     noteContentInput.focus();
+  }
+
+  function openNoteDialog(title, trigger) {
+    if (!noteDialog || typeof noteDialog.showModal !== "function") return;
+    noteDialogTitle.textContent = title;
+    if (!noteDialog.open) {
+      noteDialogTrigger = trigger || document.activeElement;
+      noteDialog.showModal();
+    }
+    noteDialog.scrollTop = 0;
+  }
+
+  // Closing the note popup saves first; on failure the popup stays open with the text intact.
+  async function requestCloseNoteDialog() {
+    if (!noteDialog || !noteDialog.open) return;
+    try {
+      await flushNoteSave();
+    } catch (error) {
+      showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
+      return;
+    }
+    noteDialog.close();
   }
 
   async function deleteCurrentNote() {
@@ -1703,7 +1709,7 @@
       noteDeleteButton.hidden = true;
       showNoteStatus("Note deleted");
       renderNotes();
-      noteTitleInput.focus();
+      if (noteDialog && noteDialog.open) noteDialog.close();
     } catch (error) {
       showNoteStatus(operationFailure(error, "Corelink could not delete this note.", "The note was not deleted. Check browser storage and try again."));
     }
@@ -1721,7 +1727,24 @@
     noteSaveStatus = document.getElementById("note-save-status");
     noteDeleteButton = document.getElementById("note-delete");
     notePinButton = document.getElementById("note-pin");
+    noteDialog = document.getElementById("note-dialog");
+    noteDialogTitle = document.getElementById("note-dialog-title");
     if (!notesList || !noteTitleInput || !noteContentInput || !noteDeleteButton) return;
+    if (noteDialog) {
+      document.getElementById("note-dialog-close").addEventListener("click", requestCloseNoteDialog);
+      noteDialog.addEventListener("cancel", function (event) {
+        event.preventDefault();
+        requestCloseNoteDialog();
+      });
+      noteDialog.addEventListener("click", function (event) {
+        if (event.target === noteDialog) requestCloseNoteDialog();
+      });
+      noteDialog.addEventListener("close", function () {
+        const trigger = noteDialogTrigger;
+        noteDialogTrigger = null;
+        if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
+      });
+    }
     notesSearchInput.addEventListener("input", renderNotes);
     notesList.addEventListener("click", function (event) {
       const button = event.target.closest("[data-note-id]");
@@ -1756,8 +1779,7 @@
   }
 
   function renderNotesUnavailable() {
-    const overview = document.getElementById("notes-overview-summary");
-    if (overview) overview.textContent = "Notes could not be loaded.";
+    window.CorelinkCards.showMessage("notes", "Notes could not be loaded.");
     if (!notesList) return;
     notesList.textContent = "Notes could not be loaded. Refresh to try again.";
     notesList.setAttribute("aria-busy", "false");
@@ -1785,8 +1807,7 @@
   }
 
   function renderTodoUnavailable() {
-    const overview = document.getElementById("todo-overview-summary");
-    if (overview) overview.textContent = "Tasks could not be loaded.";
+    window.CorelinkCards.showMessage("todo", "Tasks could not be loaded.");
     for (const section of TASK_SECTIONS) {
       const container = document.querySelector(`[data-task-section="${section}"]`);
       if (!container) continue;

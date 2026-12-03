@@ -10,6 +10,7 @@
     <script defer src="js/tasks.js"></script>
     <script defer src="js/habits.js"></script>
     <script defer src="js/notes.js"></script>
+    <script defer src="js/cards.js"></script>
     <script defer src="js/backup.js"></script>
     <script defer src="js/app.js"></script>
   </head>
@@ -35,42 +36,48 @@
     </header>
 
     <main id="dashboard-view" class="dashboard" aria-label="Corelink dashboard">
-      <section class="card" aria-labelledby="today-heading">
+      <section class="card" data-card="today" aria-labelledby="today-heading">
         <div class="card__header">
           <h2 id="today-heading"><button class="card-heading-button" type="button" data-open-quadrant="today" aria-label="Open Today details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><span>Today</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
           <button class="card-add" type="button" data-create-dialog="reminder" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add reminder"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
-        <p id="today-overview-summary" class="card-overview-summary" aria-live="polite">Loading today…</p>
+        <ul id="today-preview" class="card-preview" aria-label="Today items" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="today" data-open-quadrant="today" hidden></button>
       </section>
-      <section class="card" aria-labelledby="todo-heading">
+      <section class="card" data-card="todo" aria-labelledby="todo-heading">
         <div class="card__header">
           <h2 id="todo-heading"><button class="card-heading-button" type="button" data-open-quadrant="todo" aria-label="Open To-do details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h10v15H5V5h2"></path><path d="M9 3h6v4H9zM8 13l2 2 5-5"></path></svg><span>To-do</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
           <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
-        <p id="todo-overview-summary" class="card-overview-summary" aria-live="polite">Loading tasks…</p>
+        <ul id="todo-preview" class="card-preview" aria-label="To-do items" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="todo" data-open-quadrant="todo" hidden></button>
       </section>
-      <section class="card" aria-labelledby="habits-heading">
+      <section class="card" data-card="habits" aria-labelledby="habits-heading">
         <div class="card__header">
           <h2 id="habits-heading"><button class="card-heading-button" type="button" data-open-quadrant="habits" aria-label="Open Habits details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-8m0 3C7 16 5 13 5 9c4 0 7 2 7 7Zm0-3c0-4 2-7 7-7 0 4-2 7-7 7Z"></path></svg><span>Habits</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
           <button class="card-add" type="button" data-create-dialog="habit" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add habit"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
-        <p id="habits-overview-summary" class="card-overview-summary" aria-live="polite">Loading habits…</p>
+        <ul id="habits-preview" class="card-preview" aria-label="Habits items" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="habits" data-open-quadrant="habits" hidden></button>
       </section>
-      <section class="card" aria-labelledby="notes-heading">
+      <section class="card" data-card="notes" aria-labelledby="notes-heading">
         <div class="card__header">
           <h2 id="notes-heading"><button class="card-heading-button" type="button" data-open-quadrant="notes" aria-label="Open Notes details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h8.5L19 8v12.5H6z"></path><path d="M14 3.5V8h5M9 12h7m-7 4h7"></path></svg><span>Notes</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
-          <button class="card-add" type="button" data-create-dialog="note" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Create note"><span aria-hidden="true">+</span><span>Add</span></button>
+          <button class="card-add" type="button" data-create-dialog="note" aria-haspopup="dialog" aria-controls="note-dialog" aria-label="Create note"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
-        <p id="notes-overview-summary" class="card-overview-summary" aria-live="polite">Loading notes…</p>
+        <ul id="notes-preview" class="card-preview" aria-label="Notes items" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="notes" data-open-quadrant="notes" hidden></button>
       </section>
     </main>
 
-    <main id="detail-view" class="detail-view" hidden aria-label="Quadrant detail view">
+    <dialog id="quadrant-dialog" class="create-dialog quadrant-dialog" aria-label="Card details">
       <section class="detail-page" data-detail-page="today" hidden aria-labelledby="detail-today-heading">
-        <header class="detail-page__header">
-          <button class="detail-page__back" type="button" data-dashboard-back>← Dashboard</button>
+        <header class="create-dialog__header detail-page__header">
           <h2 id="detail-today-heading">Today</h2>
-          <button class="card-add" type="button" data-create-dialog="reminder" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add reminder"><span aria-hidden="true">+</span><span>Add</span></button>
+          <div class="detail-page__actions">
+            <button class="card-add" type="button" data-create-dialog="reminder" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add reminder"><span aria-hidden="true">+</span><span>Add</span></button>
+            <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
+          </div>
         </header>
         <div class="detail-page__content">
           <section class="detail-page__section" aria-labelledby="today-activities-heading">
@@ -84,10 +91,12 @@
         </div>
       </section>
       <section class="detail-page" data-detail-page="todo" hidden aria-labelledby="detail-todo-heading">
-        <header class="detail-page__header">
-          <button class="detail-page__back" type="button" data-dashboard-back>← Dashboard</button>
+        <header class="create-dialog__header detail-page__header">
           <h2 id="detail-todo-heading">To-do</h2>
-          <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
+          <div class="detail-page__actions">
+            <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
+            <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
+          </div>
         </header>
         <div class="detail-page__content">
         <p id="todo-empty-state" class="empty-state" hidden>No tasks yet.</p>
@@ -116,20 +125,24 @@
         </div>
       </section>
       <section class="detail-page" data-detail-page="habits" hidden aria-labelledby="detail-habits-heading">
-        <header class="detail-page__header">
-          <button class="detail-page__back" type="button" data-dashboard-back>← Dashboard</button>
+        <header class="create-dialog__header detail-page__header">
           <h2 id="detail-habits-heading">Habits</h2>
-          <button class="card-add" type="button" data-create-dialog="habit" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add habit"><span aria-hidden="true">+</span><span>Add</span></button>
+          <div class="detail-page__actions">
+            <button class="card-add" type="button" data-create-dialog="habit" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add habit"><span aria-hidden="true">+</span><span>Add</span></button>
+            <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
+          </div>
         </header>
         <div class="detail-page__content">
 <div id="habit-list" class="habit-list" aria-live="polite" aria-busy="true"></div>
         </div>
       </section>
       <section class="detail-page" data-detail-page="notes" hidden aria-labelledby="detail-notes-heading">
-        <header class="detail-page__header">
-          <button class="detail-page__back" type="button" data-dashboard-back>← Dashboard</button>
+        <header class="create-dialog__header detail-page__header">
           <h2 id="detail-notes-heading">Notes</h2>
-          <button class="card-add" type="button" data-create-dialog="note" aria-label="Create note"><span aria-hidden="true">+</span><span>New note</span></button>
+          <div class="detail-page__actions">
+            <button class="card-add" type="button" data-create-dialog="note" aria-haspopup="dialog" aria-controls="note-dialog" aria-label="Create note"><span aria-hidden="true">+</span><span>New note</span></button>
+            <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
+          </div>
         </header>
         <div class="detail-page__content">
 <div class="notes-workspace">
@@ -139,6 +152,17 @@
             <input id="notes-search" class="notes-search" type="search" placeholder="Search content, titles, or tags" autocomplete="off">
             <div id="notes-list" class="notes-list" aria-label="Saved notes" aria-live="polite" aria-busy="true"></div>
           </div>
+        </div>
+        </div>
+      </section>
+    </dialog>
+
+    <dialog id="note-dialog" class="create-dialog note-dialog" aria-labelledby="note-dialog-title">
+      <div class="create-dialog__panel">
+        <header class="create-dialog__header">
+          <h2 id="note-dialog-title">New note</h2>
+          <button id="note-dialog-close" class="create-dialog__close" type="button">Done</button>
+        </header>
         <div class="note-editor">
             <label for="note-title">Title <span>(optional)</span></label>
             <input id="note-title" type="text" placeholder="Untitled note">
@@ -164,10 +188,8 @@
               <button id="note-delete" type="button" hidden>Delete note</button>
             </div>
           </div>
-        </div>
-        </div>
-      </section>
-    </main>
+      </div>
+    </dialog>
 
     <dialog id="create-dialog" class="create-dialog" aria-labelledby="create-dialog-title">
       <div class="create-dialog__panel">

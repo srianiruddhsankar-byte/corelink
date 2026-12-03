@@ -5,12 +5,12 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 - **Done before this list:** PR #1 (Claude workflow docs) and PR #2 (paper look) are merged.
 - **Done:** FIX-01 (two tabs no longer erase each other, PR #4)
-- **In progress:** FIX-07 (no-scroll cards, PR #5 open, waiting for Ani's test)
-- **Next:** FIX-02, then FIX-03, FIX-05, FIX-06, FIX-04
+- **Done:** FIX-07 (cards show their items, popups instead of scrolling, PR #5)
+- **Active:** FIX-02, then FIX-03, FIX-05, FIX-06, FIX-04
 - **Ani's setup chores** (SETUP-01 to 03) can be done any time, but must be done before NEXT-05 (logins).
 
 ## Order at a glance
-1. FIX-07 — No-scroll cards with popups (in progress, PR #5)
+1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
 2. FIX-02 — Undo: untick habit, delete habit, restore finished task
 3. FIX-03 — Today refreshes at midnight
 4. FIX-05 — Repo and docs tidy-up
@@ -26,10 +26,10 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Problem:** each tab keeps its own copy of all data and saves the whole copy. With Corelink open in two tabs, saving in one silently wipes what was added in the other. (Reproduced: added a task in tab A, then one in tab B; after reload only B's task was left.)
 - **Done when:** changes made in one tab show up in the other, and nothing is lost when both tabs save.
 
-### FIX-07 — Cards hide their items, so you have to scroll 🔄 In progress (PR #5)
+### FIX-07 — Cards hide their items, so you have to scroll ✅ Done (PR #5)
 - **Problem:** the cards showed only a count ("1 active task"). The real items sat on a long page below, and "add note" opened an editor further down, so you had to scroll. The whole point of Corelink is one screen with no scrolling.
 - **Done when:** each card lists its items inside the card (as many as fit, then "+N more"); clicking a card opens its full list in a popup like the Add popup; adding or opening a note opens a note popup; the page never scrolls at laptop, tablet or phone sizes.
-- **Note:** feature spec 2/5 (NEXT-09) asks for dedicated detail *pages* instead of popups. That is an open question for Ani, recorded in `docs/specs/quadrant-detail-views.md`. FIX-07 stays as popups until Ani decides.
+- **Note:** feature spec 2/5 (NEXT-09) asks for dedicated detail *pages* instead of popups. That is an open question for Ani, recorded in `docs/specs/quadrant-detail-views.md`. FIX-07 shipped as popups; they stay until Ani decides.
 
 ### FIX-02 — No undo for common mistakes
 - **Problem:** a habit ticked by mistake can't be unticked, a habit can't be deleted at all, and a finished task can't be brought back from History.
