@@ -1,6 +1,6 @@
 # Corelink: agent instructions
 
-Corelink is a one-screen personal dashboard with exactly four cards: Today, To-do, Habits and Notes. It should be extremely simple, fast and reliable on phone, tablet and laptop. Claude plans, builds, tests and reviews. Ani decides and merges. Process: `WORKFLOW.md`.
+Corelink is a one-screen personal dashboard with exactly four cards: Today, To-do, Habits and Notes. It should be extremely simple, fast and reliable on phone, tablet and laptop. Claude plans, builds, tests, reviews and merges. Ani decides. Process: `WORKFLOW.md`.
 
 ## Each task
 - Read this file and `roadmap/now.md`. In `docs/architecture.md`, read only the sections the task touches.
@@ -10,7 +10,7 @@ Corelink is a one-screen personal dashboard with exactly four cards: Today, To-d
 ## Build order
 Full order and details: `roadmap/now.md` (fixes and setup chores), then `roadmap/next.md` (features, with specs in `docs/specs/`).
 1. Fixes and cleanup (no-scroll cards, undo, midnight refresh, app to repo root, `.gitignore`, browser and accessibility checks, small tests, backup reminder)
-2. Ani's setup chores: Supabase project, Google sign-in, Vercel previews and settings (Claude writes the guides)
+2. Ani's setup chores: Supabase project, Google sign-in, Vercel previews and settings (Claude helps in chat, one step at a time; no setup guides in the repo)
 3. Dashboard features from Ani's specs: detail views, To-do and History, habit tracker, Notes workspace, animations
 4. Supabase logins (Google and email link) with offline-first cloud sync
 5. Install to home screen (PWA) and notifications
@@ -31,7 +31,7 @@ Don't start later steps unless Ani asks.
 - Row Level Security on every table: a user sees only their own rows.
 - Never lose data: no silent overwrites in sync, safe migrations, and export/import stays available.
 - Never insert user text as HTML (no `innerHTML` with user content).
-- Claude never merges, deploys or changes production without Ani's OK.
+- Claude merges its own PRs once checks pass, without asking (Ani, 2026-12-03). Exception: PRs that only log ideas (`ideas/`) stay open until Ani says to merge. Other production changes (Supabase, Vercel settings) still need Ani's OK.
 - After 3 failed attempts at the same thing: stop and report.
 - New ideas go in `ideas/ideas.md`. Unfixed bugs go in `ideas/problems.md` (next free P- ID).
 

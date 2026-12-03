@@ -52,7 +52,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done when:** the header gently reminds you to export if you haven't in 7 days. Removed once cloud sync (NEXT-05) ships.
 - **Why last among fixes:** it is a stopgap; the tidy-up and tests protect the app more. Still worth doing because logins (NEXT-05) need Ani's setup chores first.
 
-## Setup chores (Ani does these; Claude writes a step-by-step guide for each)
+## Setup chores (Ani does these; Claude helps in chat, one step at a time)
 
 None of these change the app. They are accounts and settings only Ani can create. Claude never sees or stores the secret values: only names go in `.env.example`, and only Supabase's public anon key may appear in app code.
 

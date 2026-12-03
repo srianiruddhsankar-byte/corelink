@@ -1,7 +1,7 @@
 # Workflow (v2: Claude)
 
 **Roles**
-- **Ani:** decides scope, approves plans, tests and merges PRs, approves deploys.
+- **Ani:** decides scope and priorities, tests in the browser. Claude merges its own PRs except ideas-only ones (Ani, 2026-12-03).
 - **Claude:** plans tasks, builds, writes and runs tests, reviews its own diff, keeps docs current.
 - **GitHub:** code, docs and history. **Vercel:** deploys `main` automatically on merge. **Supabase:** data and logins.
 
@@ -38,7 +38,7 @@ Task size: reviewable in about 10 minutes (under about 300 changed lines). Split
 1. Claude moves the next task into `roadmap/now.md`.
 2. Claude builds it on its own branch, adds or updates tests, runs them and a real-browser check, and reviews its own diff.
 3. Claude opens a PR with what changed, the tests run, and steps for Ani to test.
-4. Ani tests and merges (or asks for changes). Vercel deploys.
+4. Claude merges once checks pass (ideas-only PRs wait for Ani). Vercel deploys. Ani tests and asks for changes if needed.
 5. Claude updates `roadmap/now.md`, `CHANGELOG.md` and `ideas/`.
 
 **Stuck rule:** after 3 failed attempts, stop, then re-plan with Ani or log a P- item.
