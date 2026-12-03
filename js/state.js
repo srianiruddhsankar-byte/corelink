@@ -102,6 +102,12 @@
   }
 
   function announceChange() {
+    // Lets cloud sync (sync.js) know this tab changed something.
+    try {
+      window.dispatchEvent(new Event("corelink:local-change"));
+    } catch (error) {
+      // Sync still runs on its timer.
+    }
     if (!channel) return;
     try {
       channel.postMessage("changed");

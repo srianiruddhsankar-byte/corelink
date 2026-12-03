@@ -244,7 +244,9 @@
 
   function updateBackupReminder() {
     if (!backupExportButton) return;
-    const due = window.CorelinkBackup.isBackupDue(new Date());
+    // Signed in, cloud sync is the backup, so no export reminder.
+    const syncing = window.CorelinkSync && window.CorelinkSync.isActive();
+    const due = !syncing && window.CorelinkBackup.isBackupDue(new Date());
     backupExportButton.classList.toggle("is-due", due);
     backupExportButton.title = due ? "No backup in the last 7 days. Export one to keep your data safe." : "";
     const hint = document.getElementById("backup-due-hint");
@@ -2020,6 +2022,7 @@
   }
 
   window.addEventListener("pageshow", refreshTasksOnResume);
+  document.addEventListener("corelink:sync-status", updateBackupReminder);
   window.addEventListener("focus", updateDashboardClock);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;

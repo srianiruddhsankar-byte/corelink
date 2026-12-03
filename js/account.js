@@ -35,6 +35,23 @@
     signedOutPanel.hidden = Boolean(user);
     signedInPanel.hidden = !user;
     userText.textContent = user ? (user.email || "your account") : "";
+    renderSync();
+  }
+
+  function renderSync() {
+    const line = document.getElementById("account-sync");
+    if (!line || !window.CorelinkSync) return;
+    const sync = window.CorelinkSync.getStatus();
+    const time = sync.at ? sync.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const text = {
+      syncing: "Syncing…",
+      synced: "Backed up and synced" + (time ? " at " + time : "") + ".",
+      offline: "Offline. Changes are saved here and will sync when you're back online.",
+      error: "Sync paused: " + (sync.message || "something went wrong") + ". Your data is safe on this device.",
+      off: "Starting sync…"
+    }[sync.state] || "";
+    line.textContent = text;
+    button.classList.toggle("has-sync-problem", sync.state === "error");
   }
 
   function friendlyError(error, fallback) {
@@ -106,6 +123,10 @@
     });
 
     if (window.CorelinkAuth) window.CorelinkAuth.onChange(render);
+    if (window.CorelinkSync) window.CorelinkSync.onStatus(function () {
+      renderSync();
+      document.dispatchEvent(new Event("corelink:sync-status"));
+    });
     render();
   }
 

@@ -17,6 +17,7 @@
 - Roadmap reordered: known bugs and mistakes first (`roadmap/now.md`), then features from high to low priority (`roadmap/next.md`). The Release 1 task plan moved to `roadmap/archive/`.
 
 ### Added
+- Cloud sync (NEXT-05c): when you're signed in, your tasks, habits, notes and reminders back up and sync between devices automatically. It works offline and catches up when you're back online. If the same item changed on two devices, both versions are kept (the older one as a "(conflict copy)"). The export reminder no longer shows while you're signed in. Tests: `node tests/sync-merge.test.js` and `node tests/sync.test.js`.
 - Sign in (NEXT-05b): a Sign in button in the header opens a popup with "Continue with Google" and "Email me a sign-in link". Corelink still works signed out and offline. Uses Supabase's official JS client, saved in `js/vendor/` so nothing loads from a CDN. Public settings live in `js/config.js`. Test: `node tests/account.test.js`. Data sync comes next (NEXT-05c).
 - Small dev-only test set (FIX-06): `tests/logic.test.js` checks task recurrence and habit streaks with a fixed date, and `tests/smoke.test.js` checks keyboard use, focus return, safe text, reload and no page scroll at laptop, tablet and phone sizes. Shared helpers live in `tests/helpers.js`.
 - Dashboard shell with four cards and the dark bento visual style (CORE-01)
