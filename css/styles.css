@@ -2381,8 +2381,11 @@ textarea::placeholder {
 .create-dialog[data-kind="today"] {
   --card-accent: var(--color-today); --card-tint: #f3e3c8; --card-edge: #dcc196;
 }
+.create-dialog[data-kind="notes"] {
+  --card-accent: var(--color-notes); --card-tint: #f2d9df; --card-edge: #ddb0ba;
+}
 .detail-dialog[data-kind="todo"], .detail-dialog[data-kind="habits"],
-.create-dialog[data-kind="todo"], .create-dialog[data-kind="habits"], .create-dialog[data-kind="today"] {
+.create-dialog[data-kind="todo"], .create-dialog[data-kind="habits"], .create-dialog[data-kind="today"], .create-dialog[data-kind="notes"] {
   border: 2px solid var(--card-accent);
 }
 .detail-dialog[data-kind="todo"] .detail-dialog__header,
@@ -2417,4 +2420,20 @@ textarea::placeholder {
     margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) var(--space-4);
     padding: var(--space-3) var(--space-4);
   }
+}
+
+/* "Are you sure?" popup */
+.confirm-dialog { width: min(24rem, calc(100% - 2rem)); }
+.confirm-dialog__message { margin: 0 0 var(--space-4); overflow-wrap: anywhere; }
+.confirm-dialog__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.confirm-dialog__ok {
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-alert);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
 }

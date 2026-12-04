@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Deleting a task, habit or note now asks first in Corelink's own popup (in the card's colour, red Delete button), and the note popup is now in the Notes colour, so all four cards' popups match (Ani, 2026-12-04).
 - The task, habit and Add popups now take their card's colour (coloured outline and title strip), like the card popups (Ani, 2026-12-04).
 - Calmer Today and To-do cards (Ani, 2026-12-04): priority shows only as the row's coloured edge (High bold, Low lighter); one aligned "when" chip on the right (Late, Today, Tmrw, a time or a date); no red boxes or ! badges; small Late / Today / Later labels group one-off tasks on laptop and iPad.
 - To-do card: the filter is gone (Ani, 2026-12-04). Tasks due today or tomorrow get a tiny "Today" (green) or "Tmrw" (blue) box before the title; on phones it is a small coloured square.

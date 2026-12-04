@@ -83,11 +83,11 @@ async function main() {
       check(await habitDoneToday(page, "Stretch") === false, `${size}: Undo today unticks the habit`);
 
       // Delete with a confirm: cancel keeps it, accept removes it.
-      page.once("dialog", function (dialog) { dialog.dismiss(); });
       await page.click("#habit-detail-delete");
+      await page.click("#confirm-dialog-cancel");
       check(await habitDoneToday(page, "Stretch") === false, `${size}: cancelling the confirm keeps the habit`);
-      page.once("dialog", function (dialog) { dialog.accept(); });
       await page.click("#habit-detail-delete");
+      await page.click("#confirm-dialog-ok");
       await page.waitForFunction(function () { return window.CorelinkHabits.getHabits().length === 0; });
       check(!(await page.locator("#detail-dialog").evaluate(function (d) { return d.open; })), `${size}: habit deleted and popup closed`);
 

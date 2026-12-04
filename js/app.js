@@ -683,8 +683,32 @@
     }
   }
 
+  // Corelink's own "Are you sure?" popup, in the colour of the card (no browser box).
+  function askConfirm(options) {
+    const dialog = document.getElementById("confirm-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return Promise.resolve(window.confirm(options.message));
+    dialog.dataset.kind = options.kind || "";
+    document.getElementById("confirm-dialog-title").textContent = options.title || "Are you sure?";
+    document.getElementById("confirm-dialog-message").textContent = options.message || "";
+    const ok = document.getElementById("confirm-dialog-ok");
+    const cancel = document.getElementById("confirm-dialog-cancel");
+    ok.textContent = options.confirmLabel || "Delete";
+    return new Promise(function (resolve) {
+      let answer = false;
+      ok.onclick = function () { answer = true; dialog.close(); };
+      cancel.onclick = function () { dialog.close(); };
+      dialog.onclick = function (event) { if (event.target === dialog) dialog.close(); };
+      dialog.addEventListener("close", function () { resolve(answer); }, { once: true });
+      dialog.showModal();
+      cancel.focus();
+    });
+  }
+
   async function deleteCurrentTask() {
     if (!activeTaskId) return;
+    const task = window.CorelinkTasks.getTask(activeTaskId);
+    const sure = await askConfirm({ title: "Delete task?", message: `"${task ? task.title : "This task"}" will be deleted. This can't be undone.`, kind: "todo" });
+    if (!sure) return;
     try {
       await window.CorelinkTasks.deleteTask(activeTaskId);
       closeDetails();
@@ -1337,7 +1361,9 @@
   async function deleteHabitFromDetails() {
     if (!activeHabitId) return;
     const habit = window.CorelinkHabits.getHabit(activeHabitId);
-    if (!habit || !window.confirm(`Delete "${habit.name}" and its whole history? This can't be undone.`)) return;
+    if (!habit) return;
+    const sure = await askConfirm({ title: "Delete habit?", message: `"${habit.name}" and its whole history will be deleted. This can't be undone.`, kind: "habits" });
+    if (!sure) return;
     try {
       await window.CorelinkHabits.deleteHabit(habit.id);
       closeDetails();
@@ -1825,6 +1851,8 @@
 
   async function deleteCurrentNote() {
     if (!activeNoteId) return;
+    const sure = await askConfirm({ title: "Delete note?", message: "This note will be deleted. This can't be undone.", kind: "notes" });
+    if (!sure) return;
     try {
       await flushNoteSave();
       await window.CorelinkNotes.deleteNote(activeNoteId);
