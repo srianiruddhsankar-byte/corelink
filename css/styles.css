@@ -14,7 +14,7 @@
   --color-muted: #6c6a66;
   --color-focus: #426e62;
 
-  --color-today: #a24f32;
+  --color-today: #95591a;
   --color-todo: #326f63;
   --color-habits: #695482;
   --color-notes: #a64e5d;
@@ -91,8 +91,7 @@ body {
 
 .header-clock__date {
   color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -254,9 +253,37 @@ h2 {
 }
 
 /* Coloured cards (Ani, 2026-12-04): flat fill, items and buttons sit on it. */
-.card .card-add {
+.card .card-add,
+.detail-page__header .card-add {
   border-color: var(--card-edge);
-  background: rgb(255 255 255 / 45%);
+  background: transparent;
+  color: var(--card-accent);
+  font-weight: 600;
+}
+
+.card .card-add:hover,
+.detail-page__header .card-add:hover {
+  background: rgb(255 255 255 / 35%);
+}
+
+/* Tick boxes drawn in the card colour instead of the browser's white box. */
+.card input[type="checkbox"],
+.detail-page input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  border: 1.5px solid var(--card-accent);
+  border-radius: 0.3rem;
+  background: rgb(255 255 255 / 40%);
+}
+
+.card input[type="checkbox"]:checked,
+.detail-page input[type="checkbox"]:checked {
+  background: var(--card-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
 }
 
 .card .preview-item {
@@ -267,28 +294,28 @@ h2 {
 [data-card="today"],
 [data-detail-page="today"] {
   --card-accent: var(--color-today);
-  --card-tint: #f2dccf;
-  --card-edge: #dfb9a4;
+  --card-tint: #f3e3c8;
+  --card-edge: #dcc196;
 }
 
 [data-card="todo"],
 [data-detail-page="todo"] {
   --card-accent: var(--color-todo);
-  --card-tint: #d3e6df;
+  --card-tint: #d8e8e1;
   --card-edge: #a9cbbf;
 }
 
 [data-card="habits"],
 [data-detail-page="habits"] {
   --card-accent: var(--color-habits);
-  --card-tint: #e1d9ee;
+  --card-tint: #e3dcef;
   --card-edge: #c3b5da;
 }
 
 [data-card="notes"],
 [data-detail-page="notes"] {
   --card-accent: var(--color-notes);
-  --card-tint: #f1d6dc;
+  --card-tint: #f2d9df;
   --card-edge: #ddb0ba;
 }
 
@@ -1802,8 +1829,9 @@ textarea::placeholder {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
-  min-height: 2.25rem;
+  min-height: 2.6rem;
   padding: 0 0.15rem;
+  font-size: 1.02rem;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -1929,10 +1957,6 @@ textarea::placeholder {
   background: var(--card-tint);
 }
 
-.detail-page__header .card-add {
-  border-color: var(--card-edge);
-  background: rgb(255 255 255 / 45%);
-}
 
 .quadrant-dialog[data-active-page="today"] {
   border: 2px solid var(--color-today);

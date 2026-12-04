@@ -3,7 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
-- A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup filled with its own soft colour (Today peach, To-do mint, Habits lavender, Notes pink); each popup has a matching coloured outline and title strip; all on warm notebook paper like Ani's Obsidian (beige page, flat panels, coloured serif titles with a thin underline). The four equal cards stay (Ani, 2026-12-04).
+- A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup filled with its own soft colour (Today amber, To-do mint, Habits lavender, Notes pink), with tick boxes and Add buttons in that colour; each popup has a matching coloured outline and title strip; all on warm notebook paper like Ani's Obsidian (beige page, flat panels, coloured serif titles with a thin underline). The four equal cards stay (Ani, 2026-12-04).
 
 ### Planned
 - What each card is for (NEXT-14, approved): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
