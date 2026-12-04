@@ -55,6 +55,16 @@
     return tag;
   }
 
+  // A small "!" that stays visible at every width (text tags hide on phones).
+  function createPriorityBadge() {
+    const badge = document.createElement("span");
+    badge.className = "priority-badge";
+    badge.textContent = "!";
+    badge.title = "High priority";
+    badge.setAttribute("aria-label", "High priority");
+    return badge;
+  }
+
   function fit(name) {
     const card = getCard(name);
     if (!card) return;
@@ -127,11 +137,12 @@
     for (const entry of entries) {
       const name = entry.task.title;
       const completed = Boolean(entry.task.recurrence && entry.task.completedAt);
-      const row = createRow(completed ? "preview-item--done" : "");
+      const row = createRow(`${completed ? "preview-item--done" : ""}${entry.status === "Overdue" ? " preview-item--overdue" : ""}`);
       row.append(
         createCheckbox(completed ? `${name} done today` : `Complete task: ${name}`, completed, completed, { todayTaskComplete: "true", taskId: entry.task.id }),
         createOpenButton(name, { taskOpen: "true", taskId: entry.task.id })
       );
+      if (entry.task.priority === "High") row.appendChild(createPriorityBadge());
       if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
       (completed ? done : open).push(row);
     }
@@ -155,9 +166,12 @@
       for (const priority of PRIORITIES) {
         for (const task of (sections[section] && sections[section][priority]) || []) {
           const completed = Boolean(task.recurrence && task.completedAt);
-          const row = createRow(completed ? "preview-item--done" : "");
-          row.appendChild(createOpenButton(task.title, { taskOpen: "true", taskId: task.id }));
-          if (priority === "High") row.appendChild(createTag("High", "preview-item__tag--accent"));
+          const row = createRow(`${completed ? "preview-item--done" : ""}${section === "overdue" ? " preview-item--overdue" : ""}`);
+          row.append(
+            createCheckbox(completed ? `${task.title} done today` : `Complete task: ${task.title}`, completed, completed, { todayTaskComplete: "true", taskId: task.id }),
+            createOpenButton(task.title, { taskOpen: "true", taskId: task.id })
+          );
+          if (priority === "High") row.appendChild(createPriorityBadge());
           const due = labels[section] || (task.dueDate ? formatShortDate(task.dueDate) : "");
           if (due) row.appendChild(createTag(due, section === "overdue" ? "preview-item__tag--alert" : ""));
           rows.push(row);

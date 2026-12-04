@@ -2021,6 +2021,7 @@ textarea::placeholder {
     font-size: 0.92rem;
   }
 
+  .preview-item--overdue .preview-item__tag--alert,
   .preview-item__tag:not(.preview-item__tag--alert),
   .preview-item__snippet {
     display: none;
@@ -2186,3 +2187,64 @@ textarea::placeholder {
 .today-reminder--missed .today-reminder__type { color: var(--color-alert); }
 .preview-item__tag--soon { color: var(--color-today); font-weight: 650; }
 .preview-item__tag--missed { color: var(--color-alert); font-weight: 650; }
+
+/* Today and To-do: overdue rows sit in a red box, high priority gets a "!" badge */
+.card .preview-item--overdue {
+  margin-block: 0.15rem;
+  padding-inline: 0.45rem;
+  border: 1px solid #e0b4ad;
+  border-inline-start: 3px solid var(--color-alert);
+  border-radius: var(--radius-control);
+  background: #f6e1dd;
+}
+
+.priority-badge {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-content: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  background: var(--color-alert);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.today-group {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.today-group--overdue { color: var(--color-alert); }
+.today-group--today { color: var(--color-todo); }
+
+.today-item--overdue {
+  border-color: #e0b4ad;
+  border-inline-start-width: 3px;
+  background: #f6e1dd;
+}
+
+.today-item--task:not(.today-item--overdue) {
+  border-inline-start-width: 3px;
+  background: #e3efe9;
+}
+
+.today-pill {
+  padding: 0 0.45rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.today-pill--high {
+  border-color: var(--color-alert);
+  background: var(--color-alert);
+  color: #fff;
+  font-weight: 650;
+}
+
+.today-pill--low { color: var(--color-muted); }
