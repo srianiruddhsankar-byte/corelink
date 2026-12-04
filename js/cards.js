@@ -6,7 +6,7 @@
   // Clicks and ticks are handled by app.js through the data-* attributes set here.
 
   const PRIORITIES = ["High", "Normal", "Low"];
-  const CARD_NAMES = ["today", "todo", "habits", "notes"];
+  const CARD_NAMES = ["today", "todo", "todo-repeat", "habits", "notes"];
   const cards = {};
   let resizeObserver = null;
 
@@ -162,26 +162,51 @@
   }
 
   // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
-  function renderTodo(sections) {
-    const rows = [];
-    const labels = { overdue: "Overdue", today: "Today" };
+  // filter: all | overdue | today | tomorrow | upcoming | priority (Ani, 2026-12-04)
+  // One-off tasks fill the top half of the card, repeating tasks the bottom half.
+  function renderTodo(sections, filter) {
+    const tomorrowDate = new Date();
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = window.CorelinkState.localDateKey(tomorrowDate);
+    let entries = [];
     for (const section of ["overdue", "today", "upcoming", "noDueDate"]) {
       for (const priority of PRIORITIES) {
         for (const task of (sections[section] && sections[section][priority]) || []) {
-          const completed = Boolean(task.recurrence && task.completedAt);
-          const row = createRow(`${completed ? "preview-item--done" : ""}${section === "overdue" ? " preview-item--overdue" : ""}`);
-          row.append(
-            createCheckbox(completed ? `${task.title} done today` : `Complete task: ${task.title}`, completed, completed, { todayTaskComplete: "true", taskId: task.id }),
-            createOpenButton(task.title, { taskOpen: "true", taskId: task.id })
-          );
-          row.appendChild(createPriorityBadge(priority));
-          const due = labels[section] || (task.dueDate ? formatShortDate(task.dueDate) : "");
-          if (due) row.appendChild(createTag(due, section === "overdue" ? "preview-item__tag--alert" : ""));
-          rows.push(row);
+          entries.push({ task, section, priority });
         }
       }
     }
-    show("todo", rows, "No tasks yet.");
+    const keep = {
+      overdue: function (entry) { return entry.section === "overdue"; },
+      today: function (entry) { return entry.section === "today"; },
+      tomorrow: function (entry) { return entry.task.dueDate === tomorrow; },
+      upcoming: function (entry) { return entry.section === "upcoming"; }
+    }[filter];
+    if (keep) entries = entries.filter(keep);
+    if (filter === "priority") {
+      entries.sort(function (left, right) { return PRIORITIES.indexOf(left.priority) - PRIORITIES.indexOf(right.priority); });
+    }
+
+    function toRow(entry) {
+      const task = entry.task;
+      const completed = Boolean(task.recurrence && task.completedAt);
+      const row = createRow(`${completed ? "preview-item--done" : ""}${entry.section === "overdue" ? " preview-item--overdue" : ""}`);
+      row.append(
+        createCheckbox(completed ? `${task.title} done today` : `Complete task: ${task.title}`, completed, completed, { todayTaskComplete: "true", taskId: task.id }),
+        createOpenButton(task.title, { taskOpen: "true", taskId: task.id }),
+        createPriorityBadge(entry.priority)
+      );
+      let due = "";
+      if (entry.section === "overdue") due = "Overdue";
+      else if (entry.section === "today") due = task.dueTime ? formatTime(task.dueTime) : "Today";
+      else if (task.dueDate === tomorrow) due = "Tomorrow";
+      else if (task.dueDate) due = formatShortDate(task.dueDate);
+      if (due) row.appendChild(createTag(due, entry.section === "overdue" ? "preview-item__tag--alert" : ""));
+      return row;
+    }
+    const emptyText = { all: "No tasks.", overdue: "Nothing overdue.", today: "Nothing due today.", tomorrow: "Nothing due tomorrow.", upcoming: "Nothing upcoming.", priority: "No tasks." }[filter] || "No tasks.";
+    show("todo", entries.filter(function (entry) { return !entry.task.recurrence; }).map(toRow), emptyText);
+    show("todo-repeat", entries.filter(function (entry) { return entry.task.recurrence; }).map(toRow), "No repeating tasks.");
   }
 
   function renderHabits(habits, today) {

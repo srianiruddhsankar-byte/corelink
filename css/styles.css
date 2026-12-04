@@ -2260,3 +2260,52 @@ textarea::placeholder {
 .task-priority-group .task-item__open { border-inline-start: 4px solid var(--priority); }
 .task-priority-group--low .task-item__open { color: var(--color-muted); }
 .today-pill--normal { border-color: var(--priority-normal); color: var(--priority-normal); }
+
+/* To-do card: filter at the top, one-off tasks above, repeating tasks below (Ani, 2026-12-04) */
+.todo-filter {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--radius-control);
+  background: rgb(255 255 255 / 45%);
+  color: var(--card-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-card="todo"] .card-preview {
+  flex: 1 1 0;
+}
+
+/* Phones: the filter drops to its own line under the title. */
+@media (max-width: 600px) {
+  [data-card="todo"] .card__header { flex-wrap: wrap; }
+  .todo-filter { order: 3; margin-inline-start: 0; }
+}
+
+[data-card="todo"] .card-more {
+  min-height: 1.6rem;
+  margin-top: 0.1rem;
+  padding-block: 0;
+}
+
+.todo-split__title {
+  flex: 0 0 auto;
+  margin: var(--space-2) 0 0.2rem;
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--card-edge);
+  color: var(--card-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Tighter rows so both halves of the To-do card fit more tasks. */
+[data-card="todo"] .preview-item__open { padding-block: 0.2rem; }
+[data-card="todo"] .preview-item--overdue { margin-block: 0.1rem; }
+[data-card="todo"] .preview-item { min-height: 2.2rem; }
+[data-card="todo"] #todo-preview { flex-grow: 3; }
+[data-card="todo"] #todo-repeat-preview { flex-grow: 2; }
