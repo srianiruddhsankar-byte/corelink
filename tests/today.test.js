@@ -41,6 +41,8 @@ async function main() {
       check(card.includes("Late report") && card.includes("Call bank") && card.includes("Take pills"), `${size}: card shows reminders and tasks due today or overdue`);
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);
       check(card.includes("Habits: 0 of 2 done"), `${size}: card shows one habits summary line`);
+      check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
+      check(await page.locator("#today-preview .preview-item--overdue").count() === 1, `${size}: overdue task sits in a red box`);
 
       await page.click("[data-card='today'] [data-open-quadrant='today']");
       const popup = page.locator("[data-detail-page='today']");

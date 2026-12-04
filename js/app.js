@@ -199,6 +199,8 @@
       todayPreview.addEventListener("click", handleReminderAction);
     }
     if (habitsPreview) habitsPreview.addEventListener("change", handleHabitCompletion);
+    const todoPreview = document.getElementById("todo-preview");
+    if (todoPreview) todoPreview.addEventListener("change", handleTodayCompletion);
     if (notesPreview) notesPreview.addEventListener("click", function (event) {
       const button = event.target instanceof Element && event.target.closest("[data-note-id]");
       if (button) openNote(button.dataset.noteId, button).catch(function () {});
@@ -738,7 +740,16 @@
       empty.textContent = "No tasks due today.";
       fragment.appendChild(empty);
     } else {
+      let group = "";
       for (const entry of items) {
+        const entryGroup = entry.status === "Overdue" ? "Overdue" : "Due today";
+        if (entryGroup !== group) {
+          group = entryGroup;
+          const heading = document.createElement("h4");
+          heading.className = `today-group today-group--${entryGroup === "Overdue" ? "overdue" : "today"}`;
+          heading.textContent = entryGroup;
+          fragment.appendChild(heading);
+        }
         const item = document.createElement("article");
         item.className = `today-item today-item--${entry.type}`;
         if (entry.task.recurrence && entry.task.completedAt) {
@@ -762,10 +773,23 @@
 
         const labels = document.createElement("div");
         labels.className = "today-item__labels";
-        const status = document.createElement("span");
-        status.className = "today-item__status";
-        status.textContent = entry.status;
-        labels.append(status);
+        const priority = entry.task.priority || "Normal";
+        const pill = document.createElement("span");
+        pill.className = `today-pill today-pill--${priority.toLowerCase()}`;
+        pill.textContent = `${priority} priority`;
+        labels.append(pill);
+        if (entry.task.recurrence) {
+          const repeat = document.createElement("span");
+          repeat.className = "today-pill";
+          repeat.textContent = "Repeats";
+          labels.append(repeat);
+        }
+        if (entry.status === "Completed today") {
+          const status = document.createElement("span");
+          status.className = "today-item__status";
+          status.textContent = entry.status;
+          labels.append(status);
+        }
         body.appendChild(labels);
         item.appendChild(body);
 
