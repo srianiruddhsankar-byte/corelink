@@ -164,7 +164,7 @@
 
   // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
   // One-off tasks and repeating tasks get their own half of the card.
-  // Today and Tomorrow show as a tiny box before the title (Ani, 2026-12-04: no filter).
+  // Today and Tomorrow show as a tiny box on the right of the row (Ani, 2026-12-04).
   function renderTodo(sections) {
     const tomorrowDate = new Date();
     tomorrowDate.setDate(tomorrowDate.getDate() + 1);
@@ -183,7 +183,10 @@
       const completed = Boolean(task.recurrence && task.completedAt);
       const row = createRow(`${completed ? "preview-item--done" : ""}${entry.section === "overdue" ? " preview-item--overdue" : ""}`);
       const day = entry.section === "today" ? "today" : task.dueDate === tomorrow ? "tomorrow" : "";
-      row.appendChild(createCheckbox(completed ? `${task.title} done today, untick to undo` : `Complete task: ${task.title}`, completed, false, { todayTaskComplete: "true", taskId: task.id }));
+      row.append(
+        createCheckbox(completed ? `${task.title} done today, untick to undo` : `Complete task: ${task.title}`, completed, false, { todayTaskComplete: "true", taskId: task.id }),
+        createOpenButton(task.title, { taskOpen: "true", taskId: task.id })
+      );
       if (day) {
         const box = document.createElement("span");
         box.className = `day-box day-box--${day}`;
@@ -191,7 +194,7 @@
         box.title = day === "today" ? "Due today" : "Due tomorrow";
         row.appendChild(box);
       }
-      row.append(createOpenButton(task.title, { taskOpen: "true", taskId: task.id }), createPriorityBadge(entry.priority));
+      row.appendChild(createPriorityBadge(entry.priority));
       row.dataset.priority = entry.priority.toLowerCase();
       let due = "";
       if (entry.section === "overdue") due = "Overdue";
