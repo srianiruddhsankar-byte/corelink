@@ -2021,7 +2021,6 @@ textarea::placeholder {
     font-size: 0.92rem;
   }
 
-  .preview-item--overdue .preview-item__tag--alert,
   .preview-item__tag:not(.preview-item__tag--alert),
   .preview-item__snippet {
     display: none;
@@ -2188,29 +2187,7 @@ textarea::placeholder {
 .preview-item__tag--soon { color: var(--color-today); font-weight: 650; }
 .preview-item__tag--missed { color: var(--color-alert); font-weight: 650; }
 
-/* Today and To-do: overdue rows sit in a red box, high priority gets a "!" badge */
-.card .preview-item--overdue {
-  margin-block: 0.15rem;
-  padding-inline: 0.45rem;
-  border: 1px solid #e0b4ad;
-  border-inline-start: 3px solid var(--color-alert);
-  border-radius: var(--radius-control);
-  background: #f6e1dd;
-}
 
-.priority-badge {
-  flex: 0 0 auto;
-  display: inline-grid;
-  place-content: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  border-radius: 50%;
-  background: var(--color-alert);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1;
-}
 
 .today-group {
   margin: var(--space-2) 0 0;
@@ -2251,8 +2228,6 @@ textarea::placeholder {
 
 /* Priority colours: High red, Normal amber, Low grey */
 :root { --priority-high: #a8322b; --priority-normal: #b7791f; --priority-low: #8a8780; }
-.priority-badge--normal { width: 0.6rem; height: 0.6rem; margin-inline: 0.25rem; background: var(--priority-normal); }
-.priority-badge--low { width: 0.6rem; height: 0.6rem; margin-inline: 0.25rem; border: 2px solid var(--priority-low); background: transparent; }
 .task-priority-group--high { --priority: var(--priority-high); }
 .task-priority-group--normal { --priority: var(--priority-normal); }
 .task-priority-group--low { --priority: var(--priority-low); }
@@ -2287,7 +2262,6 @@ textarea::placeholder {
 
 /* Tighter rows so both halves of the To-do card fit more tasks. */
 [data-card="todo"] .preview-item__open { padding-block: 0.2rem; }
-[data-card="todo"] .preview-item--overdue { margin-block: 0.1rem; }
 [data-card="todo"] .preview-item { min-height: 2.2rem; }
 [data-card="todo"] #todo-preview { flex-grow: 3; }
 [data-card="todo"] #todo-repeat-preview { flex-grow: 2; }
@@ -2301,7 +2275,6 @@ textarea::placeholder {
 .card .preview-item[data-priority="low"] { border-inline-start-color: var(--priority-low); }
 .card .preview-item[data-priority="high"] .preview-item__open { font-weight: 700; }
 .card .preview-item[data-priority="low"] .preview-item__open { color: var(--color-muted); }
-.priority-badge--high { width: 1.25rem; height: 1.25rem; font-size: 0.85rem; }
 
 /* Undo bar after finishing a one-off task */
 .undo-bar {
@@ -2353,19 +2326,47 @@ textarea::placeholder {
 }
 .todo-split__title--once { display: none; }
 
-/* Tiny Today / Tmrw box on the right of a task row */
-.day-box {
+
+/* One aligned "when" chip on the right of each row (Ani, 2026-12-04) */
+.when-chip {
   flex: 0 0 auto;
-  padding: 0.05rem 0.35rem;
+  min-width: 3.4rem;
+  padding: 0.1rem 0.4rem;
   border-radius: 0.3rem;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.4;
-  color: #fff;
+  text-align: center;
 }
-.day-box--today { background: var(--color-todo); }
-.day-box--tomorrow { background: #4a6fa5; }
-/* Phones: the box shrinks to a coloured square so the title keeps its room. */
+.when-chip--late { background: #f3d6d1; color: var(--color-alert); }
+.when-chip--soon { background: #f3e3c8; color: var(--color-today); }
+.when-chip--today { background: #d3e7de; color: var(--color-todo); }
+.when-chip--tomorrow { background: #dbe4f1; color: #3d5f8f; }
+.when-chip--later { background: rgb(60 50 40 / 8%); color: var(--color-muted); }
+
+/* Small grey group labels inside a card list */
+.preview-group {
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style: none;
+}
+.preview-group:first-child { margin-top: 0; }
+
 @media (max-width: 600px) {
-  .day-box { width: 0.7rem; height: 0.7rem; padding: 0; overflow: hidden; font-size: 0; }
+  .when-chip { min-width: 2.7rem; padding-inline: 0.25rem; font-size: 0.64rem; }
+}
+.card .preview-item.preview-group {
+  min-height: 0;
+  padding: 0.3rem 0.15rem 0.05rem;
+  border-bottom: 0;
+}
+[data-card="todo"] .card-more { justify-self: start; }
+/* Phones: the chips already say Late / Today, so the group labels step aside for one more row. */
+@media (max-width: 600px) {
+  .card .preview-item.preview-group { display: none; }
 }
