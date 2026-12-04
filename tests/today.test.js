@@ -83,6 +83,15 @@ async function main() {
       await waitReady(page);
       await page.click("[data-card='today'] [data-open-quadrant='today']");
 
+      // Deleting a task asks first in Corelink's own popup.
+      await page.keyboard.press("Escape");
+      await page.click("#todo-preview [data-task-open]");
+      await page.click("#task-delete");
+      check(await page.locator("#confirm-dialog").evaluate(function (d) { return d.open; }), `${size}: deleting a task asks first`);
+      await page.click("#confirm-dialog-cancel");
+      await page.keyboard.press("Escape");
+      await page.click("[data-card='today'] [data-open-quadrant='today']");
+
       // To-do popup: tick a task there; History opens as its own popup with Back.
       await page.click("[data-detail-page='today'] [data-quadrant-close]");
       await page.click("[data-card='todo'] [data-open-quadrant='todo']");
