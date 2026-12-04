@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- To-do card: the filter is gone (Ani, 2026-12-04). Tasks due today or tomorrow get a tiny "Today" (green) or "Tmrw" (blue) box before the title; on phones it is a small coloured square.
 - Untick tasks (Ani, 2026-12-04): a repeating task done today can be unticked, and finishing a one-off task shows a short "Done · Undo" bar. Priority is easier to see: each task row has a coloured edge (High red and bold, Normal amber, Low grey and muted). On laptop and iPad the To-do card shows one-off and repeating tasks side by side; phones keep them stacked.
 - To-do card filter (All, Overdue, Today, Tomorrow, Upcoming, Priority), remembered on the device, and the card split in two: one-off tasks on top, repeating tasks below. Each row shows its due time or date (Ani, 2026-12-04).
 - Clearer Today and To-do (Ani, 2026-12-04): tick boxes on the To-do card, overdue tasks in a red box, a red "!" for high priority on the cards, and the Today popup grouped into Overdue and Due today with priority and "Repeats" labels.

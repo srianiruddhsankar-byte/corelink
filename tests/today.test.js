@@ -43,9 +43,7 @@ async function main() {
       check(card.includes("Habits: 0 of 2 done"), `${size}: card shows one habits summary line`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
       check(await page.locator("#today-preview .preview-item--overdue").count() === 1, `${size}: overdue task sits in a red box`);
-      await page.selectOption("#todo-filter", "overdue");
-      check((await page.locator("#todo-preview").textContent()).includes("Late report") && !(await page.locator("#todo-preview").textContent()).includes("Someday idea"), `${size}: To-do filter shows only overdue`);
-      await page.selectOption("#todo-filter", "all");
+      check(await page.locator("#todo-preview .day-box--today").count() === 1, `${size}: To-do card marks today's task with a Today box`);
       check(await page.locator("#todo-preview .priority-badge--normal").count() > 0 && await page.locator("#todo-preview .priority-badge--high").count() === 0, `${size}: priority marks differ by level`);
 
       await page.click("[data-card='today'] [data-open-quadrant='today']");
@@ -74,13 +72,15 @@ async function main() {
         await window.CorelinkTasks.completeTask(task.id);
         return task.id;
       }, dateKey(0));
-      await page.evaluate(function () { document.getElementById("todo-filter").dispatchEvent(new Event("change")); });
+      await page.reload();
+      await waitReady(page);
       await page.keyboard.press("Escape");
       await page.locator(`#todo-repeat-preview input[data-task-id="${repeatId}"]`).uncheck();
       await page.waitForFunction(function (id) { return !window.CorelinkTasks.getTask(id).completedAt; }, repeatId);
       check(true, `${size}: a repeating task can be unticked`);
       await page.evaluate(function (id) { return window.CorelinkTasks.deleteTask(id); }, repeatId);
-      await page.evaluate(function () { document.getElementById("todo-filter").dispatchEvent(new Event("change")); });
+      await page.reload();
+      await waitReady(page);
       await page.click("[data-card='today'] [data-open-quadrant='today']");
 
       // To-do popup: tick a task there; History opens as its own popup with Back.

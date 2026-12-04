@@ -203,16 +203,7 @@
       const list = document.getElementById(id);
       if (list) list.addEventListener("change", handleTodayCompletion);
     });
-    // The To-do card filter is remembered on this device.
-    todoFilter = document.getElementById("todo-filter");
-    if (todoFilter) {
-      const saved = window.localStorage.getItem("corelink.todoFilter");
-      if (saved && todoFilter.querySelector(`option[value="${saved}"]`)) todoFilter.value = saved;
-      todoFilter.addEventListener("change", function () {
-        window.localStorage.setItem("corelink.todoFilter", todoFilter.value);
-        renderTodo();
-      });
-    }
+
     if (notesPreview) notesPreview.addEventListener("click", function (event) {
       const button = event.target instanceof Element && event.target.closest("[data-note-id]");
       if (button) openNote(button.dataset.noteId, button).catch(function () {});
@@ -1121,14 +1112,13 @@
     }
     const emptyState = document.getElementById("todo-empty-state");
     if (emptyState) emptyState.hidden = hasTasks;
-    window.CorelinkCards.renderTodo(sections, todoFilter ? todoFilter.value : "all");
+    window.CorelinkCards.renderTodo(sections);
     renderToday();
     scheduleOverdueRefresh(sections);
   }
 
   // A task due today at a set time moves to Overdue the moment that time passes.
   let overdueTimer = null;
-  let todoFilter = null;
   function scheduleOverdueRefresh(sections) {
     if (overdueTimer) window.clearTimeout(overdueTimer);
     overdueTimer = null;
