@@ -58,7 +58,7 @@
   function fit(name) {
     const card = getCard(name);
     if (!card) return;
-    const items = [...card.list.querySelectorAll(":scope > .preview-item")];
+    const items = [...card.list.querySelectorAll(":scope > .preview-item:not(.preview-item--pinned)")];
     items.forEach(function (item) { item.hidden = false; });
     card.more.hidden = true;
     if (card.list.clientHeight === 0 || card.list.scrollHeight <= card.list.clientHeight + 1) return;
@@ -107,29 +107,11 @@
     return new Date(2000, 0, 1, hour, minute).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
-  // entries: [{ type: "task" | "habit", task, habit, status, completed }] from app.js
-  function renderToday(entries, reminders) {
+  // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
+  // reminders: today's active reminders; habits: { done, total } for one summary line
+  function renderToday(entries, reminders, habits) {
     const open = [];
     const done = [];
-    for (const entry of entries) {
-      const isTask = entry.type === "task";
-      const name = isTask ? entry.task.title : entry.habit.name;
-      const completed = isTask ? Boolean(entry.task.recurrence && entry.task.completedAt) : Boolean(entry.completed);
-      const row = createRow(completed ? "preview-item--done" : "");
-      const id = isTask ? entry.task.id : entry.habit.id;
-      row.append(
-        createCheckbox(
-          completed ? `${name} done today${isTask ? "" : ", uncheck to undo"}` : `Complete ${isTask ? "task" : "habit"}: ${name}`,
-          completed,
-          isTask && completed,
-          isTask ? { todayTaskComplete: "true", taskId: id } : { todayHabitComplete: "true", habitId: id }
-        ),
-        createOpenButton(name, isTask ? { taskOpen: "true", taskId: id } : { habitOpen: "true", habitId: id })
-      );
-      if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
-      else if (!isTask) row.appendChild(createTag("Habit"));
-      (completed ? done : open).push(row);
-    }
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");
       const title = document.createElement("span");
@@ -142,7 +124,27 @@
       );
       open.push(row);
     }
-    show("today", open.concat(done), "Nothing due today.");
+    for (const entry of entries) {
+      const name = entry.task.title;
+      const completed = Boolean(entry.task.recurrence && entry.task.completedAt);
+      const row = createRow(completed ? "preview-item--done" : "");
+      row.append(
+        createCheckbox(completed ? `${name} done today` : `Complete task: ${name}`, completed, completed, { todayTaskComplete: "true", taskId: entry.task.id }),
+        createOpenButton(name, { taskOpen: "true", taskId: entry.task.id })
+      );
+      if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
+      (completed ? done : open).push(row);
+    }
+    const rows = open.concat(done);
+    if (habits && habits.total) {
+      // Pinned: always visible, "+N more" hides other rows first.
+      const row = createRow("preview-item--habits preview-item--pinned");
+      const button = createOpenButton(`Habits: ${habits.done} of ${habits.total} done`, { openQuadrant: "habits" });
+      button.removeAttribute("aria-haspopup");
+      row.appendChild(button);
+      rows.push(row);
+    }
+    show("today", rows, "Nothing due today.");
   }
 
   // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
