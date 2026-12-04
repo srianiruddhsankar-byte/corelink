@@ -92,7 +92,7 @@
     checkForNewDay(now);
     if (dashboardClockDate) {
       dashboardClockDate.textContent = now.toLocaleDateString([], {
-        weekday: "short",
+        weekday: "long",
         month: "short",
         day: "numeric"
       });
@@ -108,11 +108,18 @@
       dashboardDigitalTime.textContent = now.toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
-        second: "2-digit",
         hour12: true
       });
       dashboardDigitalTime.dateTime = now.toISOString();
     }
+    setClockHand("clock-hour", (now.getHours() % 12) * 30 + now.getMinutes() / 2);
+    setClockHand("clock-minute", now.getMinutes() * 6 + now.getSeconds() / 10);
+    setClockHand("clock-second", now.getSeconds() * 6);
+  }
+
+  function setClockHand(id, degrees) {
+    const hand = document.getElementById(id);
+    if (hand) hand.setAttribute("transform", "rotate(" + degrees + " 20 20)");
   }
 
   function initializeDashboardClock() {

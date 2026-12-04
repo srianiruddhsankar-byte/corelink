@@ -18,6 +18,13 @@
   --color-habits: #695482;
   --color-notes: #a64e5d;
 
+  /* NEXT-15: soft paper wash per card, carried into its popup. */
+  --tint-today: #fbeee6;
+  --tint-todo: #e9f2ee;
+  --tint-habits: #efebf5;
+  --tint-notes: #f8eaec;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
+
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
@@ -86,34 +93,24 @@ body {
 }
 
 .header-clock__date {
-  color: var(--color-muted);
-  font-size: 0.82rem;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
   line-height: 1.2;
 }
 
-.header-clock__value {
-  display: flex;
-  align-items: center;
-  min-height: 1.75rem;
-}
-
-.header-clock__digital {
-  color: var(--color-text);
-  font-size: 1rem;
+.header-clock__time {
+  color: var(--color-muted);
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
   line-height: 1.2;
 }
 
 .header-clock__analog {
-  display: block;
-  width: 2.25rem;
-  height: 2.25rem;
-}
-
-.header-clock__analog[hidden],
-.header-clock__digital[hidden] {
-  display: none;
+  flex: 0 0 auto;
+  width: 2.6rem;
+  height: 2.6rem;
 }
 
 .header-clock__face {
@@ -126,7 +123,7 @@ body {
   fill: none;
   stroke: var(--color-muted);
   stroke-linecap: round;
-  stroke-width: 1.2;
+  stroke-width: 1.4;
 }
 
 .header-clock__hour-hand,
@@ -136,49 +133,36 @@ body {
 }
 
 .header-clock__hour-hand {
-  stroke-width: 2.3;
+  stroke-width: 2.6;
 }
 
 .header-clock__minute-hand {
-  stroke-width: 1.6;
+  stroke-width: 1.7;
 }
 
 .header-clock__second-hand {
   stroke: var(--color-today);
   stroke-linecap: round;
-  stroke-width: 0.8;
+  stroke-width: 0.9;
 }
 
 .header-clock__pin {
   fill: var(--color-today);
 }
 
-.clock-style-toggle {
+.brand {
   display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__mark {
   flex: 0 0 auto;
-  gap: 0.1rem;
-  padding: 0.15rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface-raised);
-}
-
-.clock-style-toggle button {
-  min-height: 2rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius-control) - 0.2rem);
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  cursor: pointer;
-}
-
-.clock-style-toggle button[aria-pressed="true"] {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-today);
-  font-weight: 650;
+  width: 0.95em;
+  height: 0.95em;
 }
 
 .backup-controls {
@@ -267,23 +251,42 @@ h2 {
   overflow: hidden;
   padding: var(--card-padding);
   cursor: pointer;
-  border: 1px solid var(--color-border);
-  border-top: 2px solid var(--card-accent);
+  border: 1px solid var(--card-edge, var(--color-border));
+  border-top: 3px solid var(--card-accent);
   border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background: linear-gradient(180deg, var(--card-tint) 0, var(--color-surface) 70%);
   box-shadow: 0 0.65rem 1.8rem rgb(73 60 42 / 7%);
 }
 
-.card:nth-child(2) {
+/* One colour per card (NEXT-15); the same variables theme its popup. */
+[data-card="today"],
+[data-detail-page="today"] {
+  --card-accent: var(--color-today);
+  --card-tint: var(--tint-today);
+}
+
+[data-card="todo"],
+[data-detail-page="todo"] {
   --card-accent: var(--color-todo);
+  --card-tint: var(--tint-todo);
 }
 
-.card:nth-child(3) {
+[data-card="habits"],
+[data-detail-page="habits"] {
   --card-accent: var(--color-habits);
+  --card-tint: var(--tint-habits);
 }
 
-.card:nth-child(4) {
+[data-card="notes"],
+[data-detail-page="notes"] {
   --card-accent: var(--color-notes);
+  --card-tint: var(--tint-notes);
+}
+
+.card h2,
+.detail-page__header h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 .today-list {
@@ -1905,6 +1908,12 @@ textarea::placeholder {
 
 .detail-page {
   padding: var(--space-6);
+  border-top: 4px solid var(--card-accent);
+  background: linear-gradient(180deg, var(--card-tint) 0, var(--color-surface) 9rem);
+}
+
+.detail-page__header h2 {
+  color: var(--card-accent);
 }
 
 .detail-page[hidden] {
@@ -2074,4 +2083,17 @@ textarea::placeholder {
 .backup-controls #account-button.has-sync-problem {
   border-color: var(--color-today);
   color: var(--color-today);
+}
+
+/* NEXT-15: on wide landscape screens Today fills the left side and the
+   other three cards stack on the right. Phones keep the 2x2 grid. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(3, minmax(6.5rem, 1fr));
+  }
+
+  .dashboard [data-card="today"] {
+    grid-row: 1 / -1;
+  }
 }

@@ -24,11 +24,12 @@
     <header class="app-header">
       <div class="app-header__row">
         <div class="app-header__identity">
-          <h1>Corelink</h1>
+          <h1 class="brand"><svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="9" height="9" rx="2.5" fill="var(--color-today)"></rect><rect x="13" y="2" width="9" height="9" rx="2.5" fill="var(--color-todo)"></rect><rect x="2" y="13" width="9" height="9" rx="2.5" fill="var(--color-habits)"></rect><rect x="13" y="13" width="9" height="9" rx="2.5" fill="var(--color-notes)"></rect></svg><span>Corelink</span></h1>
           <div class="header-clock" aria-label="Local date and time">
+            <svg class="header-clock__analog" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="header-clock__face" cx="20" cy="20" r="18"></circle><path class="header-clock__ticks" d="M20 4v3M36 20h-3M20 36v-3M4 20h3"></path><line id="clock-hour" class="header-clock__hour-hand" x1="20" y1="20" x2="20" y2="11"></line><line id="clock-minute" class="header-clock__minute-hand" x1="20" y1="20" x2="20" y2="7"></line><line id="clock-second" class="header-clock__second-hand" x1="20" y1="23" x2="20" y2="6"></line><circle class="header-clock__pin" cx="20" cy="20" r="1.5"></circle></svg>
             <div class="header-clock__info">
               <time id="header-date" class="header-clock__date"></time>
-              <time id="header-digital-time" class="header-clock__time-box" aria-live="off"></time>
+              <time id="header-digital-time" class="header-clock__time" aria-live="off"></time>
             </div>
           </div>
         </div>
