@@ -18,6 +18,7 @@
   --color-todo: #326f63;
   --color-habits: #695482;
   --color-notes: #a64e5d;
+  --color-alert: #a8322b;
 
   /* NEXT-15: display font for the heading and card titles. */
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
@@ -2144,3 +2145,41 @@ textarea::placeholder {
   color: var(--color-today);
 }
 
+
+/* Today popup (NEXT-09): reminders, tasks, one habits line, upcoming reminders */
+.today-detail {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.today-detail .detail-page__section > h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.today-item--overdue {
+  --item-accent: var(--color-alert);
+}
+
+.today-item--overdue .today-item__status,
+.preview-item__tag--alert {
+  color: var(--color-alert);
+}
+
+.today-habits-line,
+.preview-item--habits .preview-item__open {
+  color: var(--color-habits);
+  font-weight: 600;
+}
+
+.today-habits-line {
+  justify-self: start;
+  padding: 0.45rem var(--space-3);
+  border: 1px solid var(--color-border);
+  border-inline-start: 2px solid var(--color-habits);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

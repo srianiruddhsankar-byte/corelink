@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Today popup (NEXT-09, part 1): Today now follows the card rules. The card and its popup show today's reminders, tasks that are overdue (in red) or due today, and one "Habits: 2 of 5 done" line that opens the Habits popup; habit rows no longer repeat in Today. The popup adds an Upcoming reminders list. Test: `tests/today.test.js`.
 - A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup filled with its own soft colour (Today amber, To-do mint, Habits lavender, Notes pink), with tick boxes and Add buttons in that colour; each popup has a matching coloured outline and title strip; all on warm notebook paper like Ani's Obsidian (beige page, flat panels, coloured serif titles with a thin underline). The four equal cards stay (Ani, 2026-12-04).
 
 ### Planned

@@ -38,6 +38,7 @@
   let reminderTimeInput;
   let reminderStatus;
   let reminderList;
+  let upcomingReminderList;
   let reminderExpiryTimer = null;
   let taskForm;
   let taskTitleInput;
@@ -165,10 +166,9 @@
     detailPages = Object.fromEntries([...document.querySelectorAll("[data-detail-page]")].map(function (page) {
       return [page.dataset.detailPage, page];
     }));
-    document.querySelectorAll("[data-open-quadrant]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        showQuadrantDetail(button.dataset.openQuadrant, button);
-      });
+    document.addEventListener("click", function (event) {
+      const button = event.target instanceof Element && event.target.closest("[data-open-quadrant]");
+      if (button) showQuadrantDetail(button.dataset.openQuadrant, button);
     });
     document.querySelectorAll("[data-card]").forEach(function (card) {
       card.addEventListener("click", function (event) {
@@ -726,34 +726,36 @@
         });
       }
     }
+    // Habits show as one summary line, never as rows (docs/card-roles.md).
+    const habits = { done: 0, total: 0 };
     for (const habit of window.CorelinkHabits.getHabits()) {
       const status = window.CorelinkHabits.getDayStatus(habit.id, today);
       if (status && status.scheduled) {
-        items.push({
-          type: "habit",
-          habit,
-          status: status.completed ? "Completed today" : "Scheduled today",
-          completed: Boolean(status.completed)
-        });
+        habits.total += 1;
+        if (status.completed) habits.done += 1;
       }
+    }
+    const habitsLine = document.getElementById("today-habits-summary");
+    if (habitsLine) {
+      habitsLine.textContent = habits.total ? `Habits: ${habits.done} of ${habits.total} done today` : "No habits scheduled today";
     }
 
     const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
       return reminder.dueDate <= today;
     });
-    window.CorelinkCards.renderToday(items, todayReminders);
+    window.CorelinkCards.renderToday(items, todayReminders, habits);
 
     const fragment = document.createDocumentFragment();
     if (items.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "Nothing else due today.";
+      empty.textContent = "No tasks due today.";
       fragment.appendChild(empty);
     } else {
       for (const entry of items) {
         const item = document.createElement("article");
         item.className = `today-item today-item--${entry.type}`;
-        if (entry.completed || (entry.type === "task" && entry.task.recurrence && entry.task.completedAt)) {
+        if (entry.task.recurrence && entry.task.completedAt) {
           item.classList.add("today-item--completed");
         }
         if (entry.status === "Overdue") item.classList.add("today-item--overdue");
@@ -764,31 +766,20 @@
         open.className = "today-item__open";
         open.setAttribute("aria-haspopup", "dialog");
         open.setAttribute("aria-controls", "detail-dialog");
-        let name;
-        let completed = Boolean(entry.completed);
-        if (entry.type === "task") {
-          name = entry.task.title;
-          completed = Boolean(entry.task.recurrence && entry.task.completedAt);
-          open.dataset.taskOpen = "true";
-          open.dataset.taskId = entry.task.id;
-          if (completed) open.classList.add("task-item__open--completed");
-        } else {
-          name = entry.habit.name;
-          open.dataset.habitOpen = "true";
-          open.dataset.habitId = entry.habit.id;
-        }
+        const name = entry.task.title;
+        const completed = Boolean(entry.task.recurrence && entry.task.completedAt);
+        open.dataset.taskOpen = "true";
+        open.dataset.taskId = entry.task.id;
+        if (completed) open.classList.add("task-item__open--completed");
         open.textContent = name;
         body.appendChild(open);
 
         const labels = document.createElement("div");
         labels.className = "today-item__labels";
-        const type = document.createElement("span");
-        type.className = "today-item__type";
-        type.textContent = entry.type === "task" ? "Task" : "Habit";
         const status = document.createElement("span");
         status.className = "today-item__status";
         status.textContent = entry.status;
-        labels.append(type, status);
+        labels.append(status);
         body.appendChild(labels);
         item.appendChild(body);
 
@@ -797,16 +788,10 @@
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = completed;
-        checkbox.disabled = completed && entry.type === "task";
-        if (entry.type === "task") {
-          checkbox.dataset.todayTaskComplete = "true";
-          checkbox.dataset.taskId = entry.task.id;
-          checkbox.setAttribute("aria-label", completed ? `${name} completed today` : `Complete task: ${name}`);
-        } else {
-          checkbox.dataset.todayHabitComplete = "true";
-          checkbox.dataset.habitId = entry.habit.id;
-          checkbox.setAttribute("aria-label", completed ? `${name} completed today, uncheck to undo` : `Complete habit: ${name}`);
-        }
+        checkbox.disabled = completed;
+        checkbox.dataset.todayTaskComplete = "true";
+        checkbox.dataset.taskId = entry.task.id;
+        checkbox.setAttribute("aria-label", completed ? `${name} completed today` : `Complete task: ${name}`);
         const actionText = document.createElement("span");
         actionText.textContent = completed ? "Done" : "Complete";
         action.append(checkbox, actionText);
@@ -841,15 +826,13 @@
     return dateLabel;
   }
 
-  function renderReminders() {
-    if (!reminderList) return;
-    const now = new Date();
-    const reminders = window.CorelinkState.getActiveReminders(now);
+  function renderReminderList(list, reminders, emptyText, now) {
+    if (!list) return;
     const fragment = document.createDocumentFragment();
     if (reminders.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "No reminders.";
+      empty.textContent = emptyText;
       fragment.appendChild(empty);
     } else {
       for (const reminder of reminders) {
@@ -886,8 +869,17 @@
         fragment.appendChild(item);
       }
     }
-    reminderList.replaceChildren(fragment);
-    reminderList.setAttribute("aria-busy", "false");
+    list.replaceChildren(fragment);
+    list.setAttribute("aria-busy", "false");
+  }
+
+  function renderReminders() {
+    if (!reminderList) return;
+    const now = new Date();
+    const today = window.CorelinkState.localDateKey(now);
+    const reminders = window.CorelinkState.getActiveReminders(now);
+    renderReminderList(reminderList, reminders.filter(function (reminder) { return reminder.dueDate <= today; }), "No reminders today.", now);
+    renderReminderList(upcomingReminderList, reminders.filter(function (reminder) { return reminder.dueDate > today; }), "No upcoming reminders.", now);
     scheduleReminderExpiry();
   }
 
@@ -967,19 +959,13 @@
     if (!(event.target instanceof HTMLInputElement)) return;
     const checkbox = event.target;
     try {
-      if (checkbox.matches("[data-today-habit-complete]") && !checkbox.checked) {
-        await window.CorelinkHabits.uncompleteHabit(checkbox.dataset.habitId);
-        renderHabits();
-      } else if (!checkbox.checked) {
+      if (!checkbox.checked) {
         return;
       } else if (checkbox.matches("[data-today-task-complete]")) {
         const outcome = await window.CorelinkTasks.completeTask(checkbox.dataset.taskId);
         if (!outcome) throw new Error("This task is no longer available.");
         renderTodo();
         renderHistory();
-      } else if (checkbox.matches("[data-today-habit-complete]")) {
-        await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
-        renderHabits();
       } else {
         return;
       }
@@ -998,10 +984,12 @@
     reminderTimeInput = document.getElementById("today-reminder-time");
     reminderStatus = document.getElementById("today-reminder-status");
     reminderList = document.getElementById("today-reminder-list");
+    upcomingReminderList = document.getElementById("upcoming-reminder-list");
     if (todayList) todayList.addEventListener("change", handleTodayCompletion);
     syncReminderDateInput();
     if (reminderForm) reminderForm.addEventListener("submit", handleReminderSubmit);
     if (reminderList) reminderList.addEventListener("click", handleReminderAction);
+    if (upcomingReminderList) upcomingReminderList.addEventListener("click", handleReminderAction);
   }
 
   function renderTodayUnavailable() {

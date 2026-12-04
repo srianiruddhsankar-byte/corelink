@@ -87,15 +87,20 @@
             <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
           </div>
         </header>
-        <div class="detail-page__content">
-          <section class="detail-page__section" aria-labelledby="today-activities-heading">
-            <h3 id="today-activities-heading">Activities</h3>
-<div id="today-list" class="today-list" aria-label="Today's tasks and habits" aria-live="polite" aria-busy="true"></div>
+        <div class="detail-page__content today-detail">
+          <section class="detail-page__section" aria-labelledby="today-reminders-heading">
+            <h3 id="today-reminders-heading">Reminders</h3>
+            <div id="today-reminder-list" class="today-reminder-list" aria-label="Today's reminders" aria-live="polite" aria-busy="true"></div>
           </section>
-<div class="today-reminders" aria-labelledby="today-reminders-heading">
-          <h3 id="today-reminders-heading">Reminders</h3>
-          <div id="today-reminder-list" class="today-reminder-list" aria-label="Active reminders" aria-live="polite" aria-busy="true"></div>
-        </div>
+          <section class="detail-page__section" aria-labelledby="today-detail-tasks-heading">
+            <h3 id="today-detail-tasks-heading">Tasks</h3>
+            <div id="today-list" class="today-list" aria-label="Tasks overdue or due today" aria-live="polite" aria-busy="true"></div>
+          </section>
+          <button id="today-habits-summary" class="today-habits-line" type="button" data-open-quadrant="habits">Habits</button>
+          <section class="detail-page__section" aria-labelledby="upcoming-reminders-heading">
+            <h3 id="upcoming-reminders-heading">Upcoming reminders</h3>
+            <div id="upcoming-reminder-list" class="today-reminder-list" aria-label="Upcoming reminders" aria-live="polite" aria-busy="true"></div>
+          </section>
         </div>
       </section>
       <section class="detail-page" data-detail-page="todo" hidden aria-labelledby="detail-todo-heading">
