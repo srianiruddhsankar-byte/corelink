@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- To-do card filter (All, Overdue, Today, Tomorrow, Upcoming, Priority), remembered on the device, and the card split in two: one-off tasks on top, repeating tasks below. Each row shows its due time or date (Ani, 2026-12-04).
 - Clearer Today and To-do (Ani, 2026-12-04): tick boxes on the To-do card, overdue tasks in a red box, a red "!" for high priority on the cards, and the Today popup grouped into Overdue and Due today with priority and "Repeats" labels.
 - To-do popup (NEXT-09, part 2): tick boxes to finish tasks right in the To-do popup, and History moves from a dropdown into its own popup (History button in To-do, Back returns to To-do).
 - Today popup (NEXT-09, part 1): Today now follows the card rules. The card and its popup show today's reminders, tasks that are overdue (in red) or due today, and one "Habits: 2 of 5 done" line that opens the Habits popup; habit rows no longer repeat in Today. The popup adds an Upcoming reminders list. Test: `tests/today.test.js`.

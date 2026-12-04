@@ -55,10 +55,21 @@
       <section class="card" data-card="todo" aria-labelledby="todo-heading">
         <div class="card__header">
           <h2 id="todo-heading"><button class="card-heading-button" type="button" data-open-quadrant="todo" aria-label="Open To-do details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h10v15H5V5h2"></path><path d="M9 3h6v4H9zM8 13l2 2 5-5"></path></svg><span>To-do</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
+          <select id="todo-filter" class="todo-filter" aria-label="Show tasks">
+            <option value="all">All</option>
+            <option value="overdue">Overdue</option>
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="priority">Priority</option>
+          </select>
           <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
         <ul id="todo-preview" class="card-preview" aria-label="To-do items" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="todo" data-open-quadrant="todo" hidden></button>
+        <h3 class="todo-split__title">Repeating</h3>
+        <ul id="todo-repeat-preview" class="card-preview" aria-label="Repeating tasks" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="todo-repeat" data-open-quadrant="todo" hidden></button>
       </section>
       <section class="card" data-card="habits" aria-labelledby="habits-heading">
         <div class="card__header">
