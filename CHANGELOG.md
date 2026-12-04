@@ -13,6 +13,7 @@
 - Roadmap: added NEXT-14 (define the quadrants and Today rules) and NEXT-15 (visual identity); quadrant redesigns go one at a time; backup buttons move into a small menu.
 
 ### Fixed
+- A task due today at a set time now moves to Overdue as soon as that time passes, without a reload. Every task shows its priority (red "!" High, amber dot Normal, grey ring Low), the To-do popup colours each priority group, and the Overdue section is red (Ani, 2026-12-04).
 - Reminders no longer vanish at their time: they stay until you tick Done, turn amber in the hour before and red ("Missed") after. One Done button replaces Done/Dismiss. Closing the Add popup no longer asks "Discard your unsaved changes?"; what you typed stays for next time (Ani, 2026-12-04).
 - A gentle backup reminder: if you haven't exported a backup in 7 days, the Export backup button is highlighted with a small dot until you export again. Stopgap until cloud sync (FIX-04).
 - Today, To-do and Habits now refresh on their own when the date changes: at midnight with the page open, and when you come back to the tab or wake the device on a later day (FIX-03, P-004).

@@ -43,6 +43,7 @@ async function main() {
       check(card.includes("Habits: 0 of 2 done"), `${size}: card shows one habits summary line`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
       check(await page.locator("#today-preview .preview-item--overdue").count() === 1, `${size}: overdue task sits in a red box`);
+      check(await page.locator("#todo-preview .priority-badge--normal").count() > 0 && await page.locator("#todo-preview .priority-badge--high").count() === 0, `${size}: priority marks differ by level`);
 
       await page.click("[data-card='today'] [data-open-quadrant='today']");
       const popup = page.locator("[data-detail-page='today']");
