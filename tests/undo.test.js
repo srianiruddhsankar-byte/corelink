@@ -93,7 +93,7 @@ async function main() {
 
       // Restore a finished task from History.
       await page.locator('[data-open-quadrant="todo"]').first().click();
-      await page.locator("#task-history summary").click();
+      await page.locator('[data-open-quadrant="history"]').click();
       await page.click('[data-restore-task]');
       await page.waitForFunction(function () { return window.CorelinkTasks.getHistory().length === 0; });
       const state = await page.evaluate(function () {

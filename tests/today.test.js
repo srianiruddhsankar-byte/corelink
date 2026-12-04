@@ -1,4 +1,4 @@
-// Dev-only check for NEXT-09 (Today popup): Today follows docs/card-roles.md.
+// Dev-only check for NEXT-09 (Today and To-do popups): Today follows docs/card-roles.md.
 // Run from the repo root: node tests/today.test.js  (needs Playwright installed)
 "use strict";
 
@@ -53,6 +53,21 @@ async function main() {
       await page.locator("#today-list [data-today-task-complete]").first().check();
       await page.waitForFunction(function () { return !document.getElementById("today-list").textContent.includes("Late report"); });
       check(!(await page.locator("#todo-preview").textContent()).includes("Late report"), `${size}: ticking in Today ticks it in To-do`);
+
+      // To-do popup: tick a task there; History opens as its own popup with Back.
+      await page.click("[data-detail-page='today'] [data-quadrant-close]");
+      await page.click("[data-card='todo'] [data-open-quadrant='todo']");
+      await page.locator(".todo-sections [data-today-task-complete]").first().check();
+      await page.waitForFunction(function () { return window.CorelinkTasks.getHistory().length === 2; });
+      check(true, `${size}: ticking in the To-do popup completes the task`);
+      await page.click("[data-detail-page='todo'] [data-open-quadrant='history']");
+      check((await page.locator("#task-history-content").textContent()).includes("Late report"), `${size}: History popup lists finished tasks`);
+      if (shots) await page.screenshot({ path: `${shots}/history-${viewport.width}.png` });
+      await page.click("[data-detail-page='history'] [data-open-quadrant='todo']");
+      check(await page.locator("[data-detail-page='todo']").isVisible(), `${size}: Back returns to the To-do popup`);
+      if (shots) await page.screenshot({ path: `${shots}/todo-${viewport.width}.png` });
+      await page.keyboard.press("Escape");
+      await page.click("[data-card='today'] [data-open-quadrant='today']");
 
       await page.click("#today-habits-summary");
       check(await page.locator("[data-detail-page='habits']").isVisible(), `${size}: habits line opens the Habits popup`);

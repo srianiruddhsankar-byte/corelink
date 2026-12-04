@@ -107,6 +107,7 @@
         <header class="create-dialog__header detail-page__header">
           <h2 id="detail-todo-heading">To-do</h2>
           <div class="detail-page__actions">
+            <button class="create-dialog__close" type="button" data-open-quadrant="history">History</button>
             <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
             <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
           </div>
@@ -131,10 +132,18 @@
             <div id="no-due-date-tasks" class="todo-section__content" data-task-section="noDueDate" aria-labelledby="no-due-date-heading" aria-live="polite" aria-busy="true"></div>
           </details>
         </div>
-        <details id="task-history" class="task-history">
-          <summary>History</summary>
+        </div>
+      </section>
+      <section class="detail-page" data-detail-page="history" hidden aria-labelledby="detail-history-heading">
+        <header class="create-dialog__header detail-page__header">
+          <h2 id="detail-history-heading">History</h2>
+          <div class="detail-page__actions">
+            <button class="create-dialog__close" type="button" data-open-quadrant="todo">Back</button>
+            <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
+          </div>
+        </header>
+        <div class="detail-page__content">
           <div id="task-history-content" class="task-history__content"></div>
-        </details>
         </div>
       </section>
       <section class="detail-page" data-detail-page="habits" hidden aria-labelledby="detail-habits-heading">
