@@ -219,6 +219,25 @@
     });
   }
 
+  // A short "Done · Undo" bar after ticking a one-off task, which leaves the list.
+  let undoTimer = null;
+  function showUndo(message, undo) {
+    const bar = document.getElementById("undo-bar");
+    if (!bar) return;
+    // An open popup makes the rest of the page unclickable, so the bar goes inside it.
+    const openDialogs = document.querySelectorAll("dialog[open]");
+    (openDialogs[openDialogs.length - 1] || document.body).appendChild(bar);
+    bar.querySelector(".undo-bar__text").textContent = message;
+    const button = bar.querySelector("button");
+    button.onclick = function () {
+      bar.hidden = true;
+      undo().catch(function () { showStatus("Corelink could not undo this. The task is in History."); });
+    };
+    bar.hidden = false;
+    window.clearTimeout(undoTimer);
+    undoTimer = window.setTimeout(function () { bar.hidden = true; }, 6000);
+  }
+
   function showStatus(message) {
     if (!appStatus) return;
     appStatus.textContent = message;
@@ -810,10 +829,9 @@
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.checked = completed;
-        checkbox.disabled = completed;
         checkbox.dataset.todayTaskComplete = "true";
         checkbox.dataset.taskId = entry.task.id;
-        checkbox.setAttribute("aria-label", completed ? `${name} completed today` : `Complete task: ${name}`);
+        checkbox.setAttribute("aria-label", completed ? `${name} done today, untick to undo` : `Complete task: ${name}`);
         const actionText = document.createElement("span");
         actionText.textContent = completed ? "Done" : "Complete";
         action.append(checkbox, actionText);
@@ -980,12 +998,24 @@
     const checkbox = event.target;
     try {
       if (!checkbox.checked) {
+        if (!checkbox.matches("[data-today-task-complete]")) return;
+        await window.CorelinkTasks.uncompleteTask(checkbox.dataset.taskId);
+        renderTodo();
+        showStatus("");
         return;
       } else if (checkbox.matches("[data-today-task-complete]")) {
         const outcome = await window.CorelinkTasks.completeTask(checkbox.dataset.taskId);
         if (!outcome) throw new Error("This task is no longer available.");
         renderTodo();
         renderHistory();
+        if (outcome.type === "history") {
+          showUndo(`Done: ${outcome.task.title}`, async function () {
+            await window.CorelinkTasks.restoreTask(outcome.task.id);
+            renderTodo();
+            renderHistory();
+          });
+          return;
+        }
       } else {
         return;
       }
@@ -1067,7 +1097,6 @@
         checkbox.type = "checkbox";
         checkbox.className = "preview-item__check";
         checkbox.checked = Boolean(task.recurrence && task.completedAt);
-        checkbox.disabled = checkbox.checked;
         checkbox.dataset.todayTaskComplete = "true";
         checkbox.dataset.taskId = task.id;
         checkbox.setAttribute("aria-label", checkbox.checked ? `${task.title} completed today` : `Complete task: ${task.title}`);
