@@ -1921,10 +1921,35 @@ textarea::placeholder {
   padding: var(--space-6);
 }
 
+/* Popup colour (Ani, 2026-12-04): coloured outline and title strip. */
 .detail-page__header {
-  padding-bottom: 0.4rem;
+  margin: calc(var(--space-6) * -1) calc(var(--space-6) * -1) var(--space-4);
+  padding: var(--space-4) var(--space-6);
   border-bottom: 2px solid var(--card-accent);
+  background: var(--card-tint);
 }
+
+.detail-page__header .card-add {
+  border-color: var(--card-edge);
+  background: rgb(255 255 255 / 45%);
+}
+
+.quadrant-dialog[data-active-page="today"] {
+  border: 2px solid var(--color-today);
+}
+
+.quadrant-dialog[data-active-page="todo"] {
+  border: 2px solid var(--color-todo);
+}
+
+.quadrant-dialog[data-active-page="habits"] {
+  border: 2px solid var(--color-habits);
+}
+
+.quadrant-dialog[data-active-page="notes"] {
+  border: 2px solid var(--color-notes);
+}
+
 
 .detail-page__header h2 {
   color: var(--card-accent);
@@ -1932,10 +1957,6 @@ textarea::placeholder {
 
 .detail-page[hidden] {
   display: none;
-}
-
-.detail-page__header {
-  margin-bottom: var(--space-4);
 }
 
 .detail-page__actions {
