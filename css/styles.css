@@ -18,11 +18,7 @@
   --color-habits: #695482;
   --color-notes: #a64e5d;
 
-  /* NEXT-15: soft paper wash per card, carried into its popup. */
-  --tint-today: #fbeee6;
-  --tint-todo: #e9f2ee;
-  --tint-habits: #efebf5;
-  --tint-notes: #f8eaec;
+  /* NEXT-15: display font for the heading and card titles. */
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
 
   --space-2: 0.5rem;
@@ -254,7 +250,7 @@ h2 {
   border: 1px solid var(--card-edge, var(--color-border));
   border-top: 3px solid var(--card-accent);
   border-radius: var(--radius-card);
-  background: linear-gradient(180deg, var(--card-tint) 0, var(--color-surface) 70%);
+  background: var(--color-surface);
   box-shadow: 0 0.65rem 1.8rem rgb(73 60 42 / 7%);
 }
 
@@ -262,25 +258,21 @@ h2 {
 [data-card="today"],
 [data-detail-page="today"] {
   --card-accent: var(--color-today);
-  --card-tint: var(--tint-today);
 }
 
 [data-card="todo"],
 [data-detail-page="todo"] {
   --card-accent: var(--color-todo);
-  --card-tint: var(--tint-todo);
 }
 
 [data-card="habits"],
 [data-detail-page="habits"] {
   --card-accent: var(--color-habits);
-  --card-tint: var(--tint-habits);
 }
 
 [data-card="notes"],
 [data-detail-page="notes"] {
   --card-accent: var(--color-notes);
-  --card-tint: var(--tint-notes);
 }
 
 .card h2,
@@ -1909,7 +1901,6 @@ textarea::placeholder {
 .detail-page {
   padding: var(--space-6);
   border-top: 4px solid var(--card-accent);
-  background: linear-gradient(180deg, var(--card-tint) 0, var(--color-surface) 9rem);
 }
 
 .detail-page__header h2 {
@@ -2085,15 +2076,3 @@ textarea::placeholder {
   color: var(--color-today);
 }
 
-/* NEXT-15: on wide landscape screens Today fills the left side and the
-   other three cards stack on the right. Phones keep the 2x2 grid. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .dashboard {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(3, minmax(6.5rem, 1fr));
-  }
-
-  .dashboard [data-card="today"] {
-    grid-row: 1 / -1;
-  }
-}

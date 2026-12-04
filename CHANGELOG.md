@@ -3,7 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
-- A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card washed in its own colour (Today rust, To-do green, Habits violet, Notes rose) that carries into its popup, and on laptop or iPad in landscape Today fills the left side.
+- A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup marked with its own colour (Today rust, To-do green, Habits violet, Notes rose) on flat paper. The four equal cards stay (Ani, 2026-12-04).
 
 ### Planned
 - What each card is for (NEXT-14, approved): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
