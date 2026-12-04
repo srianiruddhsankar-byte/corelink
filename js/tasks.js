@@ -328,6 +328,7 @@
           completedTask.recurrence.completionHistory.push(timestamp);
         }
         if (completedTask.recurrence.mode === "completion") {
+          completedTask.undoDueDate = currentTask.dueDate;
           completedTask.dueDate = nextCompletionBasedDate(completedTask.recurrence, timestamp);
         }
         data.tasks[index] = completedTask;
@@ -338,6 +339,27 @@
         outcome = { type: "history", task: clone(completedTask) };
       }
       return outcome;
+    });
+    return outcome;
+  }
+
+  // Unticks a repeating task done today (one-off tasks come back with restoreTask).
+  async function uncompleteTask(id) {
+    let outcome = null;
+    await window.CorelinkState.update(function (data) {
+      const task = data.tasks.find(function (record) { return record.id === id; });
+      if (!task || !task.recurrence || !task.completedAt) return false;
+      const timestamp = new Date().toISOString();
+      task.recurrence = clone(task.recurrence);
+      task.recurrence.completionHistory = (task.recurrence.completionHistory || []).filter(function (value) {
+        return value !== task.completedAt;
+      });
+      if (task.undoDueDate) task.dueDate = task.undoDueDate;
+      delete task.undoDueDate;
+      task.completedAt = null;
+      task.updatedAt = timestamp;
+      outcome = clone(task);
+      return true;
     });
     return outcome;
   }
@@ -494,6 +516,7 @@
     createTask,
     updateTask,
     completeTask,
+    uncompleteTask,
     deleteTask,
     restoreTask,
     refreshFixedOccurrences,

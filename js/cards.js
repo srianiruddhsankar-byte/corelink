@@ -142,10 +142,11 @@
       const completed = Boolean(entry.task.recurrence && entry.task.completedAt);
       const row = createRow(`${completed ? "preview-item--done" : ""}${entry.status === "Overdue" ? " preview-item--overdue" : ""}`);
       row.append(
-        createCheckbox(completed ? `${name} done today` : `Complete task: ${name}`, completed, completed, { todayTaskComplete: "true", taskId: entry.task.id }),
+        createCheckbox(completed ? `${name} done today, untick to undo` : `Complete task: ${name}`, completed, false, { todayTaskComplete: "true", taskId: entry.task.id }),
         createOpenButton(name, { taskOpen: "true", taskId: entry.task.id })
       );
       row.appendChild(createPriorityBadge(entry.task.priority));
+      row.dataset.priority = (entry.task.priority || "Normal").toLowerCase();
       if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
       (completed ? done : open).push(row);
     }
@@ -192,10 +193,11 @@
       const completed = Boolean(task.recurrence && task.completedAt);
       const row = createRow(`${completed ? "preview-item--done" : ""}${entry.section === "overdue" ? " preview-item--overdue" : ""}`);
       row.append(
-        createCheckbox(completed ? `${task.title} done today` : `Complete task: ${task.title}`, completed, completed, { todayTaskComplete: "true", taskId: task.id }),
+        createCheckbox(completed ? `${task.title} done today, untick to undo` : `Complete task: ${task.title}`, completed, false, { todayTaskComplete: "true", taskId: task.id }),
         createOpenButton(task.title, { taskOpen: "true", taskId: task.id }),
         createPriorityBadge(entry.priority)
       );
+      row.dataset.priority = entry.priority.toLowerCase();
       let due = "";
       if (entry.section === "overdue") due = "Overdue";
       else if (entry.section === "today") due = task.dueTime ? formatTime(task.dueTime) : "Today";

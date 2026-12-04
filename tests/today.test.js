@@ -62,6 +62,26 @@ async function main() {
       await page.locator("#today-list [data-today-task-complete]").first().check();
       await page.waitForFunction(function () { return !document.getElementById("today-list").textContent.includes("Late report"); });
       check(!(await page.locator("#todo-preview").textContent()).includes("Late report"), `${size}: ticking in Today ticks it in To-do`);
+      await page.click("#undo-bar button");
+      await page.waitForFunction(function () { return document.getElementById("today-list").textContent.includes("Late report"); });
+      check(true, `${size}: Undo brings a finished task back`);
+      await page.locator("#today-list [data-today-task-complete]").first().check();
+      await page.waitForFunction(function () { return !document.getElementById("today-list").textContent.includes("Late report"); });
+
+      // A repeating task done today can be unticked.
+      const repeatId = await page.evaluate(async function (today) {
+        const task = await window.CorelinkTasks.createTask({ title: "Water plants", dueDate: today, recurrence: { type: "daily" } });
+        await window.CorelinkTasks.completeTask(task.id);
+        return task.id;
+      }, dateKey(0));
+      await page.evaluate(function () { document.getElementById("todo-filter").dispatchEvent(new Event("change")); });
+      await page.keyboard.press("Escape");
+      await page.locator(`#todo-repeat-preview input[data-task-id="${repeatId}"]`).uncheck();
+      await page.waitForFunction(function (id) { return !window.CorelinkTasks.getTask(id).completedAt; }, repeatId);
+      check(true, `${size}: a repeating task can be unticked`);
+      await page.evaluate(function (id) { return window.CorelinkTasks.deleteTask(id); }, repeatId);
+      await page.evaluate(function () { document.getElementById("todo-filter").dispatchEvent(new Event("change")); });
+      await page.click("[data-card='today'] [data-open-quadrant='today']");
 
       // To-do popup: tick a task there; History opens as its own popup with Back.
       await page.click("[data-detail-page='today'] [data-quadrant-close]");

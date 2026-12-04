@@ -41,6 +41,7 @@
         </div>
       </div>
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
+      <div id="undo-bar" class="undo-bar" role="status" aria-live="polite" hidden><span class="undo-bar__text"></span><button type="button">Undo</button></div>
     </header>
 
     <main id="dashboard-view" class="dashboard" aria-label="Corelink dashboard">
@@ -65,9 +66,10 @@
           </select>
           <button class="card-add" type="button" data-create-dialog="task" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add task"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
+        <h3 class="todo-split__title todo-split__title--once" aria-hidden="true">One-off</h3>
         <ul id="todo-preview" class="card-preview" aria-label="To-do items" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="todo" data-open-quadrant="todo" hidden></button>
-        <h3 class="todo-split__title">Repeating</h3>
+        <h3 class="todo-split__title todo-split__title--repeat">Repeating</h3>
         <ul id="todo-repeat-preview" class="card-preview" aria-label="Repeating tasks" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="todo-repeat" data-open-quadrant="todo" hidden></button>
       </section>
