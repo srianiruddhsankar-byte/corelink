@@ -3,7 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Planned
-- What each card is for (NEXT-14 draft): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
+- What each card is for (NEXT-14, approved): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
 - Roadmap: added NEXT-14 (define the quadrants and Today rules) and NEXT-15 (visual identity); quadrant redesigns go one at a time; backup buttons move into a small menu.
 
 ### Fixed
