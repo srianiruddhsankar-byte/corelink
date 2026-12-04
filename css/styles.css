@@ -4,13 +4,14 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 
-  --color-background: #f3f0e7;
-  --color-surface: #fffdf8;
-  --color-surface-raised: #f8f5ee;
-  --color-border: #e3ddd1;
-  --color-border-strong: #c9bfaf;
-  --color-text: #292d2b;
-  --color-muted: #65665f;
+  /* Warm notebook paper (Ani's Obsidian look, 2026-12-04). */
+  --color-background: #ebe5da;
+  --color-surface: #f6f2ea;
+  --color-surface-raised: #ede7dc;
+  --color-border: #ddd4c5;
+  --color-border-strong: #c4b8a5;
+  --color-text: #3a3a46;
+  --color-muted: #6c6a66;
   --color-focus: #426e62;
 
   --color-today: #a24f32;
@@ -26,8 +27,8 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --card-padding: clamp(1rem, 1.6vw, 1.5rem);
-  --radius-card: 1.3rem;
-  --radius-control: 0.8rem;
+  --radius-card: 0.75rem;
+  --radius-control: 0.55rem;
 }
 
 *,
@@ -247,11 +248,9 @@ h2 {
   overflow: hidden;
   padding: var(--card-padding);
   cursor: pointer;
-  border: 1px solid var(--card-edge, var(--color-border));
-  border-top: 3px solid var(--card-accent);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: 0 0.65rem 1.8rem rgb(73 60 42 / 7%);
 }
 
 /* One colour per card (NEXT-15); the same variables theme its popup. */
@@ -803,6 +802,8 @@ textarea::placeholder {
   justify-content: space-between;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--card-accent);
 }
 
 .card__header h2 {
@@ -1900,7 +1901,11 @@ textarea::placeholder {
 
 .detail-page {
   padding: var(--space-6);
-  border-top: 4px solid var(--card-accent);
+}
+
+.detail-page__header {
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--card-accent);
 }
 
 .detail-page__header h2 {
