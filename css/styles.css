@@ -2178,3 +2178,11 @@ textarea::placeholder {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* Reminders change colour with time: soon (within the hour) amber, missed red */
+.today-reminder--soon { border-inline-start-color: var(--color-today); background: #f3e3c8; }
+.today-reminder--missed { border-inline-start-color: var(--color-alert); background: #f2dcd8; }
+.today-reminder--soon .today-reminder__type { color: var(--color-today); }
+.today-reminder--missed .today-reminder__type { color: var(--color-alert); }
+.preview-item__tag--soon { color: var(--color-today); font-weight: 650; }
+.preview-item__tag--missed { color: var(--color-alert); font-weight: 650; }

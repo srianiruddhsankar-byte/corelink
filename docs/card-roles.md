@@ -9,7 +9,7 @@ Proposed by Claude and approved by Ani, 2026-12-04. NEXT-09 to NEXT-12 build on 
 | **To-do** | "What do I have to get done?" | One-off and repeating tasks, with an optional due date and time. Finished tasks go to History. |
 | **Habits** | "Am I keeping my routines?" | Things you repeat to build a streak (daily or on set weekdays). Never "done for good". |
 | **Notes** | "What do I want to remember?" | Free text. No dates, no ticking. Later, Jarvis's memory. |
-| **Reminders** (inside Today) | "Tell me at this moment." | A short line with a date and time. It nudges once and then disappears; nothing to tick or track. |
+| **Reminders** (inside Today) | "Tell me at this moment." | A short line with a date and time. It stays until you tick Done, turning amber in the hour before its time and red once missed (Ani, 2026-12-04). |
 
 How to tell them apart: if it has to be **finished**, it is a task. If it **repeats to build a streak**, it is a habit. If it only needs a **nudge at a time**, it is a reminder. If it is just **information**, it is a note.
 
