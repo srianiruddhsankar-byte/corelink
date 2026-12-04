@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Planned
+- Roadmap: added NEXT-14 (define the quadrants and Today rules) and NEXT-15 (visual identity); quadrant redesigns go one at a time; backup buttons move into a small menu.
+
 ### Fixed
 - A gentle backup reminder: if you haven't exported a backup in 7 days, the Export backup button is highlighted with a small dot until you export again. Stopgap until cloud sync (FIX-04).
 - Today, To-do and Habits now refresh on their own when the date changes: at midnight with the page open, and when you come back to the tab or wake the device on a later day (FIX-03, P-004).
