@@ -986,6 +986,8 @@
     reminderList = document.getElementById("today-reminder-list");
     upcomingReminderList = document.getElementById("upcoming-reminder-list");
     if (todayList) todayList.addEventListener("change", handleTodayCompletion);
+    const todoSections = document.querySelector(".todo-sections");
+    if (todoSections) todoSections.addEventListener("change", handleTodayCompletion);
     syncReminderDateInput();
     if (reminderForm) reminderForm.addEventListener("submit", handleReminderSubmit);
     if (reminderList) reminderList.addEventListener("click", handleReminderAction);
@@ -1040,7 +1042,16 @@
           button.classList.add("task-item__open--completed");
           button.setAttribute("aria-label", `${task.title}, current occurrence completed`);
         }
-        item.appendChild(button);
+        // Tick box completes the task here, same as in Today.
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "preview-item__check";
+        checkbox.checked = Boolean(task.recurrence && task.completedAt);
+        checkbox.disabled = checkbox.checked;
+        checkbox.dataset.todayTaskComplete = "true";
+        checkbox.dataset.taskId = task.id;
+        checkbox.setAttribute("aria-label", checkbox.checked ? `${task.title} completed today` : `Complete task: ${task.title}`);
+        item.append(checkbox, button);
         list.appendChild(item);
       }
       priorityGroup.appendChild(list);
