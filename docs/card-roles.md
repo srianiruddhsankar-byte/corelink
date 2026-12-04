@@ -1,6 +1,6 @@
 # What each card is for (NEXT-14)
 
-Proposed by Claude, 2026-12-04. Waiting for Ani's OK. NEXT-09 to NEXT-12 build on these rules.
+Proposed by Claude and approved by Ani, 2026-12-04. NEXT-09 to NEXT-12 build on these rules.
 
 ## One question per card
 | Card | Answers | Holds |
@@ -39,3 +39,5 @@ Why this fixes the confusion: today, adding a habit makes it appear twice (Habit
 - Future reminders (not today) are seen and edited in the Today popup (NEXT-09), in a small "Upcoming reminders" list.
 
 The "Today fills the left side" layout is still worth trying on laptop and iPad (landscape), with To-do, Habits and Notes stacked on the right. On phone the four cards stay in a 2x2 grid. That belongs to NEXT-15 (visual identity), not here.
+
+**Revisit at NEXT-07 (Ani, 2026-12-04):** once Google Calendar is connected there will be many more reminders (birthdays, events, plans), so decide again then whether Reminders and events need their own card.
