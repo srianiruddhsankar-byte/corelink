@@ -369,6 +369,8 @@
 
     activeTaskId = null;
     activeHabitId = null;
+    // The popup takes the colour of the card its item belongs to.
+    detailDialog.dataset.kind = settings.kind || "";
     taskDetailForm.hidden = true;
     habitDetailView.hidden = true;
     detailText.hidden = false;
@@ -391,7 +393,7 @@
   function openTaskDetails(id, trigger) {
     const task = window.CorelinkTasks.getTask(id);
     if (!task) return;
-    if (!openDetails({ title: task.title, text: "", trigger })) return;
+    if (!openDetails({ title: task.title, text: "", trigger, kind: "todo" })) return;
 
     activeTaskId = task.id;
     taskDetailForm.hidden = false;
@@ -423,7 +425,7 @@
 
   function openHabitDetails(id, trigger) {
     const habit = window.CorelinkHabits.getHabit(id);
-    if (!habit || !openDetails({ title: habit.name, text: "", trigger })) return;
+    if (!habit || !openDetails({ title: habit.name, text: "", trigger, kind: "habits" })) return;
     activeHabitId = habit.id;
     detailText.hidden = true;
     habitDetailView.hidden = false;
@@ -472,6 +474,7 @@
     });
     const labels = { reminder: "Add reminder", task: "Add task", habit: "Add habit" };
     createDialogTitle.textContent = labels[mode];
+    createDialog.dataset.kind = { reminder: "today", task: "todo", habit: "habits" }[mode];
     if (!createDialog.open) createDialog.showModal();
     const focusTarget = {
       reminder: reminderTitleInput,

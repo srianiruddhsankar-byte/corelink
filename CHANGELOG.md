@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- The task, habit and Add popups now take their card's colour (coloured outline and title strip), like the card popups (Ani, 2026-12-04).
 - Calmer Today and To-do cards (Ani, 2026-12-04): priority shows only as the row's coloured edge (High bold, Low lighter); one aligned "when" chip on the right (Late, Today, Tmrw, a time or a date); no red boxes or ! badges; small Late / Today / Later labels group one-off tasks on laptop and iPad.
 - To-do card: the filter is gone (Ani, 2026-12-04). Tasks due today or tomorrow get a tiny "Today" (green) or "Tmrw" (blue) box before the title; on phones it is a small coloured square.
 - Untick tasks (Ani, 2026-12-04): a repeating task done today can be unticked, and finishing a one-off task shows a short "Done · Undo" bar. Priority is easier to see: each task row has a coloured edge (High red and bold, Normal amber, Low grey and muted). On laptop and iPad the To-do card shows one-off and repeating tasks side by side; phones keep them stacked.
