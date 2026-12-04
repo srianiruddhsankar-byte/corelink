@@ -20,9 +20,9 @@ async function main() {
     });
     await page.reload();
     await waitReady(page);
-    check(!(await page.locator("#todo-preview .preview-item--overdue").count()), "before its time the task is not overdue");
+    check(!(await page.locator("#todo-preview .when-chip--late").count()), "before its time the task is not overdue");
     await page.clock.runFor(17 * 60 * 1000);
-    check(await page.locator("#todo-preview .preview-item--overdue").count() === 1, "after its time it moves to Overdue without a reload");
+    check(await page.locator("#todo-preview .when-chip--late").count() === 1, "after its time it moves to Overdue without a reload");
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
   } finally {
     await browser.close();

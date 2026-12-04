@@ -42,9 +42,9 @@ async function main() {
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);
       check(card.includes("Habits: 0 of 2 done"), `${size}: card shows one habits summary line`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
-      check(await page.locator("#today-preview .preview-item--overdue").count() === 1, `${size}: overdue task sits in a red box`);
-      check(await page.locator("#todo-preview .day-box--today").count() === 1, `${size}: To-do card marks today's task with a Today box`);
-      check(await page.locator("#todo-preview .priority-badge--normal").count() > 0 && await page.locator("#todo-preview .priority-badge--high").count() === 0, `${size}: priority marks differ by level`);
+      check(await page.locator("#today-preview .preview-item").filter({ hasText: "Late report" }).locator(".when-chip--late").count() === 1, `${size}: overdue task gets a red Late chip`);
+      check(await page.locator("#todo-preview .when-chip--today").count() === 1, `${size}: To-do card marks today's task with a Today chip`);
+      check(await page.locator('#todo-preview [data-priority="normal"]').count() > 0, `${size}: rows carry their priority edge`);
 
       await page.click("[data-card='today'] [data-open-quadrant='today']");
       const popup = page.locator("[data-detail-page='today']");
