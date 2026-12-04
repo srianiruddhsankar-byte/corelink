@@ -55,13 +55,16 @@
     return tag;
   }
 
-  // A small "!" that stays visible at every width (text tags hide on phones).
-  function createPriorityBadge() {
+  // Priority mark that stays visible at every width (text tags hide on phones):
+  // High = red "!", Normal = amber dot, Low = grey ring.
+  function createPriorityBadge(priority) {
+    const level = PRIORITIES.includes(priority) ? priority : "Normal";
     const badge = document.createElement("span");
-    badge.className = "priority-badge";
-    badge.textContent = "!";
-    badge.title = "High priority";
-    badge.setAttribute("aria-label", "High priority");
+    badge.className = `priority-badge priority-badge--${level.toLowerCase()}`;
+    badge.textContent = level === "High" ? "!" : "";
+    badge.title = `${level} priority`;
+    badge.setAttribute("role", "img");
+    badge.setAttribute("aria-label", `${level} priority`);
     return badge;
   }
 
@@ -142,7 +145,7 @@
         createCheckbox(completed ? `${name} done today` : `Complete task: ${name}`, completed, completed, { todayTaskComplete: "true", taskId: entry.task.id }),
         createOpenButton(name, { taskOpen: "true", taskId: entry.task.id })
       );
-      if (entry.task.priority === "High") row.appendChild(createPriorityBadge());
+      row.appendChild(createPriorityBadge(entry.task.priority));
       if (entry.status === "Overdue") row.appendChild(createTag("Overdue", "preview-item__tag--alert"));
       (completed ? done : open).push(row);
     }
@@ -171,7 +174,7 @@
             createCheckbox(completed ? `${task.title} done today` : `Complete task: ${task.title}`, completed, completed, { todayTaskComplete: "true", taskId: task.id }),
             createOpenButton(task.title, { taskOpen: "true", taskId: task.id })
           );
-          if (priority === "High") row.appendChild(createPriorityBadge());
+          row.appendChild(createPriorityBadge(priority));
           const due = labels[section] || (task.dueDate ? formatShortDate(task.dueDate) : "");
           if (due) row.appendChild(createTag(due, section === "overdue" ? "preview-item__tag--alert" : ""));
           rows.push(row);

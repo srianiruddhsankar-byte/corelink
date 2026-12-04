@@ -1026,10 +1026,10 @@
       if (tasks.length === 0) continue;
       hasTasks = true;
       const priorityGroup = document.createElement("div");
-      priorityGroup.className = "task-priority-group";
+      priorityGroup.className = `task-priority-group task-priority-group--${priority.toLowerCase()}`;
       const heading = document.createElement("h4");
       heading.id = `${container.id}-${priority.toLowerCase()}`;
-      heading.textContent = priority;
+      heading.textContent = `${priority} priority`;
       priorityGroup.appendChild(heading);
 
       const list = document.createElement("ul");
@@ -1082,6 +1082,25 @@
     if (emptyState) emptyState.hidden = hasTasks;
     window.CorelinkCards.renderTodo(sections);
     renderToday();
+    scheduleOverdueRefresh(sections);
+  }
+
+  // A task due today at a set time moves to Overdue the moment that time passes.
+  let overdueTimer = null;
+  function scheduleOverdueRefresh(sections) {
+    if (overdueTimer) window.clearTimeout(overdueTimer);
+    overdueTimer = null;
+    const now = new Date();
+    let next = Infinity;
+    for (const priority of PRIORITIES) {
+      for (const task of sections.today[priority] || []) {
+        if (!task.dueTime) continue;
+        const [hour, minute] = task.dueTime.split(":").map(Number);
+        const due = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, minute + 1).getTime();
+        if (due > now.getTime()) next = Math.min(next, due);
+      }
+    }
+    if (next !== Infinity) overdueTimer = window.setTimeout(renderTodo, next - now.getTime() + 50);
   }
 
   function renderHistory() {
