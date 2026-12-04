@@ -163,13 +163,13 @@
   }
 
   // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
-  // filter: all | overdue | today | tomorrow | upcoming | priority (Ani, 2026-12-04)
-  // One-off tasks fill the top half of the card, repeating tasks the bottom half.
-  function renderTodo(sections, filter) {
+  // One-off tasks and repeating tasks get their own half of the card.
+  // Today and Tomorrow show as a tiny box before the title (Ani, 2026-12-04: no filter).
+  function renderTodo(sections) {
     const tomorrowDate = new Date();
     tomorrowDate.setDate(tomorrowDate.getDate() + 1);
     const tomorrow = window.CorelinkState.localDateKey(tomorrowDate);
-    let entries = [];
+    const entries = [];
     for (const section of ["overdue", "today", "upcoming", "noDueDate"]) {
       for (const priority of PRIORITIES) {
         for (const task of (sections[section] && sections[section][priority]) || []) {
@@ -177,37 +177,30 @@
         }
       }
     }
-    const keep = {
-      overdue: function (entry) { return entry.section === "overdue"; },
-      today: function (entry) { return entry.section === "today"; },
-      tomorrow: function (entry) { return entry.task.dueDate === tomorrow; },
-      upcoming: function (entry) { return entry.section === "upcoming"; }
-    }[filter];
-    if (keep) entries = entries.filter(keep);
-    if (filter === "priority") {
-      entries.sort(function (left, right) { return PRIORITIES.indexOf(left.priority) - PRIORITIES.indexOf(right.priority); });
-    }
 
     function toRow(entry) {
       const task = entry.task;
       const completed = Boolean(task.recurrence && task.completedAt);
       const row = createRow(`${completed ? "preview-item--done" : ""}${entry.section === "overdue" ? " preview-item--overdue" : ""}`);
-      row.append(
-        createCheckbox(completed ? `${task.title} done today, untick to undo` : `Complete task: ${task.title}`, completed, false, { todayTaskComplete: "true", taskId: task.id }),
-        createOpenButton(task.title, { taskOpen: "true", taskId: task.id }),
-        createPriorityBadge(entry.priority)
-      );
+      const day = entry.section === "today" ? "today" : task.dueDate === tomorrow ? "tomorrow" : "";
+      row.appendChild(createCheckbox(completed ? `${task.title} done today, untick to undo` : `Complete task: ${task.title}`, completed, false, { todayTaskComplete: "true", taskId: task.id }));
+      if (day) {
+        const box = document.createElement("span");
+        box.className = `day-box day-box--${day}`;
+        box.textContent = day === "today" ? "Today" : "Tmrw";
+        box.title = day === "today" ? "Due today" : "Due tomorrow";
+        row.appendChild(box);
+      }
+      row.append(createOpenButton(task.title, { taskOpen: "true", taskId: task.id }), createPriorityBadge(entry.priority));
       row.dataset.priority = entry.priority.toLowerCase();
       let due = "";
       if (entry.section === "overdue") due = "Overdue";
-      else if (entry.section === "today") due = task.dueTime ? formatTime(task.dueTime) : "Today";
-      else if (task.dueDate === tomorrow) due = "Tomorrow";
+      else if (day) due = task.dueTime ? formatTime(task.dueTime) : "";
       else if (task.dueDate) due = formatShortDate(task.dueDate);
       if (due) row.appendChild(createTag(due, entry.section === "overdue" ? "preview-item__tag--alert" : ""));
       return row;
     }
-    const emptyText = { all: "No tasks.", overdue: "Nothing overdue.", today: "Nothing due today.", tomorrow: "Nothing due tomorrow.", upcoming: "Nothing upcoming.", priority: "No tasks." }[filter] || "No tasks.";
-    show("todo", entries.filter(function (entry) { return !entry.task.recurrence; }).map(toRow), emptyText);
+    show("todo", entries.filter(function (entry) { return !entry.task.recurrence; }).map(toRow), "No tasks.");
     show("todo-repeat", entries.filter(function (entry) { return entry.task.recurrence; }).map(toRow), "No repeating tasks.");
   }
 
