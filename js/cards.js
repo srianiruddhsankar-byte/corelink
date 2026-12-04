@@ -120,7 +120,7 @@
       row.append(
         createCheckbox(`Complete reminder: ${reminder.title}`, false, false, { reminderComplete: reminder.id }),
         title,
-        createTag(reminder.dueTime ? formatTime(reminder.dueTime) : "Reminder")
+        createTag(reminder.dueTime ? formatTime(reminder.dueTime) : "Reminder", `preview-item__tag--${window.CorelinkState.getReminderTiming(reminder)}`)
       );
       open.push(row);
     }

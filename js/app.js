@@ -75,7 +75,6 @@
   let createDialogPanels = {};
   let createDialogMode = null;
   let createDialogTrigger = null;
-  let createDialogBaseline = null;
   let dashboardClockInterval = null;
   let dashboardClockDate;
   let dashboardDigitalTime;
@@ -433,12 +432,6 @@
     });
   }
 
-  function createFormSnapshot(form) {
-    return JSON.stringify([...form.querySelectorAll("input, select, textarea")].map(function (field) {
-      return { value: field.value, checked: field.checked };
-    }));
-  }
-
   function getCreateDialogForm(mode) {
     if (mode === "reminder") return reminderForm;
     if (mode === "task") return taskForm;
@@ -455,8 +448,6 @@
     });
     const labels = { reminder: "Add reminder", task: "Add task", habit: "Add habit" };
     createDialogTitle.textContent = labels[mode];
-    const form = getCreateDialogForm(mode);
-    createDialogBaseline = form ? createFormSnapshot(form) : null;
     if (!createDialog.open) createDialog.showModal();
     const focusTarget = {
       reminder: reminderTitleInput,
@@ -490,11 +481,7 @@
 
   async function requestCloseCreateDialog() {
     if (!createDialog || !createDialog.open) return;
-    const form = getCreateDialogForm(createDialogMode);
-    if (form && createDialogBaseline !== createFormSnapshot(form)) {
-      if (!window.confirm("Discard your unsaved changes?")) return;
-      resetCreateForm(createDialogMode);
-    }
+    // No "discard?" prompt: closing keeps what you typed, ready for the next Add.
     createDialog.close();
   }
 
@@ -530,7 +517,6 @@
     createDialog.addEventListener("close", function () {
       const trigger = createDialogTrigger;
       createDialogMode = null;
-      createDialogBaseline = null;
       createDialogTrigger = null;
       if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
     });
@@ -837,7 +823,7 @@
     } else {
       for (const reminder of reminders) {
         const item = document.createElement("article");
-        item.className = "today-reminder";
+        item.className = `today-reminder today-reminder--${window.CorelinkState.getReminderTiming(reminder, now)}`;
         const information = document.createElement("div");
         information.className = "today-reminder__information";
         const title = document.createElement("p");
@@ -847,7 +833,7 @@
         details.className = "today-reminder__details";
         const kind = document.createElement("span");
         kind.className = "today-reminder__type";
-        kind.textContent = "Reminder";
+        kind.textContent = { missed: "Missed", soon: "Soon" }[window.CorelinkState.getReminderTiming(reminder, now)] || "Reminder";
         const due = document.createElement("span");
         due.textContent = formatReminderDue(reminder, now);
         details.append(kind, due);
@@ -859,12 +845,7 @@
         complete.dataset.reminderComplete = reminder.id;
         complete.setAttribute("aria-label", `Complete reminder: ${reminder.title}`);
         complete.textContent = "Done";
-        const dismiss = document.createElement("button");
-        dismiss.type = "button";
-        dismiss.dataset.reminderDismiss = reminder.id;
-        dismiss.setAttribute("aria-label", `Dismiss reminder: ${reminder.title}`);
-        dismiss.textContent = "Dismiss";
-        actions.append(complete, dismiss);
+        actions.append(complete);
         item.append(information, actions);
         fragment.appendChild(item);
       }
@@ -889,9 +870,14 @@
     const now = new Date();
     const reminders = window.CorelinkState.getActiveReminders(now);
     if (reminders.length === 0) return;
-    const nearestExpiry = Math.min(...reminders.map(function (reminder) {
-      return window.CorelinkState.getReminderExpiry(reminder).getTime();
-    }));
+    const changes = [];
+    for (const reminder of reminders) {
+      const time = window.CorelinkState.getReminderExpiry(reminder).getTime();
+      changes.push(time - 60 * 60 * 1000, time);
+    }
+    const future = changes.filter(function (time) { return time > now.getTime(); });
+    if (future.length === 0) return;
+    const nearestExpiry = Math.min(...future);
     const maxDelay = 2147483647;
     const delay = Math.min(maxDelay, Math.max(0, nearestExpiry - now.getTime() + 20));
     reminderExpiryTimer = window.setTimeout(function () {
@@ -945,9 +931,7 @@
         ? await window.CorelinkState.completeReminder(complete.dataset.reminderComplete)
         : await window.CorelinkState.dismissReminder(dismiss.dataset.reminderDismiss);
       if (!outcome) throw new Error("This reminder is no longer available.");
-      showReminderStatus(outcome.status === "expired"
-        ? "This reminder has expired."
-        : complete ? "Reminder completed." : "Reminder dismissed.");
+      showReminderStatus(complete ? "Reminder completed." : "Reminder dismissed.");
       renderToday();
     } catch (error) {
       showReminderStatus(operationFailure(error, "Corelink could not update this reminder.", "Nothing was saved. Check browser storage and try again."));

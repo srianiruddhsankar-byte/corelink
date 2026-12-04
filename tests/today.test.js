@@ -32,6 +32,7 @@ async function main() {
         await window.CorelinkHabits.createHabit({ name: "Read" });
         await window.CorelinkState.createReminder({ title: "Take pills", dueDate: days.today, dueTime: "23:59" });
         await window.CorelinkState.createReminder({ title: "Dentist", dueDate: days.later });
+        await window.CorelinkState.createReminder({ title: "Old call", dueDate: days.yesterday, dueTime: "09:00" });
       }, { yesterday: dateKey(-1), today: dateKey(0), later: dateKey(3) });
       await page.reload();
       await waitReady(page);
@@ -45,6 +46,8 @@ async function main() {
       const popup = page.locator("[data-detail-page='today']");
       await popup.waitFor();
       check((await page.locator("#today-reminder-list").textContent()).includes("Take pills"), `${size}: popup lists today's reminders`);
+      check(await page.locator("#today-reminder-list .today-reminder--missed").filter({ hasText: "Old call" }).count() === 1, `${size}: a past reminder stays, marked missed`);
+      check(await page.locator("[data-reminder-dismiss]").count() === 0, `${size}: reminders have one Done button`);
       check((await page.locator("#upcoming-reminder-list").textContent()).includes("Dentist"), `${size}: popup lists upcoming reminders`);
       const tasks = await page.locator("#today-list").textContent();
       check(tasks.includes("Late report") && tasks.includes("Overdue") && !tasks.includes("Someday idea"), `${size}: popup lists overdue and due-today tasks`);
@@ -68,6 +71,14 @@ async function main() {
       if (shots) await page.screenshot({ path: `${shots}/todo-${viewport.width}.png` });
       await page.keyboard.press("Escape");
       await page.click("[data-card='today'] [data-open-quadrant='today']");
+
+      // Closing Add with typed text asks nothing and keeps the draft.
+      await page.click("[data-detail-page='today'] [data-create-dialog='reminder']");
+      await page.fill("#today-reminder-title", "Draft");
+      await page.click("#create-dialog-close");
+      check(!(await page.locator("#create-dialog").evaluate(function (d) { return d.open; })), `${size}: Close shuts Add without a prompt`);
+      check(await page.inputValue("#today-reminder-title") === "Draft", `${size}: typed text is kept for next time`);
+      await page.evaluate(function () { document.getElementById("today-reminder-title").value = ""; });
 
       await page.click("#today-habits-summary");
       check(await page.locator("[data-detail-page='habits']").isVisible(), `${size}: habits line opens the Habits popup`);

@@ -248,10 +248,6 @@
         outcome = { status: "inactive", reminder: clone(reminder) };
         return false;
       }
-      if (isReminderExpired(reminder, new Date(timestamp))) {
-        outcome = { status: "expired", reminder: clone(reminder) };
-        return false;
-      }
       reminder[field] = timestamp;
       reminder.updatedAt = timestamp;
       outcome = { status: field === "completedAt" ? "completed" : "dismissed", reminder: clone(reminder) };
@@ -285,10 +281,20 @@
     });
   }
 
-  function getActiveReminders(now) {
+  // Reminders stay until ticked Done, even after their time (they turn red as "missed").
+  function getActiveReminders() {
     return getReminders().filter(function (reminder) {
-      return !reminder.completedAt && !reminder.dismissedAt && !isReminderExpired(reminder, now);
+      return !reminder.completedAt && !reminder.dismissedAt;
     });
+  }
+
+  // "missed" once its time has passed, "soon" within the hour before it, otherwise "later".
+  function getReminderTiming(reminder, now) {
+    const currentTime = now === undefined ? new Date() : now;
+    const left = getReminderExpiry(reminder).getTime() - currentTime.getTime();
+    if (left <= 0) return "missed";
+    if (reminder.dueTime && left <= 60 * 60 * 1000) return "soon";
+    return "later";
   }
 
   window.CorelinkState = Object.freeze({
@@ -309,6 +315,7 @@
     getReminders,
     getActiveReminders,
     getReminderExpiry,
-    isReminderExpired
+    isReminderExpired,
+    getReminderTiming
   });
 })();
