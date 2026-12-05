@@ -6,6 +6,7 @@
 - Old Notes card code (2026-12-05): the unused note popup, its editor and its styles are gone. Saved notes stay in storage, sync and export/import, and `js/notes.js` remains as their data helper.
 
 ### Added
+- Notifications (NEXT-06b, 2026-12-05): a Notifications section in the Profile popup with one switch per type: Reminders and Due tasks start on, 8 AM summary and 8 PM habit nudge start off. An "Allow notifications on this device" button asks the browser once. Alerts show while Corelink is open (or open in the background); each shows once, and alerts more than 15 minutes late are skipped. Tapping one opens Corelink. Switches are saved per device. Test: `tests/notifications.test.js`.
 - Install to home screen (NEXT-06a, 2026-12-05): Corelink has an app icon and a web app manifest, so it can be added to the home screen on Android, iPad and Mac and opens in its own window. A small service worker (`sw.js`) keeps a copy of the app so it opens offline with your saved data; it always tries the network first, so updates show right away. Test: `tests/pwa.test.js`.
 - Profile circle (Ani, 2026-12-05): the Sign in / Account, Export and Import buttons leave the header. A round profile button shows your initial when signed in (a person icon when not) and opens a small Profile popup with sign-in, sync status, sign out, and Export / Import. The 7-day backup reminder now shows as a dot on the circle.
 - Streak flame has three layers (deep orange, orange, yellow core) with the count on the core; grey layers at 0 (Ani, 2026-12-05).
