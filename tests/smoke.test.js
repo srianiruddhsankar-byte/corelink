@@ -59,7 +59,7 @@ async function main() {
       const at = size.name;
 
       const cards = await page.locator("[data-card]").evaluateAll(function (els) { return els.map(function (e) { return e.dataset.card; }); });
-      check(cards.join() === "today,todo,habits,notes", `${at}: exactly the four cards`);
+      check(cards.join() === "today,todo,habits,week", `${at}: exactly the four cards`);
 
       // Add a task with the keyboard only.
       check(await tabTo(page, '[data-card="todo"] [data-create-dialog="task"]'), `${at}: Tab reaches To-do's Add button`);
@@ -83,12 +83,12 @@ async function main() {
 
       // Open a card's popup with the keyboard and close it again.
       await page.locator('[data-card="habits"] [data-create-dialog="habit"]').focus();
-      check(await tabTo(page, '[data-card="notes"] .card-heading-button'), `${at}: Tab reaches the Notes card`);
+      check(await tabTo(page, '[data-card="week"] .card-heading-button'), `${at}: Tab reaches the Week ahead card`);
       await page.keyboard.press("Enter");
       await page.waitForFunction(function () { return document.getElementById("quadrant-dialog").open; });
       await page.keyboard.press("Escape");
       await page.waitForFunction(function () { return !document.getElementById("quadrant-dialog").open; });
-      check(await focused(page, '[data-card="notes"] .card-heading-button'), `${at}: card popup closes with Escape, focus goes back`);
+      check(await focused(page, '[data-card="week"] .card-heading-button'), `${at}: card popup closes with Escape, focus goes back`);
 
       // Data survives a reload, and the page never scrolls.
       await page.evaluate(async function () {

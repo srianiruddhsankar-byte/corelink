@@ -82,6 +82,7 @@
   let detailPages = {};
   let quadrantTrigger = null;
   let noteDialog;
+  let newTaskDueDate = null;
   let noteDialogTitle;
   let noteDialogTrigger = null;
   let taskRefreshPromise = null;
@@ -193,20 +194,24 @@
     window.CorelinkCards.initialize();
     const todayPreview = document.getElementById("today-preview");
     const habitsPreview = document.getElementById("habits-preview");
-    const notesPreview = document.getElementById("notes-preview");
     if (todayPreview) {
       todayPreview.addEventListener("change", handleTodayCompletion);
       todayPreview.addEventListener("click", handleReminderAction);
     }
     if (habitsPreview) habitsPreview.addEventListener("change", handleHabitCompletion);
-    ["todo-preview", "todo-repeat-preview"].forEach(function (id) {
+    ["todo-preview", "todo-repeat-preview", "week-preview"].forEach(function (id) {
       const list = document.getElementById(id);
       if (list) list.addEventListener("change", handleTodayCompletion);
     });
 
-    if (notesPreview) notesPreview.addEventListener("click", function (event) {
-      const button = event.target instanceof Element && event.target.closest("[data-note-id]");
-      if (button) openNote(button.dataset.noteId, button).catch(function () {});
+    // "+ Add" on a day in the Week ahead popup: a new task due that day.
+    document.addEventListener("click", function (event) {
+      const button = event.target instanceof Element && event.target.closest("[data-week-add]");
+      if (!button) return;
+      resetCreateForm("task");
+      openCreateDialog("task", button);
+      newTaskDueDate = button.dataset.weekAdd;
+      createDialogTitle.textContent = button.getAttribute("aria-label");
     });
   }
 
@@ -544,6 +549,7 @@
     createDialog.addEventListener("close", function () {
       const trigger = createDialogTrigger;
       createDialogMode = null;
+      newTaskDueDate = null;
       createDialogTrigger = null;
       if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
     });
@@ -741,8 +747,15 @@
     if (!reminderDateInput.value || reminderDateInput.value < today) reminderDateInput.value = today;
   }
 
+  function renderWeek() {
+    const days = window.CorelinkWeek.getWeek(new Date());
+    window.CorelinkCards.renderWeek(days);
+    window.CorelinkWeek.renderDetail(document.getElementById("week-list"), days);
+  }
+
   function renderToday() {
     if (!todayList) return;
+    renderWeek();
     const now = new Date();
     const today = window.CorelinkState.localDateKey(now);
     syncReminderDateInput();
@@ -1603,7 +1616,6 @@
     }
     notesList.replaceChildren(fragment);
     notesList.setAttribute("aria-busy", "false");
-    window.CorelinkCards.renderNotes(allNotes);
   }
 
   function appendInlineFormatting(parent, text) {
@@ -1946,7 +1958,7 @@
   }
 
   function renderNotesUnavailable() {
-    window.CorelinkCards.showMessage("notes", "Notes could not be loaded.");
+    window.CorelinkCards.showMessage("week", "Week ahead could not be loaded.");
     if (!notesList) return;
     notesList.textContent = "Notes could not be loaded. Refresh to try again.";
     notesList.setAttribute("aria-busy", "false");
@@ -2001,7 +2013,7 @@
     }
     taskTitleInput.setCustomValidity("");
     try {
-      await window.CorelinkTasks.createTask({ title });
+      await window.CorelinkTasks.createTask(newTaskDueDate ? { title, dueDate: newTaskDueDate } : { title });
       taskForm.reset();
       showTaskStatus("");
       renderTodo();
