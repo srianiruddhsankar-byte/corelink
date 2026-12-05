@@ -1552,20 +1552,26 @@ textarea::placeholder {
 .habit-flame svg {
   width: 100%;
   height: 100%;
-  fill: #e0803a;
 }
 
-.habit-flame--cold svg {
-  fill: var(--color-border-strong);
+.habit-flame__outer { fill: #e4572e; }
+.habit-flame__middle { fill: #f48c2a; }
+.habit-flame__core { fill: #ffc94a; }
+.habit-flame--cold .habit-flame__outer { fill: #b9ada0; }
+.habit-flame--cold .habit-flame__middle { fill: #cbc1b5; }
+.habit-flame--cold .habit-flame__core { fill: #e2dbd2; }
+
+.habit-flame--cold .habit-flame__count {
+  color: var(--color-muted);
 }
 
 .habit-flame__count {
   position: absolute;
-  inset: 40% 0 0;
+  inset: 52% 0 0;
   display: grid;
   place-items: center;
-  color: #fff;
-  font-size: 0.78rem;
+  color: #8a3b10;
+  font-size: 0.72rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
