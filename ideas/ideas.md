@@ -1,23 +1,51 @@
 # Ideas
 
-Not yet ranked. Ranked work lives in `roadmap/next.md` (Supabase, Google Calendar and Jarvis are now NEXT-05, NEXT-07 and NEXT-08).
+Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are never reused). Status: **open**, **roadmap** (NEXT-id) or **built** (PR). Ranked work lives in `roadmap/next.md`; full specs in `docs/specs/`.
 
-## From Ani, 2026-12-04 (open questions, decide in NEXT-14/15)
-- **I-001** — Reminders as a fifth card? Possible layout: Today fills the left side; To-do, Habits, Notes and Reminders on the right. Check it still works on phone, iPad and laptop.
-
-## From Ani, 2026-12-05
-- **I-002** — Background: plain page feels too plain. Add subtle interest (faint paper texture or abstract shapes) that never competes with the cards. Keep it flat: Ani's earlier rule is no gradients (soft paper look).
-- **I-003** — Open the calendar from the date: clicking the date opens a compact popover or a bigger calendar popup. Ties in with Google Calendar in Today (roadmap). Interaction undecided.
-- **I-004** — Goals beyond weekly: the Focus bar (PR 42) already holds weekly goals; explore adding monthly and yearly goals and linking them to Today, To-do and Habits. Scope undecided.
-- **I-005** — Daily focus widget: optional widget showing only today's priorities (selected tasks, habits, reminders). Content undecided.
+## Open
+- **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). Revisit at NEXT-07.
+- **I-002** — Background with subtle interest (faint paper texture or abstract shapes), still flat, no gradients.
+- **I-003** — Click the date to open a calendar (compact popover or bigger popup). Ties in with NEXT-07.
+- **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits.
+- **I-005** — Daily focus widget showing only today's priorities.
 - **I-006** — Clock redesign: more detailed, nicer clock in Corelink's style.
-- **I-007** — Day, date and time layout: rework hierarchy and spacing so it feels cohesive.
-- **I-008** — Daily opening streak: count consecutive days Corelink is opened, with a streak freeze or grace day. Rules undecided.
+- **I-007** — Day, date and time layout: rework hierarchy and spacing.
+- **I-008** — Daily opening streak with a freeze or grace day.
+- **I-009** — "Delete my account and data" in the profile popup (export, confirm, remove cloud rows, sign out).
+- **I-010** — Connect Jarvis key stays out of the profile popup by default.
+- **I-011** — Capture card (quick inbox and daily note). Planned in PR 39, then Week ahead took the Notes slot instead (PR 40).
 
-## From Ani, 2026-12-05 (profile popup)
-- **I-009** — Notification switches live in the profile popup once notifications are built (NEXT step 5): one switch per type.
-- **I-010** — "Delete my account and data" in the profile popup (export first, confirm, then remove the user's cloud rows and sign out). Matters once friends sign up.
-- **I-011** — The "Connect Jarvis" key does not go in the profile popup by default, since not everyone has a Jarvis.
+## On the roadmap
+- **I-012** — Repeating tasks simple to set and easy to read. → NEXT-02
+- **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. → NEXT-13 (spec 5/5)
+- **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07
+- **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08
+- **I-016** — Push alerts when the app is closed. → NEXT-06c (code merged, waits on Ani's setup)
+- **I-017** — Your own logo as inspiration for the mark. → partly built (PR 55)
 
 ## Built
-- **I-012** — Analog clock instead of the digital one in the header. → done in NEXT-15 (PR 20)
+- **I-018** — Two tabs must not erase each other's changes. → FIX-01
+- **I-019** — No page scrolling; items show on the cards. → FIX-07 (PR 5)
+- **I-020** — Undo: untick/delete habits, restore tasks. → FIX-02 (PR 8)
+- **I-021** — Refresh at midnight. → FIX-03 (PR 9)
+- **I-022** — Backup reminder. → FIX-04 (PR 12)
+- **I-023** — Logins (Google and email link) with cloud sync so data survives a lost phone. → NEXT-05 (PRs 14-16)
+- **I-024** — Define what each card is for. → NEXT-14 (PR 18)
+- **I-025** — Visual identity: serif heading, mark, one colour per card. → NEXT-15 (PR 20)
+- **I-026** — Analog clock with seconds. → NEXT-15 (PRs 20-21)
+- **I-027** — Keep four equal cards, no gradients. → PR 21
+- **I-028** — Click a card to open a detail popup (popups, not pages). → NEXT-09 (spec 2/5)
+- **I-029** — Adding anything opens a popup, never jumps down the page. → NEXT-09
+- **I-030** — Popups take their card's colour. → PR 36
+- **I-031** — To-do sections (Late/Today/Later, One-off/Repeating). → NEXT-10
+- **I-032** — History popup with search, date range and paging. → NEXT-10 (PR 57)
+- **I-033** — Compact habit rows with 7-day dots. → NEXT-11 (PR 43)
+- **I-034** — Habit calendar with Week / Month / Year views. → PR 44
+- **I-035** — Streak flame with the day count inside, then layered. → PRs 44-46
+- **I-036** — Week ahead tile replaces Notes. → NEXT-12 (PR 41)
+- **I-037** — Focus bar with this week's top goals. → NEXT-16 (PR 42)
+- **I-038** — Profile circle with Import/Export. → PR 47
+- **I-039** — Notification switches in the profile popup. → NEXT-06b (PR 51)
+- **I-040** — Install to home screen. → NEXT-06a (PRs 50, 55)
+- **I-041** — Tidy Today card (Late/Today, habits footer) and fix Focus bar glitches. → PR 56
+- **I-042** — Notes quadrant with search and tags (spec 5/5). → replaced by Week ahead; notes kept in storage/export
