@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Removed
+- Old Notes card code (2026-12-05): the unused note popup, its editor and its styles are gone. Saved notes stay in storage, sync and export/import, and `js/notes.js` remains as their data helper.
+
 ### Added
 - Profile circle (Ani, 2026-12-05): the Sign in / Account, Export and Import buttons leave the header. A round profile button shows your initial when signed in (a person icon when not) and opens a small Profile popup with sign-in, sync status, sign out, and Export / Import. The 7-day backup reminder now shows as a dot on the circle.
 - Streak flame has three layers (deep orange, orange, yellow core) with the count on the core; grey layers at 0 (Ani, 2026-12-05).

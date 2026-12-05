@@ -51,21 +51,6 @@
   let habitWeekdays;
   let habitIntervalField;
   let habitInterval;
-  let notesList;
-  let notesSearchInput;
-  let noteTitleInput;
-  let noteTagsInput;
-  let noteContentInput;
-  let notePreview;
-  let noteFormatToolbar;
-  let noteAddChecklistButton;
-  let noteSaveStatus;
-  let noteDeleteButton;
-  let notePinButton;
-  let activeNoteId = null;
-  let noteSaveTimer = null;
-  let noteSaveQueue = Promise.resolve();
-  let noteSaveError = null;
   let activeTaskId = null;
   let activeHabitId = null;
   let returnFocusElement = null;
@@ -81,10 +66,7 @@
   let quadrantDialog;
   let detailPages = {};
   let quadrantTrigger = null;
-  let noteDialog;
   let newTaskDueDate = null;
-  let noteDialogTitle;
-  let noteDialogTrigger = null;
   let taskRefreshPromise = null;
   let shownDateKey = window.CorelinkState.localDateKey(new Date());
 
@@ -245,39 +227,6 @@
     if (backupImportButton) backupImportButton.disabled = disabled;
   }
 
-  function setNoteEditorDisabled(disabled) {
-    [
-      noteTitleInput,
-      noteTagsInput,
-      noteContentInput,
-      noteDeleteButton,
-      notePinButton,
-      ...document.querySelectorAll("[data-create-dialog]"),
-      noteFormatToolbar,
-      notesSearchInput
-    ].forEach(function (control) {
-      if (control) control.disabled = disabled;
-    });
-    if (noteFormatToolbar) {
-      noteFormatToolbar.querySelectorAll("button").forEach(function (button) {
-        button.disabled = disabled;
-      });
-    }
-    if (notesList) notesList.inert = disabled;
-  }
-
-  function resetNoteEditorAfterRestore() {
-    activeNoteId = null;
-    noteTitleInput.value = "";
-    noteTagsInput.value = "";
-    noteContentInput.value = "";
-    renderNotePreview();
-    notePinButton.setAttribute("aria-pressed", "false");
-    notePinButton.textContent = "Pin note";
-    noteDeleteButton.hidden = true;
-    showNoteStatus("Backup restored");
-  }
-
   function updateBackupReminder() {
     if (!backupExportButton) return;
     // Signed in, cloud sync is the backup, so no export reminder.
@@ -316,29 +265,21 @@
       const file = backupFileInput.files && backupFileInput.files[0];
       if (!file) return;
       setBackupControlsDisabled(true);
-      setNoteEditorDisabled(true);
       try {
-        const result = await window.CorelinkBackup.restoreBackupFile(file, flushNoteSave);
+        const result = await window.CorelinkBackup.restoreBackupFile(file);
         if (result.status === "cancelled") {
           showStatus("Import cancelled. Current data was not changed.");
           return;
         }
-        if (noteSaveTimer) {
-          window.clearTimeout(noteSaveTimer);
-          noteSaveTimer = null;
-        }
-        resetNoteEditorAfterRestore();
         renderTodo();
         renderHistory();
         renderHabits();
-        renderNotes();
-        showStatus("Backup restored successfully.");
+            showStatus("Backup restored successfully.");
       } catch (error) {
         showStatus(operationFailure(error, "Corelink could not restore this backup.", "The backup was not applied; your current data remains available. Choose a valid backup and try again, or resolve the browser storage issue."));
       } finally {
         backupFileInput.value = "";
-        setNoteEditorDisabled(false);
-        setBackupControlsDisabled(document.documentElement.dataset.appState !== "ready");
+          setBackupControlsDisabled(document.documentElement.dataset.appState !== "ready");
         backupImportButton.focus();
       }
     });
@@ -532,10 +473,6 @@
     document.querySelectorAll("[data-create-dialog]").forEach(function (button) {
       button.addEventListener("click", function () {
         const mode = button.dataset.createDialog;
-        if (mode === "note") {
-          createNewNote(button).catch(function () {});
-          return;
-        }
         resetCreateForm(mode);
         openCreateDialog(mode, button);
       });
@@ -1469,409 +1406,8 @@
     habitIntervalField.hidden = habitSchedule.value !== "interval";
   }
 
-  function showNoteStatus(message) {
-    if (noteSaveStatus) noteSaveStatus.textContent = message;
-  }
-
-  function formatNoteDate(isoString) {
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return "";
-    const key = window.CorelinkState.localDateKey(date);
-    const today = window.CorelinkState.localDateKey(new Date());
-    if (key === today) return `Edited ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-    const sameYear = date.getFullYear() === new Date().getFullYear();
-    return `Edited ${date.toLocaleDateString([], sameYear ? { month: "short", day: "numeric" } : { dateStyle: "medium" })}`;
-  }
-
-  function renderNotes() {
-    if (!notesList) return;
-    const allNotes = window.CorelinkNotes.getNotes();
-    const query = notesSearchInput ? notesSearchInput.value.trim() : "";
-    const notes = window.CorelinkNotes.searchNotes(query);
-    const fragment = document.createDocumentFragment();
-    if (allNotes.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-state";
-      empty.textContent = "No notes yet.";
-      fragment.appendChild(empty);
-    } else if (notes.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-state";
-      empty.textContent = `No notes match “${query}”.`;
-      fragment.appendChild(empty);
-    } else {
-      for (const note of notes) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "note-list-item";
-        button.dataset.noteId = note.id;
-        button.setAttribute("aria-pressed", note.id === activeNoteId ? "true" : "false");
-        const title = document.createElement("span");
-        title.className = "note-list-item__title";
-        title.textContent = window.CorelinkNotes.getDisplayTitle(note);
-        const preview = document.createElement("span");
-        preview.className = "note-list-item__preview";
-        preview.textContent = window.CorelinkNotes.getSnippet(note);
-        preview.hidden = !preview.textContent;
-        const metadata = document.createElement("span");
-        metadata.className = "note-list-item__meta";
-        const labels = [formatNoteDate(note.updatedAt)];
-        if (note.pinned) labels.unshift("Pinned");
-        if (Array.isArray(note.tags) && note.tags.length) labels.push(note.tags.map(function (tag) { return `#${tag}`; }).join(" "));
-        metadata.textContent = labels.filter(Boolean).join(" · ");
-        button.append(title, preview, metadata);
-        fragment.appendChild(button);
-      }
-    }
-    notesList.replaceChildren(fragment);
-    notesList.setAttribute("aria-busy", "false");
-  }
-
-  function appendInlineFormatting(parent, text) {
-    const pattern = /(\*\*.+?\*\*|~~.+?~~|`[^`]+`|\*[^*]+\*)/g;
-    let lastIndex = 0;
-    let match;
-    while ((match = pattern.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
-      }
-      const token = match[0];
-      let element;
-      let value;
-      if (token.startsWith("**")) {
-        element = document.createElement("strong");
-        value = token.slice(2, -2);
-      } else if (token.startsWith("~~")) {
-        element = document.createElement("del");
-        value = token.slice(2, -2);
-      } else if (token.startsWith("`")) {
-        element = document.createElement("code");
-        value = token.slice(1, -1);
-      } else {
-        element = document.createElement("em");
-        value = token.slice(1, -1);
-      }
-      element.textContent = value;
-      parent.appendChild(element);
-      lastIndex = pattern.lastIndex;
-    }
-    if (lastIndex < text.length || text.length === 0) {
-      parent.appendChild(document.createTextNode(text.slice(lastIndex)));
-    }
-  }
-
-  function renderNotePreview() {
-    if (!notePreview) return;
-    const fragment = document.createDocumentFragment();
-    const lines = noteContentInput.value.split(/\r?\n/);
-    lines.forEach(function (line, index) {
-      if (!line.trim()) {
-        const spacer = document.createElement("div");
-        spacer.className = "note-preview__spacer";
-        spacer.setAttribute("aria-hidden", "true");
-        fragment.appendChild(spacer);
-        return;
-      }
-      const heading = line.match(/^#{1,3}\s+(.*)$/);
-      const checklist = line.match(/^(\s*-\s+\[)([ xX])(\]\s*)(.*)$/);
-      const bullet = line.match(/^\s*[-*]\s+(.*)$/);
-      if (checklist) {
-        const label = document.createElement("label");
-        label.className = "note-preview__checklist-item";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = checklist[2].toLowerCase() === "x";
-        checkbox.dataset.checklistLine = String(index);
-        checkbox.setAttribute("aria-label", `Toggle checklist item ${index + 1}`);
-        const itemText = document.createElement("span");
-        appendInlineFormatting(itemText, checklist[4]);
-        label.append(checkbox, itemText);
-        fragment.appendChild(label);
-      } else if (heading) {
-        const element = document.createElement("h4");
-        element.className = "note-preview__heading";
-        appendInlineFormatting(element, heading[1]);
-        fragment.appendChild(element);
-      } else {
-        const paragraph = document.createElement("p");
-        if (bullet) {
-          paragraph.className = "note-preview__bullet";
-          paragraph.appendChild(document.createTextNode("• "));
-          appendInlineFormatting(paragraph, bullet[1]);
-        } else {
-          appendInlineFormatting(paragraph, line);
-        }
-        fragment.appendChild(paragraph);
-      }
-    });
-    notePreview.replaceChildren(fragment);
-  }
-
-  function applyNoteFormat(format) {
-    const value = noteContentInput.value;
-    const start = noteContentInput.selectionStart;
-    const end = noteContentInput.selectionEnd;
-    if (format === "heading") {
-      const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
-      const lineEndIndex = value.indexOf("\n", end);
-      const lineEnd = lineEndIndex < 0 ? value.length : lineEndIndex;
-      const line = value.slice(lineStart, lineEnd).replace(/^#{1,3}\s+/, "");
-      const replacement = `## ${line}`;
-      noteContentInput.value = value.slice(0, lineStart) + replacement + value.slice(lineEnd);
-      noteContentInput.setSelectionRange(lineStart + replacement.length, lineStart + replacement.length);
-    } else {
-      const markers = { bold: "**", italic: "*", strike: "~~", code: "`" };
-      const marker = markers[format];
-      if (!marker) return;
-      const selected = value.slice(start, end) || "text";
-      const replacement = `${marker}${selected}${marker}`;
-      noteContentInput.value = value.slice(0, start) + replacement + value.slice(end);
-      noteContentInput.setSelectionRange(start + marker.length, start + marker.length + selected.length);
-    }
-    noteContentInput.focus();
-    noteContentInput.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  function addChecklistItem() {
-    const value = noteContentInput.value;
-    const start = noteContentInput.selectionStart;
-    const end = noteContentInput.selectionEnd;
-    const prefix = start > 0 && value[start - 1] !== "\n" ? "\n" : "";
-    const insertion = `${prefix}- [ ] `;
-    noteContentInput.value = value.slice(0, start) + insertion + value.slice(end);
-    const cursor = start + insertion.length;
-    noteContentInput.setSelectionRange(cursor, cursor);
-    noteContentInput.focus();
-    noteContentInput.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  function handleChecklistToggle(event) {
-    if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-checklist-line]")) return;
-    const index = Number(event.target.dataset.checklistLine);
-    const lines = noteContentInput.value.split(/\r?\n/);
-    const checklist = lines[index] && lines[index].match(/^(\s*-\s+\[)([ xX])(\])(\s*.*)$/);
-    if (!checklist) {
-      renderNotePreview();
-      return;
-    }
-    lines[index] = `${checklist[1]}${event.target.checked ? "x" : " "}${checklist[3]}${checklist[4]}`;
-    noteContentInput.value = lines.join("\n");
-    scheduleNoteSave(true);
-  }
-
-  function queueNoteSave() {
-    const title = noteTitleInput.value;
-    const tags = noteTagsInput.value.split(",").map(function (tag) { return tag.trim(); }).filter(Boolean);
-    const content = noteContentInput.value;
-    const pinned = notePinButton.getAttribute("aria-pressed") === "true";
-    if (!activeNoteId && !title.trim() && !content.trim() && tags.length === 0 && !pinned) {
-      showNoteStatus("Your note will save as you type.");
-      return Promise.resolve();
-    }
-
-    const save = function () {
-      showNoteStatus("Saving…");
-      const operation = activeNoteId
-        ? window.CorelinkNotes.updateNote(activeNoteId, { title, content, tags, pinned })
-        : window.CorelinkNotes.createNote({ title, content, tags, pinned });
-      return operation.then(function (note) {
-        if (!note) throw new Error("This note could not be found.");
-        activeNoteId = note.id;
-        noteDeleteButton.hidden = false;
-        renderNotes();
-        showNoteStatus("Saved");
-      });
-    };
-
-    const pending = noteSaveQueue.then(save).then(function (note) {
-      noteSaveError = null;
-      return note;
-    }).catch(function (error) {
-      noteSaveError = error;
-      showNoteStatus(operationFailure(error, "Corelink could not save this note.", "Your previous saved note is unchanged. Check browser storage and try again."));
-      throw error;
-    });
-    noteSaveQueue = pending.catch(function () {});
-    return pending;
-  }
-
-  function scheduleNoteSave(skipPreview) {
-    if (noteSaveTimer) window.clearTimeout(noteSaveTimer);
-    if (!skipPreview) renderNotePreview();
-    showNoteStatus("Unsaved changes");
-    noteSaveTimer = window.setTimeout(function () {
-      noteSaveTimer = null;
-      queueNoteSave().catch(function () {});
-    }, 350);
-  }
-
-  async function flushNoteSave() {
-    if (noteSaveTimer) {
-      window.clearTimeout(noteSaveTimer);
-      noteSaveTimer = null;
-      await queueNoteSave();
-    } else {
-      await noteSaveQueue;
-    }
-    if (noteSaveError) throw noteSaveError;
-  }
-
-  async function openNote(id, trigger) {
-    await flushNoteSave();
-    const note = window.CorelinkNotes.getNote(id);
-    if (!note) {
-      renderNotes();
-      return;
-    }
-    activeNoteId = note.id;
-    noteTitleInput.value = note.title || "";
-    noteTagsInput.value = Array.isArray(note.tags) ? note.tags.join(", ") : "";
-    noteContentInput.value = note.content;
-    renderNotePreview();
-    notePinButton.setAttribute("aria-pressed", note.pinned ? "true" : "false");
-    notePinButton.textContent = note.pinned ? "Unpin note" : "Pin note";
-    noteDeleteButton.hidden = false;
-    showNoteStatus("Saved");
-    renderNotes();
-    openNoteDialog("Edit note", trigger);
-    noteContentInput.focus();
-  }
-
-  async function createNewNote(trigger) {
-    try {
-      await flushNoteSave();
-    } catch (error) {
-      showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
-      return;
-    }
-    activeNoteId = null;
-    noteTitleInput.value = "";
-    noteTagsInput.value = "";
-    noteContentInput.value = "";
-    renderNotePreview();
-    notePinButton.setAttribute("aria-pressed", "false");
-    notePinButton.textContent = "Pin note";
-    noteDeleteButton.hidden = true;
-    showNoteStatus("Your note will save as you type.");
-    renderNotes();
-    openNoteDialog("New note", trigger);
-    noteContentInput.focus();
-  }
-
-  function openNoteDialog(title, trigger) {
-    if (!noteDialog || typeof noteDialog.showModal !== "function") return;
-    noteDialogTitle.textContent = title;
-    if (!noteDialog.open) {
-      noteDialogTrigger = trigger || document.activeElement;
-      noteDialog.showModal();
-    }
-    noteDialog.scrollTop = 0;
-  }
-
-  // Closing the note popup saves first; on failure the popup stays open with the text intact.
-  async function requestCloseNoteDialog() {
-    if (!noteDialog || !noteDialog.open) return;
-    try {
-      await flushNoteSave();
-    } catch (error) {
-      showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
-      return;
-    }
-    noteDialog.close();
-  }
-
-  async function deleteCurrentNote() {
-    if (!activeNoteId) return;
-    const sure = await askConfirm({ title: "Delete note?", message: "This note will be deleted. This can't be undone.", kind: "notes" });
-    if (!sure) return;
-    try {
-      await flushNoteSave();
-      await window.CorelinkNotes.deleteNote(activeNoteId);
-      activeNoteId = null;
-      noteTitleInput.value = "";
-      noteTagsInput.value = "";
-      noteContentInput.value = "";
-      renderNotePreview();
-      notePinButton.setAttribute("aria-pressed", "false");
-      notePinButton.textContent = "Pin note";
-      noteDeleteButton.hidden = true;
-      showNoteStatus("Note deleted");
-      renderNotes();
-      if (noteDialog && noteDialog.open) noteDialog.close();
-    } catch (error) {
-      showNoteStatus(operationFailure(error, "Corelink could not delete this note.", "The note was not deleted. Check browser storage and try again."));
-    }
-  }
-
-  function initializeNotes() {
-    notesList = document.getElementById("notes-list");
-    notesSearchInput = document.getElementById("notes-search");
-    noteTitleInput = document.getElementById("note-title");
-    noteTagsInput = document.getElementById("note-tags");
-    noteContentInput = document.getElementById("note-content");
-    notePreview = document.getElementById("note-preview");
-    noteFormatToolbar = document.querySelector(".note-format-toolbar");
-    noteAddChecklistButton = document.getElementById("note-add-checklist");
-    noteSaveStatus = document.getElementById("note-save-status");
-    noteDeleteButton = document.getElementById("note-delete");
-    notePinButton = document.getElementById("note-pin");
-    noteDialog = document.getElementById("note-dialog");
-    noteDialogTitle = document.getElementById("note-dialog-title");
-    if (!notesList || !noteTitleInput || !noteContentInput || !noteDeleteButton) return;
-    if (noteDialog) {
-      document.getElementById("note-dialog-close").addEventListener("click", requestCloseNoteDialog);
-      noteDialog.addEventListener("cancel", function (event) {
-        event.preventDefault();
-        requestCloseNoteDialog();
-      });
-      noteDialog.addEventListener("click", function (event) {
-        if (event.target === noteDialog) requestCloseNoteDialog();
-      });
-      noteDialog.addEventListener("close", function () {
-        const trigger = noteDialogTrigger;
-        noteDialogTrigger = null;
-        if (trigger && trigger.isConnected && typeof trigger.focus === "function") trigger.focus();
-      });
-    }
-    notesSearchInput.addEventListener("input", renderNotes);
-    notesList.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-note-id]");
-      if (button) openNote(button.dataset.noteId, button).catch(function (error) {
-        showNoteStatus(operationFailure(error, "This note could not be saved.", "Your unsaved changes are still in the editor. Check browser storage and try again."));
-      });
-    });
-    noteTitleInput.addEventListener("input", scheduleNoteSave);
-    noteTagsInput.addEventListener("input", scheduleNoteSave);
-    noteContentInput.addEventListener("input", scheduleNoteSave);
-    noteFormatToolbar.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-note-format]");
-      if (button) applyNoteFormat(button.dataset.noteFormat);
-    });
-    noteAddChecklistButton.addEventListener("click", addChecklistItem);
-    notePreview.addEventListener("change", handleChecklistToggle);
-    renderNotePreview();
-    notePinButton.addEventListener("click", function () {
-      const pinned = notePinButton.getAttribute("aria-pressed") !== "true";
-      notePinButton.setAttribute("aria-pressed", pinned ? "true" : "false");
-      notePinButton.textContent = pinned ? "Unpin note" : "Pin note";
-      scheduleNoteSave();
-    });
-    noteDeleteButton.addEventListener("click", deleteCurrentNote);
-    window.addEventListener("pagehide", function () {
-      if (noteSaveTimer) {
-        window.clearTimeout(noteSaveTimer);
-        noteSaveTimer = null;
-        queueNoteSave().catch(function () {});
-      }
-    });
-  }
-
-  function renderNotesUnavailable() {
+  function renderWeekUnavailable() {
     window.CorelinkCards.showMessage("week", "Week ahead could not be loaded.");
-    if (!notesList) return;
-    notesList.textContent = "Notes could not be loaded. Refresh to try again.";
-    notesList.setAttribute("aria-busy", "false");
-    showNoteStatus("Saved notes could not be loaded. Refresh to try again.");
   }
 
   function initializeHabits() {
@@ -1991,7 +1527,6 @@
     renderTodo();
     renderHistory();
     renderHabits();
-    renderNotes();
   }
 
   async function startApp() {
@@ -2003,7 +1538,6 @@
     initializeToday();
     initializeTaskEntry();
     initializeHabits();
-    initializeNotes();
     initializeBackupControls();
     document.documentElement.dataset.appState = "loading";
     showStatus("Loading your saved data…");
@@ -2019,14 +1553,13 @@
       renderTodoUnavailable();
       renderHabitsUnavailable();
       renderTodayUnavailable();
-      renderNotesUnavailable();
+      renderWeekUnavailable();
       return;
     }
 
     renderTodo();
     renderHistory();
     renderHabits();
-    renderNotes();
     window.CorelinkFocus.initialize();
     shownDateKey = window.CorelinkState.localDateKey(new Date());
     document.documentElement.dataset.appState = "ready";
