@@ -1,6 +1,6 @@
 # Corelink: agent instructions
 
-Corelink is a one-screen personal dashboard with exactly four cards: Today, To-do, Habits and Notes. It should be extremely simple, fast and reliable on phone, tablet and laptop. Claude plans, builds, tests, reviews and merges. Ani decides. Process: `WORKFLOW.md`.
+Corelink is a one-screen personal dashboard with exactly four cards (Today, To-do, Habits and Capture, which replaces Notes) and a thin Focus bar for weekly goals. It should be extremely simple, fast and reliable on phone, tablet and laptop. Claude plans, builds, tests, reviews and merges. Ani decides. Process: `WORKFLOW.md`.
 
 ## Each task
 - Read this file and `roadmap/now.md`. In `docs/architecture.md`, read only the sections the task touches.
@@ -11,7 +11,7 @@ Corelink is a one-screen personal dashboard with exactly four cards: Today, To-d
 Full order and details: `roadmap/now.md` (fixes and setup chores), then `roadmap/next.md` (features, with specs in `docs/specs/`).
 1. Fixes and cleanup (no-scroll cards, undo, midnight refresh, app to repo root, `.gitignore`, browser and accessibility checks, small tests, backup reminder)
 2. Ani's setup chores: Supabase project, Google sign-in, Vercel previews and settings (Claude helps in chat, one step at a time; no setup guides in the repo)
-3. Dashboard features from Ani's specs: detail views, To-do and History, habit tracker, Notes workspace, animations
+3. Dashboard features from Ani's specs: detail views, To-do and History, habit tracker, Capture tile, Focus bar, animations
 4. Supabase logins (Google and email link) with offline-first cloud sync
 5. Install to home screen (PWA) and notifications
 6. Google Calendar in Today
