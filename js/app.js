@@ -750,6 +750,7 @@
   function renderWeek() {
     const days = window.CorelinkWeek.getWeek(new Date());
     window.CorelinkCards.renderWeek(days);
+    if (window.CorelinkFocus) window.CorelinkFocus.render();
     window.CorelinkWeek.renderDetail(document.getElementById("week-list"), days);
   }
 
@@ -2118,6 +2119,7 @@
     renderHistory();
     renderHabits();
     renderNotes();
+    window.CorelinkFocus.initialize();
     shownDateKey = window.CorelinkState.localDateKey(new Date());
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
@@ -2150,7 +2152,7 @@
     updateBackupReminder();
   });
 
-  window.CorelinkApp = Object.freeze({ openDetails, closeDetails });
+  window.CorelinkApp = Object.freeze({ openDetails, closeDetails, askConfirm });
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startApp, { once: true });
   } else {

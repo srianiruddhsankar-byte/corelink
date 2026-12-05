@@ -14,6 +14,7 @@
     <script defer src="js/habits.js"></script>
     <script defer src="js/notes.js"></script>
     <script defer src="js/week.js"></script>
+    <script defer src="js/focus.js"></script>
     <script defer src="js/cards.js"></script>
     <script defer src="js/backup.js"></script>
     <script defer src="js/sync-merge.js"></script>
@@ -44,6 +45,12 @@
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
       <div id="undo-bar" class="undo-bar" role="status" aria-live="polite" hidden><span class="undo-bar__text"></span><button type="button">Undo</button></div>
     </header>
+
+    <nav class="focus-bar" aria-label="This week's goals">
+      <span class="focus-bar__label" aria-hidden="true">Focus</span>
+      <div id="focus-goals" class="focus-bar__goals"></div>
+      <button id="focus-add" class="focus-bar__add" type="button" aria-haspopup="dialog" aria-controls="goal-dialog">+ Weekly goal</button>
+    </nav>
 
     <main id="dashboard-view" class="dashboard" aria-label="Corelink dashboard">
       <section class="card" data-card="today" aria-labelledby="today-heading">
@@ -219,6 +226,26 @@
             </div>
           </div>
       </div>
+    </dialog>
+
+    <dialog id="goal-dialog" class="create-dialog goal-dialog" data-kind="focus" aria-labelledby="goal-dialog-title">
+      <form id="goal-form" class="create-dialog__panel">
+        <header class="create-dialog__header">
+          <h2 id="goal-dialog-title">New weekly goal</h2>
+          <button id="goal-close" class="create-dialog__close" type="button">Close</button>
+        </header>
+        <label for="goal-title" class="goal-dialog__label">Goal</label>
+        <input id="goal-title" type="text" placeholder="What matters this week?" autocomplete="off" required>
+        <p class="goal-dialog__hint">Progress comes from the tasks and habits you link.</p>
+        <fieldset class="goal-dialog__links"><legend>Tasks</legend><div id="goal-tasks" class="goal-choices"></div></fieldset>
+        <fieldset class="goal-dialog__links"><legend>Habits</legend><div id="goal-habits" class="goal-choices"></div></fieldset>
+        <label class="goal-choice"><input id="goal-done" type="checkbox"> <span>Mark the whole goal done</span></label>
+        <p id="goal-status" class="goal-dialog__status" role="status" aria-live="polite"></p>
+        <div class="confirm-dialog__actions">
+          <button id="goal-delete" class="create-dialog__close" type="button" hidden>Delete</button>
+          <button class="confirm-dialog__ok goal-dialog__save" type="submit">Save goal</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="account-dialog" class="create-dialog account-dialog" aria-labelledby="account-dialog-title">
