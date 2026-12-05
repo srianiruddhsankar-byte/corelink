@@ -1239,48 +1239,8 @@
     return `Every ${schedule.intervalDays} days`;
   }
 
-  function appendHabitCalendarDay(grid, entry) {
-    const day = document.createElement("li");
-    day.className = `habit-calendar__day habit-calendar__day--${entry.status}`;
-    day.setAttribute("aria-label", `${entry.date}: ${entry.status}`);
-    const date = window.CorelinkState.dateFromLocalDateKey(entry.date);
-    const number = document.createElement("time");
-    number.dateTime = entry.date;
-    number.textContent = String(date.getDate());
-    const mark = document.createElement("span");
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = entry.completed ? "✓" : entry.scheduled ? "○" : "–";
-    day.append(number, mark);
-    grid.appendChild(day);
-  }
-
-  // The habit popup shows the last five weeks (Sunday start) as small day cells.
   function renderHabitCalendar(habit) {
-    const entries = new Map((window.CorelinkHabits.getCalendar(habit.id) || []).map(function (entry) {
-      return [entry.date, entry];
-    }));
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const cursor = new Date(today);
-    cursor.setDate(today.getDate() - today.getDay() - 28);
-    const weekdays = document.createElement("div");
-    weekdays.className = "habit-calendar__weekdays";
-    weekdays.setAttribute("aria-hidden", "true");
-    for (const weekday of ["S", "M", "T", "W", "T", "F", "S"]) {
-      const label = document.createElement("span");
-      label.textContent = weekday;
-      weekdays.appendChild(label);
-    }
-    const grid = document.createElement("ol");
-    grid.className = "habit-calendar__days";
-    grid.setAttribute("aria-label", "Last five weeks");
-    while (cursor <= today) {
-      const date = window.CorelinkState.localDateKey(cursor);
-      appendHabitCalendarDay(grid, entries.get(date) ||
-        { date, scheduled: false, completed: false, status: "unscheduled" });
-      cursor.setDate(cursor.getDate() + 1);
-    }
-    habitDetailCalendar.replaceChildren(weekdays, grid);
+    window.CorelinkHabitCalendar.render(habitDetailCalendar, habit);
   }
 
   function renderHabitHistory(habit) {
@@ -1307,7 +1267,7 @@
       .toLocaleDateString([], { dateStyle: "medium" });
     habitDetailSchedule.textContent = `${formatHabitSchedule(habit.schedule)} · Started ${startDate}`;
     const streaks = window.CorelinkHabits.getStreaks(habit.id);
-    habitDetailStreaks.textContent = `Current streak: ${streaks.current} · Best streak: ${streaks.best}`;
+    habitDetailStreaks.textContent = `🔥 ${streaks.current}-day streak · Best ${streaks.best}`;
     const today = window.CorelinkState.localDateKey(new Date());
     const status = window.CorelinkHabits.getDayStatus(habit.id, today);
     habitDetailComplete.disabled = !status.scheduled && !status.completed;
@@ -1395,7 +1355,7 @@
     const meta = document.createElement("p");
     meta.className = "habit-row__meta";
     const streak = window.CorelinkHabits.getStreaks(habit.id).current;
-    meta.textContent = `${formatHabitSchedule(habit.schedule)} · ${streak}-day streak` +
+    meta.textContent = `${formatHabitSchedule(habit.schedule)} · 🔥 ${streak}` +
       (status.scheduled || status.completed ? "" : " · not today");
     text.append(open, meta);
 

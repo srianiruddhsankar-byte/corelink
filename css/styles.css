@@ -1674,62 +1674,141 @@ textarea::placeholder {
 
 .habit-detail-calendar {
   display: grid;
-  gap: 0;
-  padding: var(--space-2);
+  gap: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
 }
 
-.habit-calendar__month h4 {
-  margin: 0 0 var(--space-2);
+.habit-cal__tabs {
+  display: flex;
+  justify-self: start;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.habit-cal__tab {
+  min-height: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.habit-cal__tab[aria-pressed="true"] {
+  background: var(--color-habits);
+  color: var(--color-surface);
+  font-weight: 650;
+}
+
+.habit-cal__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.habit-cal__step {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.habit-cal__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.habit-cal__title {
+  margin: 0;
+  font-weight: 650;
   font-size: 0.9rem;
 }
 
-.habit-calendar__weekdays,
-.habit-calendar__days {
+.habit-cal__weekdays,
+.habit-cal__grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.2rem;
-  text-align: center;
-}
-
-.habit-calendar__weekdays {
-  margin-bottom: 0.2rem;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-}
-
-.habit-calendar__days {
+  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  text-align: center;
 }
 
-.habit-calendar__day {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  min-height: 2.1rem;
-  border: 1px solid transparent;
-  border-radius: 0.4rem;
+.habit-cal__weekdays {
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: 0.75rem;
 }
 
-.habit-calendar__day--scheduled {
-  border-color: var(--color-border);
+/* Each day is a solid box: filled when done, soft when missed, faint otherwise. */
+.habit-cal__box {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 0.4rem;
+  background: var(--color-surface-raised);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.habit-cal__box--scheduled {
+  background: color-mix(in srgb, var(--color-habits) 14%, var(--color-surface));
   color: var(--color-text);
 }
 
-.habit-calendar__day span {
-  display: none;
-}
-
-.habit-calendar__day--completed {
-  border-color: var(--color-habits);
+.habit-cal__box--completed {
   background: var(--color-habits);
   color: var(--color-surface);
   font-weight: 700;
+}
+
+.habit-cal__box--none {
+  opacity: 0.45;
+}
+
+.habit-cal__box--today {
+  outline: 2px solid var(--color-habits);
+  outline-offset: 1px;
+}
+
+.habit-cal__grid--month .habit-cal__box {
+  aspect-ratio: auto;
+  min-height: 2rem;
+}
+
+.habit-cal__months,
+.habit-cal__grid--year {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.habit-cal__months {
+  color: var(--color-muted);
+  font-size: 0.65rem;
+  white-space: nowrap;
+}
+
+.habit-cal__grid--year {
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+}
+
+.habit-cal__grid--year .habit-cal__box {
+  border-radius: 2px;
+}
+
+.habit-cal__grid--year .habit-cal__box--today {
+  outline-width: 1px;
 }
 
 .habit-detail-history__summary {
