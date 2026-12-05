@@ -258,7 +258,7 @@
         createOpenButton(habit.name, { habitOpen: "true", habitId: habit.id })
       );
       const streak = window.CorelinkHabits.getStreaks(habit.id).current;
-      if (streak > 0) row.appendChild(createTag(`${streak}-day streak`));
+      if (streak > 0) row.appendChild(createTag(`🔥 ${streak}`));
       else if (!status.scheduled) row.appendChild(createTag("Not today"));
       return row;
     });

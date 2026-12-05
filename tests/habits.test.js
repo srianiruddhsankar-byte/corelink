@@ -52,7 +52,17 @@ async function main() {
 
       await rows.first().locator("[data-habit-open]").click();
       await page.locator("#habit-detail-view").waitFor();
-      check(await page.locator("#habit-detail-calendar .habit-calendar__day").count() >= 29, `${size}: habit popup shows five weeks`);
+      const boxes = page.locator("#habit-detail-calendar .habit-cal__box");
+      check(await boxes.count() === 7, `${size}: habit popup opens on this week`);
+      await page.click('[data-habit-cal-view="month"]');
+      check(await boxes.count() >= 28, `${size}: Month view shows the whole month`);
+      await page.click('[data-habit-cal-step="-1"]');
+      check(await page.locator(".habit-cal__nav [data-habit-cal-step='1']").isEnabled(), `${size}: can page back a month and forward again`);
+      await page.click('[data-habit-cal-view="year"]');
+      check(await boxes.count() === 371, `${size}: Year view shows 53 weeks`);
+      check(await page.locator("#habit-detail-calendar .habit-cal__box--completed").count() === 1, `${size}: done days are filled in`);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/year-${viewport.width}.png` });
+      await page.click('[data-habit-cal-view="week"]');
       check(/Done 1 time in all/.test(await page.textContent("#habit-detail-history")), `${size}: history summary is shown`);
       check(await page.evaluate(function () {
         return document.scrollingElement.scrollHeight <= window.innerHeight + 1;
