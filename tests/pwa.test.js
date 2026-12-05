@@ -28,6 +28,18 @@ async function main() {
     await page.goto(url);
     await waitReady(page);
     check(await page.locator('link[rel="manifest"]').count() === 1, "page links the manifest");
+    check(await page.isHidden("#install-panel"), "no install section when the browser has not offered install");
+    await page.evaluate(function () {
+      const event = new Event("beforeinstallprompt");
+      event.prompt = function () { window.__installAsked = true; return Promise.resolve(); };
+      event.userChoice = Promise.resolve({ outcome: "accepted" });
+      window.dispatchEvent(event);
+    });
+    await page.click("#account-button");
+    await page.click("#install-app");
+    check(await page.evaluate(function () { return window.__installAsked === true; }), "Install button opens the browser's install prompt");
+    check(await page.isHidden("#install-app"), "Install button hides after use");
+    await page.keyboard.press("Escape");
     await page.evaluate(function () { return navigator.serviceWorker.ready; });
     await page.reload();
     await waitReady(page);
