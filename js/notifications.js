@@ -124,6 +124,7 @@
 
   async function check() {
     if (permission() !== "granted") return;
+    if (window.CorelinkPush && window.CorelinkPush.isActive()) return; // the server sends them instead
     let data;
     try {
       data = {
@@ -143,6 +144,15 @@
     }
   }
 
+  function pushMessage() {
+    if (window.CorelinkPush && window.CorelinkPush.isActive()) return "Alerts arrive on this device even when Corelink is closed.";
+    const pushOffered = window.CorelinkConfig && window.CorelinkConfig.vapidPublicKey;
+    const signedIn = window.CorelinkAuth && window.CorelinkAuth.getUser();
+    return pushOffered && !signedIn
+      ? "Alerts show while Corelink is open. Sign in to get them when it is closed too."
+      : "Alerts show while Corelink is open on this device.";
+  }
+
   function renderPanel() {
     const panel = document.getElementById("notify-panel");
     if (!panel) return;
@@ -160,7 +170,7 @@
       ? "This browser can't show notifications. On iPad or iPhone, add Corelink to the Home Screen first (Share, then Add to Home Screen) and open it from there."
       : state === "denied"
         ? "Notifications are blocked for Corelink. Allow them in your browser or phone settings."
-        : "Alerts show while Corelink is open on this device.";
+        : pushMessage();
   }
 
   function wirePanel() {
@@ -171,13 +181,16 @@
       if (!input) return;
       setSetting(input.dataset.notify, input.checked);
       renderPanel();
+      document.dispatchEvent(new CustomEvent("corelink:notify-changed"));
     });
     document.getElementById("notify-allow").addEventListener("click", async function () {
       await Notification.requestPermission();
       renderPanel();
+      document.dispatchEvent(new CustomEvent("corelink:notify-changed"));
       check();
     });
     document.getElementById("account-button").addEventListener("click", renderPanel);
+    document.addEventListener("corelink:push-changed", renderPanel);
     renderPanel();
   }
 
