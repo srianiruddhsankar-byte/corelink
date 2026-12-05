@@ -273,10 +273,11 @@
       title.className = "preview-item__title";
       title.textContent = window.CorelinkNotes.getDisplayTitle(note);
       button.appendChild(title);
-      if (note.title && note.title.trim()) {
+      const snippetText = window.CorelinkNotes.getSnippet(note);
+      if (snippetText) {
         const snippet = document.createElement("span");
         snippet.className = "preview-item__snippet";
-        snippet.textContent = note.content.replace(/\s+/g, " ").trim();
+        snippet.textContent = snippetText;
         button.appendChild(snippet);
       }
       row.appendChild(button);

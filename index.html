@@ -174,9 +174,8 @@
         <div class="detail-page__content">
 <div class="notes-workspace">
           <div class="notes-library">
-            <div class="notes-library__header"><h3>Saved notes</h3></div>
-            <label class="notes-search-label" for="notes-search">Search notes</label>
-            <input id="notes-search" class="notes-search" type="search" placeholder="Search content, titles, or tags" autocomplete="off">
+            <label class="visually-hidden" for="notes-search">Search notes</label>
+            <input id="notes-search" class="notes-search" type="search" placeholder="Search notes" autocomplete="off">
             <div id="notes-list" class="notes-list" aria-label="Saved notes" aria-live="polite" aria-busy="true"></div>
           </div>
         </div>
@@ -204,24 +203,24 @@
           <button id="note-dialog-close" class="create-dialog__close" type="button">Done</button>
         </header>
         <div class="note-editor">
-            <label for="note-title">Title <span>(optional)</span></label>
-            <input id="note-title" type="text" placeholder="Untitled note">
-            <label for="note-tags">Tags <span>(optional, comma-separated)</span></label>
-            <input id="note-tags" type="text" placeholder="ideas, work" autocomplete="off">
+            <label class="visually-hidden" for="note-title">Title (optional)</label>
+            <input id="note-title" class="note-editor__title" type="text" placeholder="Title (optional)">
             <div class="note-format-toolbar" role="group" aria-label="Note formatting">
-              <button type="button" data-note-format="bold" aria-label="Bold">Bold</button>
-              <button type="button" data-note-format="italic" aria-label="Italic">Italic</button>
-              <button type="button" data-note-format="strike" aria-label="Strikethrough">Strike</button>
-              <button type="button" data-note-format="code" aria-label="Inline code">Code</button>
-              <button type="button" data-note-format="heading" aria-label="Heading">Heading</button>
-              <button id="note-add-checklist" type="button">Add checklist item</button>
+              <button type="button" data-note-format="bold" aria-label="Bold"><strong>B</strong></button>
+              <button type="button" data-note-format="italic" aria-label="Italic"><em>I</em></button>
+              <button type="button" data-note-format="strike" aria-label="Strikethrough"><s>S</s></button>
+              <button type="button" data-note-format="code" aria-label="Inline code">&lt;/&gt;</button>
+              <button type="button" data-note-format="heading" aria-label="Heading">H</button>
+              <button id="note-add-checklist" type="button" aria-label="Add checklist item">☐ List</button>
             </div>
-            <label for="note-content">Write a note</label>
-            <textarea id="note-content" rows="6" placeholder="Start typing. Your note saves as you work."></textarea>
-            <section class="note-preview-panel" aria-labelledby="note-preview-heading">
-              <h3 id="note-preview-heading">Preview</h3>
+            <label class="visually-hidden" for="note-content">Write a note</label>
+            <textarea id="note-content" rows="8" placeholder="Start typing. Your note saves as you work."></textarea>
+            <label class="visually-hidden" for="note-tags">Tags (optional, comma-separated)</label>
+            <input id="note-tags" type="text" placeholder="Tags, comma-separated (optional)" autocomplete="off">
+            <details class="note-preview-panel">
+              <summary id="note-preview-heading">Preview</summary>
               <div id="note-preview" class="note-preview" aria-label="Formatted note preview"></div>
-            </section>
+            </details>
             <div class="note-editor__footer">
               <p id="note-save-status" role="status" aria-live="polite">Choose a saved note or create one.</p>
               <button id="note-pin" type="button" aria-pressed="false">Pin note</button>

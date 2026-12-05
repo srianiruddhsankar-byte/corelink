@@ -119,6 +119,27 @@
       : titleText;
   }
 
+  function plainLine(line) {
+    return line.trim()
+      .replace(/^#{1,3}\s+/, "")
+      .replace(/^[-*]\s+\[[ xX]\]\s*/, "")
+      .replace(/^[-*]\s+/, "")
+      .replace(/\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\*([^*]+)\*/g, function (_, bold, strike, code, italic) {
+        return bold || strike || code || italic;
+      })
+      .trim();
+  }
+
+  // Plain-text preview of a note: markup removed, and the first line left out when it is the title.
+  function getSnippet(note) {
+    if (!note) return "";
+    const lines = normalizeContent(note.content).split(/\r?\n/).map(plainLine).filter(Boolean);
+    if (!normalizeTitle(note.title)) lines.shift();
+    const text = lines.join(" · ");
+    const characters = Array.from(text);
+    return characters.length > 160 ? `${characters.slice(0, 159).join("")}…` : text;
+  }
+
   function getDisplayTitle(note) {
     if (!note) return "Untitled note";
     return normalizeTitle(note.title) || deriveTitle(note.content);
@@ -158,6 +179,7 @@
     searchNotes,
     getNote,
     getDisplayTitle,
+    getSnippet,
     deriveTitle
   });
 })();

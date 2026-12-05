@@ -1551,6 +1551,16 @@
     if (noteSaveStatus) noteSaveStatus.textContent = message;
   }
 
+  function formatNoteDate(isoString) {
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return "";
+    const key = window.CorelinkState.localDateKey(date);
+    const today = window.CorelinkState.localDateKey(new Date());
+    if (key === today) return `Edited ${date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    return `Edited ${date.toLocaleDateString([], sameYear ? { month: "short", day: "numeric" } : { dateStyle: "medium" })}`;
+  }
+
   function renderNotes() {
     if (!notesList) return;
     const allNotes = window.CorelinkNotes.getNotes();
@@ -1579,14 +1589,14 @@
         title.textContent = window.CorelinkNotes.getDisplayTitle(note);
         const preview = document.createElement("span");
         preview.className = "note-list-item__preview";
-        preview.textContent = note.content.trim() || "No content";
+        preview.textContent = window.CorelinkNotes.getSnippet(note);
+        preview.hidden = !preview.textContent;
         const metadata = document.createElement("span");
         metadata.className = "note-list-item__meta";
-        const labels = [];
-        if (note.pinned) labels.push("Pinned");
-        if (Array.isArray(note.tags) && note.tags.length) labels.push(note.tags.join(" · "));
-        metadata.textContent = labels.join(" · ");
-        metadata.hidden = labels.length === 0;
+        const labels = [formatNoteDate(note.updatedAt)];
+        if (note.pinned) labels.unshift("Pinned");
+        if (Array.isArray(note.tags) && note.tags.length) labels.push(note.tags.map(function (tag) { return `#${tag}`; }).join(" "));
+        metadata.textContent = labels.filter(Boolean).join(" · ");
         button.append(title, preview, metadata);
         fragment.appendChild(button);
       }
