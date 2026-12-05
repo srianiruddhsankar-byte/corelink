@@ -112,14 +112,21 @@
       fill.className = "focus-goal__fill";
       fill.style.width = `${percent}%`;
       track.appendChild(fill);
-      button.append(name, track);
+      const amount = document.createElement("span");
+      amount.className = "focus-goal__percent";
+      amount.textContent = goal.done || percent === 100 ? "Done" : `${percent}%`;
+      if (goal.done || percent === 100) button.classList.add("focus-goal--done");
+      button.append(name, amount, track);
       return button;
     });
     bar.replaceChildren(...items);
+    const empty = document.getElementById("focus-empty");
+    if (empty) empty.hidden = goals.length > 0;
     const add = document.getElementById("focus-add");
     add.hidden = goals.length >= MAX_GOALS;
-    add.textContent = goals.length ? "+" : "+ Weekly goal";
+    add.textContent = goals.length ? "+" : "+ Add goal";
     add.setAttribute("aria-label", "Add a goal for this week");
+    if (bar.parentElement) bar.parentElement.dataset.ready = "true";
   }
 
   function fillChoices(listId, items, chosen, label) {
