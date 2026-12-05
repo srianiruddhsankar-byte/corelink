@@ -30,6 +30,7 @@
     <script defer src="js/sync.js"></script>
     <script defer src="js/account.js"></script>
     <script defer src="js/app.js"></script>
+    <script defer src="js/notifications.js"></script>
     <script defer src="js/pwa.js"></script>
   </head>
   <body>
@@ -249,6 +250,17 @@
             <button id="backup-import" type="button" disabled>Import</button>
           </div>
           <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
+        </section>
+        <section id="notify-panel" class="account-backup account-notify" aria-labelledby="notify-title">
+          <h3 id="notify-title">Notifications</h3>
+          <div class="account-notify__switches">
+          <label><input type="checkbox" data-notify="reminders"> Reminders</label>
+          <label><input type="checkbox" data-notify="dueTasks"> Due tasks</label>
+          <label><input type="checkbox" data-notify="morning"> 8 AM summary</label>
+          <label><input type="checkbox" data-notify="evening"> 8 PM habits</label>
+          </div>
+          <button id="notify-allow" type="button" hidden>Allow notifications on this device</button>
+          <p id="notify-hint" class="account-notify__hint"></p>
         </section>
         <p id="account-status" class="account-status" role="status" aria-live="polite" hidden></p>
       </div>

@@ -3,7 +3,7 @@
 // Only this site's own files are cached. Supabase and other sites are never touched.
 "use strict";
 
-const CACHE = "corelink-shell-v1";
+const CACHE = "corelink-shell-v2";
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -35,6 +35,17 @@ self.addEventListener("fetch", function (event) {
         if (request.mode === "navigate") return caches.match("./");
         return Response.error();
       });
+    })
+  );
+});
+
+// Tapping a notification opens Corelink, or brings an open window to the front.
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
+      if (windows.length) return windows[0].focus();
+      return self.clients.openWindow("./");
     })
   );
 });
