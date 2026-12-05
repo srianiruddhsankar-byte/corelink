@@ -13,3 +13,8 @@ Not yet ranked. Ranked work lives in `roadmap/next.md` (Supabase, Google Calenda
 - Clock redesign: more detailed, nicer clock in Corelink's style.
 - Day, date and time layout: rework hierarchy and spacing so it feels cohesive.
 - Daily opening streak: count consecutive days Corelink is opened, with a streak freeze or grace day. Rules undecided.
+
+## From Ani, 2026-12-05 (profile popup)
+- Notification switches live in the profile popup once notifications are built (NEXT step 5): one switch per type.
+- "Delete my account and data" in the profile popup (export first, confirm, then remove the user's cloud rows and sign out). Matters once friends sign up.
+- The "Connect Jarvis" key does not go in the profile popup by default, since not everyone has a Jarvis.

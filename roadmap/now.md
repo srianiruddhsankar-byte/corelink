@@ -10,8 +10,10 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-03 (Today refreshes at midnight)
 - **Done:** FIX-05 (repo and docs tidy-up)
 - **Done:** FIX-06 (keyboard and phone checks, small tests)
+- **Done:** cleanup of the old Notes card and note popup code (2026-12-05); notes stay in storage, sync and export
 - **Done:** FIX-04 (backup reminder)
 - **Done:** SETUP-01 to 03 (Supabase project, Google sign-in, Vercel), 2026-12-03
+- **Done:** profile circle with Import/Export in its popup (NEXT-09 last part, 2026-12-05)
 - **This list is finished.** Next work comes from `roadmap/next.md`, starting with NEXT-05 (logins and sync), then NEXT-09.
 
 ## Order at a glance

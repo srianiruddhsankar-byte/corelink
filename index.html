@@ -4,6 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Corelink</title>
+    <meta name="theme-color" content="#ebe5da">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Corelink">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
     <link rel="stylesheet" href="css/styles.css">
     <script defer src="js/vendor/supabase.js"></script>
     <script defer src="js/config.js"></script>
@@ -13,12 +21,18 @@
     <script defer src="js/tasks.js"></script>
     <script defer src="js/habits.js"></script>
     <script defer src="js/notes.js"></script>
+    <script defer src="js/habit-calendar.js"></script>
+    <script defer src="js/week.js"></script>
+    <script defer src="js/focus.js"></script>
     <script defer src="js/cards.js"></script>
     <script defer src="js/backup.js"></script>
     <script defer src="js/sync-merge.js"></script>
     <script defer src="js/sync.js"></script>
     <script defer src="js/account.js"></script>
     <script defer src="js/app.js"></script>
+    <script defer src="js/notifications.js"></script>
+    <script defer src="js/push.js"></script>
+    <script defer src="js/pwa.js"></script>
   </head>
   <body>
     <header class="app-header">
@@ -33,16 +47,19 @@
             </div>
           </div>
         </div>
-        <div class="backup-controls" role="group" aria-label="Account and backup">
-          <button id="account-button" type="button" aria-haspopup="dialog" aria-controls="account-dialog">Sign in</button>
-          <button id="backup-export" type="button" disabled>Export backup<span id="backup-due-hint" class="visually-hidden" hidden> (no backup in 7 days)</span></button>
-          <button id="backup-import" type="button" disabled>Import backup</button>
-          <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
+        <div class="backup-controls">
+          <button id="account-button" class="profile-button" type="button" aria-haspopup="dialog" aria-controls="account-dialog" aria-label="Profile: sign in, back up and sync"><svg class="profile-button__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="4"></circle><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg><span class="profile-button__initial" aria-hidden="true"></span></button>
         </div>
       </div>
       <p id="app-status" class="app-status" role="status" aria-live="polite" hidden></p>
       <div id="undo-bar" class="undo-bar" role="status" aria-live="polite" hidden><span class="undo-bar__text"></span><button type="button">Undo</button></div>
     </header>
+
+    <nav class="focus-bar" aria-label="This week's goals">
+      <span class="focus-bar__label" aria-hidden="true">Focus</span>
+      <div id="focus-goals" class="focus-bar__goals"></div>
+      <button id="focus-add" class="focus-bar__add" type="button" aria-haspopup="dialog" aria-controls="goal-dialog">+ Weekly goal</button>
+    </nav>
 
     <main id="dashboard-view" class="dashboard" aria-label="Corelink dashboard">
       <section class="card" data-card="today" aria-labelledby="today-heading">
@@ -73,13 +90,12 @@
         <ul id="habits-preview" class="card-preview" aria-label="Habits items" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="habits" data-open-quadrant="habits" hidden></button>
       </section>
-      <section class="card" data-card="notes" aria-labelledby="notes-heading">
+      <section class="card" data-card="week" aria-labelledby="week-heading">
         <div class="card__header">
-          <h2 id="notes-heading"><button class="card-heading-button" type="button" data-open-quadrant="notes" aria-label="Open Notes details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3.5h8.5L19 8v12.5H6z"></path><path d="M14 3.5V8h5M9 12h7m-7 4h7"></path></svg><span>Notes</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
-          <button class="card-add" type="button" data-create-dialog="note" aria-haspopup="dialog" aria-controls="note-dialog" aria-label="Create note"><span aria-hidden="true">+</span><span>Add</span></button>
+          <h2 id="week-heading"><button class="card-heading-button" type="button" data-open-quadrant="week" aria-label="Open Week ahead details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4m8-4v4"></path></svg><span>Week ahead</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
         </div>
-        <ul id="notes-preview" class="card-preview" aria-label="Notes items" aria-busy="true"></ul>
-        <button class="card-more" type="button" data-card-more="notes" data-open-quadrant="notes" hidden></button>
+        <ul id="week-preview" class="card-preview" aria-label="Week ahead items" aria-busy="true"></ul>
+        <button class="card-more" type="button" data-card-more="week" data-open-quadrant="week" hidden></button>
       </section>
     </main>
 
@@ -163,24 +179,14 @@
 <div id="habit-list" class="habit-list" aria-live="polite" aria-busy="true"></div>
         </div>
       </section>
-      <section class="detail-page" data-detail-page="notes" hidden aria-labelledby="detail-notes-heading">
+      <section class="detail-page" data-detail-page="week" hidden aria-labelledby="detail-week-heading">
         <header class="create-dialog__header detail-page__header">
-          <h2 id="detail-notes-heading">Notes</h2>
+          <h2 id="detail-week-heading">Week ahead</h2>
           <div class="detail-page__actions">
-            <button class="card-add" type="button" data-create-dialog="note" aria-haspopup="dialog" aria-controls="note-dialog" aria-label="Create note"><span aria-hidden="true">+</span><span>New note</span></button>
             <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
           </div>
         </header>
-        <div class="detail-page__content">
-<div class="notes-workspace">
-          <div class="notes-library">
-            <div class="notes-library__header"><h3>Saved notes</h3></div>
-            <label class="notes-search-label" for="notes-search">Search notes</label>
-            <input id="notes-search" class="notes-search" type="search" placeholder="Search content, titles, or tags" autocomplete="off">
-            <div id="notes-list" class="notes-list" aria-label="Saved notes" aria-live="polite" aria-busy="true"></div>
-          </div>
-        </div>
-        </div>
+        <div id="week-list" class="detail-page__content week-list" aria-label="The next 7 days" aria-busy="true"></div>
       </section>
     </dialog>
 
@@ -197,44 +203,30 @@
       </div>
     </dialog>
 
-    <dialog id="note-dialog" class="create-dialog note-dialog" data-kind="notes" aria-labelledby="note-dialog-title">
-      <div class="create-dialog__panel">
+    <dialog id="goal-dialog" class="create-dialog goal-dialog" data-kind="focus" aria-labelledby="goal-dialog-title">
+      <form id="goal-form" class="create-dialog__panel">
         <header class="create-dialog__header">
-          <h2 id="note-dialog-title">New note</h2>
-          <button id="note-dialog-close" class="create-dialog__close" type="button">Done</button>
+          <h2 id="goal-dialog-title">New weekly goal</h2>
+          <button id="goal-close" class="create-dialog__close" type="button">Close</button>
         </header>
-        <div class="note-editor">
-            <label for="note-title">Title <span>(optional)</span></label>
-            <input id="note-title" type="text" placeholder="Untitled note">
-            <label for="note-tags">Tags <span>(optional, comma-separated)</span></label>
-            <input id="note-tags" type="text" placeholder="ideas, work" autocomplete="off">
-            <div class="note-format-toolbar" role="group" aria-label="Note formatting">
-              <button type="button" data-note-format="bold" aria-label="Bold">Bold</button>
-              <button type="button" data-note-format="italic" aria-label="Italic">Italic</button>
-              <button type="button" data-note-format="strike" aria-label="Strikethrough">Strike</button>
-              <button type="button" data-note-format="code" aria-label="Inline code">Code</button>
-              <button type="button" data-note-format="heading" aria-label="Heading">Heading</button>
-              <button id="note-add-checklist" type="button">Add checklist item</button>
-            </div>
-            <label for="note-content">Write a note</label>
-            <textarea id="note-content" rows="6" placeholder="Start typing. Your note saves as you work."></textarea>
-            <section class="note-preview-panel" aria-labelledby="note-preview-heading">
-              <h3 id="note-preview-heading">Preview</h3>
-              <div id="note-preview" class="note-preview" aria-label="Formatted note preview"></div>
-            </section>
-            <div class="note-editor__footer">
-              <p id="note-save-status" role="status" aria-live="polite">Choose a saved note or create one.</p>
-              <button id="note-pin" type="button" aria-pressed="false">Pin note</button>
-              <button id="note-delete" type="button" hidden>Delete note</button>
-            </div>
-          </div>
-      </div>
+        <label for="goal-title" class="goal-dialog__label">Goal</label>
+        <input id="goal-title" type="text" placeholder="What matters this week?" autocomplete="off" required>
+        <p class="goal-dialog__hint">Progress comes from the tasks and habits you link.</p>
+        <fieldset class="goal-dialog__links"><legend>Tasks</legend><div id="goal-tasks" class="goal-choices"></div></fieldset>
+        <fieldset class="goal-dialog__links"><legend>Habits</legend><div id="goal-habits" class="goal-choices"></div></fieldset>
+        <label class="goal-choice"><input id="goal-done" type="checkbox"> <span>Mark the whole goal done</span></label>
+        <p id="goal-status" class="goal-dialog__status" role="status" aria-live="polite"></p>
+        <div class="confirm-dialog__actions">
+          <button id="goal-delete" class="create-dialog__close" type="button" hidden>Delete</button>
+          <button class="confirm-dialog__ok goal-dialog__save" type="submit">Save goal</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="account-dialog" class="create-dialog account-dialog" aria-labelledby="account-dialog-title">
       <div class="create-dialog__panel">
         <header class="create-dialog__header">
-          <h2 id="account-dialog-title">Back up and sync</h2>
+          <h2 id="account-dialog-title">Profile</h2>
           <button id="account-dialog-close" class="create-dialog__close" type="button">Close</button>
         </header>
         <div id="account-signed-out" class="account-panel">
@@ -252,6 +244,25 @@
           <p id="account-sync" class="account-sync">Syncing…</p>
           <button id="account-sign-out" type="button">Sign out</button>
         </div>
+        <section class="account-backup" aria-labelledby="account-backup-title">
+          <h3 id="account-backup-title">Backup file</h3>
+          <div class="account-backup__buttons">
+            <button id="backup-export" type="button" disabled>Export<span id="backup-due-hint" class="visually-hidden" hidden> (no backup in 7 days)</span></button>
+            <button id="backup-import" type="button" disabled>Import</button>
+          </div>
+          <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
+        </section>
+        <section id="notify-panel" class="account-backup account-notify" aria-labelledby="notify-title">
+          <h3 id="notify-title">Notifications</h3>
+          <div class="account-notify__switches">
+          <label><input type="checkbox" data-notify="reminders"> Reminders</label>
+          <label><input type="checkbox" data-notify="dueTasks"> Due tasks</label>
+          <label><input type="checkbox" data-notify="morning"> 8 AM summary</label>
+          <label><input type="checkbox" data-notify="evening"> 8 PM habits</label>
+          </div>
+          <button id="notify-allow" type="button" hidden>Allow notifications on this device</button>
+          <p id="notify-hint" class="account-notify__hint"></p>
+        </section>
         <p id="account-status" class="account-status" role="status" aria-live="polite" hidden></p>
       </div>
     </dialog>
@@ -415,7 +426,7 @@
               <div id="habit-detail-calendar" class="habit-detail-calendar"></div>
             </section>
             <section class="habit-detail-section" aria-labelledby="habit-history-heading">
-              <h3 id="habit-history-heading">Completion history</h3>
+              <h3 id="habit-history-heading">History</h3>
               <div id="habit-detail-history" class="habit-detail-history"></div>
             </section>
             <button id="habit-detail-delete" class="habit-detail__delete" type="button">Delete habit</button>

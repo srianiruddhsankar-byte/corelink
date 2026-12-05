@@ -6,7 +6,7 @@
   // Clicks and ticks are handled by app.js through the data-* attributes set here.
 
   const PRIORITIES = ["High", "Normal", "Low"];
-  const CARD_NAMES = ["today", "todo", "todo-repeat", "habits", "notes"];
+  const CARD_NAMES = ["today", "todo", "todo-repeat", "habits", "week"];
   const cards = {};
   let resizeObserver = null;
 
@@ -258,32 +258,30 @@
         createOpenButton(habit.name, { habitOpen: "true", habitId: habit.id })
       );
       const streak = window.CorelinkHabits.getStreaks(habit.id).current;
-      if (streak > 0) row.appendChild(createTag(`${streak}-day streak`));
+      if (streak > 0) row.appendChild(window.CorelinkHabitCalendar.flame(streak));
       else if (!status.scheduled) row.appendChild(createTag("Not today"));
       return row;
     });
     show("habits", rows, "No habits yet.");
   }
 
-  function renderNotes(notes) {
-    const rows = notes.map(function (note) {
-      const row = createRow("preview-item--note");
-      const button = createOpenButton("", { noteId: note.id });
-      const title = document.createElement("span");
-      title.className = "preview-item__title";
-      title.textContent = window.CorelinkNotes.getDisplayTitle(note);
-      button.appendChild(title);
-      if (note.title && note.title.trim()) {
-        const snippet = document.createElement("span");
-        snippet.className = "preview-item__snippet";
-        snippet.textContent = note.content.replace(/\s+/g, " ").trim();
-        button.appendChild(snippet);
+  // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with tasks and reminders.
+  // Rows come in date order; the chip on the right names the day (as in To-do),
+  // so it still reads on phones, where group labels are hidden. Times show in the popup.
+  function renderWeek(days) {
+    const rows = [];
+    for (const day of days) {
+      const kind = day.shortLabel === "Tmrw" ? "tomorrow" : "later";
+      for (const reminder of day.reminders) {
+        const row = createRow("preview-item--reminder");
+        const button = createOpenButton(reminder.title, { openQuadrant: "today" });
+        button.removeAttribute("aria-haspopup");
+        row.append(button, createWhenChip(day.shortLabel, kind));
+        rows.push(row);
       }
-      row.appendChild(button);
-      if (note.pinned) row.appendChild(createTag("Pinned", "preview-item__tag--accent"));
-      return row;
-    });
-    show("notes", rows, "No notes yet.");
+      for (const task of day.tasks) rows.push(createTaskRow(task, task.priority, createWhenChip(day.shortLabel, kind)));
+    }
+    show("week", rows, "Nothing in the next 7 days.");
   }
 
   function initialize() {
@@ -305,7 +303,7 @@
     renderToday,
     renderTodo,
     renderHabits,
-    renderNotes,
+    renderWeek,
     showMessage
   });
 })();
