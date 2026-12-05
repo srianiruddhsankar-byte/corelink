@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Week ahead tile (NEXT-12) replaces Notes: the next 7 days from tomorrow, with tasks that have a due date and reminders, each row showing its day (Tmrw, Tue 8). Ticking a task works as in To-do, a task opens its usual popup and a reminder opens Today. The popup lists all 7 days, each with "+ Add" for a task due that day. Old notes are kept in storage, sync and export, with no card. Test: `tests/week.test.js`.
 - Notes popup (NEXT-09, part 3): note previews show plain text (no `#`, `**` or `- [ ]` marks) and skip the line already used as the title, both on the card and in the popup. Each note in the popup shows when it was last edited and its tags. The search box and editor are tidier: one-letter format buttons, tags under the text, and the preview folded away, so Pin and Delete fit on a phone without scrolling.
 - Deleting a task, habit or note now asks first in Corelink's own popup (in the card's colour, red Delete button), and the note popup is now in the Notes colour, so all four cards' popups match (Ani, 2026-12-04).
 - The task, habit and Add popups now take their card's colour (coloured outline and title strip), like the card popups (Ani, 2026-12-04).
@@ -16,7 +17,7 @@
 - A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup filled with its own soft colour (Today amber, To-do mint, Habits lavender, Notes pink), with tick boxes and Add buttons in that colour; each popup has a matching coloured outline and title strip; all on warm notebook paper like Ani's Obsidian (beige page, flat panels, coloured serif titles with a thin underline). The four equal cards stay (Ani, 2026-12-04).
 
 ### Planned
-- Notes is replaced by a Week ahead tile (next 7 days by day), a Focus bar for weekly goals is added, and Google Calendar shows in Today and Week ahead. Existing notes are kept (Ani, 2026-12-05). See `docs/card-roles.md`.
+- A Focus bar for weekly goals is added, and Google Calendar shows in Today and Week ahead. Existing notes are kept (Ani, 2026-12-05). See `docs/card-roles.md`.
 - What each card is for (NEXT-14, approved): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
 - Roadmap: added NEXT-14 (define the quadrants and Today rules) and NEXT-15 (visual identity); quadrant redesigns go one at a time; backup buttons move into a small menu.
 
