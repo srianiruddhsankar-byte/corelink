@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Streak flame (Ani, 2026-12-05): a drawn orange flame with the day count inside replaces the 🔥 emoji on the Habits card, the Habits popup rows and the habit popup; grey when the streak is 0.
 - Habit calendar views (Ani, 2026-12-05): streaks show a 🔥 flame. A habit's popup has a Week / Month / Year switch: this week as filled boxes (default), a month calendar you can page back through with ‹ ›, and a year grid of the past 53 weeks. Done days are solid boxes, missed days soft, other days faint. Replaces the five-week calendar. New file `js/habit-calendar.js`.
 - Habits popup (NEXT-09, part 4): one compact row per habit with its tick box, schedule and streak, and 7 small dots for the past week, so many habits fit with no scrolling. A habit's popup shows the last five weeks as a small calendar (ticked days filled in) and a one-line history ("Done 6 times in all, 4 in the last 30 days. Last done Dec 4") instead of long lists. Test: `tests/habits.test.js`.
 - Focus bar (NEXT-16): a thin bar under the header with up to 3 goals for this week, each with a small progress bar. "+ Weekly goal" or a goal opens a popup to name it and link tasks and habits; progress comes from linked tasks done and habit days ticked this week, or "Mark the whole goal done". Delete asks first. Goals are saved with notes (`kind: "goal"`), so they sync and export with no database change, and stay out of the notes list. Test: `tests/focus.test.js`.
