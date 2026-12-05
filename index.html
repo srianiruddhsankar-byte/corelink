@@ -12,8 +12,8 @@
     <script defer src="js/state.js"></script>
     <script defer src="js/tasks.js"></script>
     <script defer src="js/habits.js"></script>
-    <script defer src="js/habit-calendar.js"></script>
     <script defer src="js/notes.js"></script>
+    <script defer src="js/habit-calendar.js"></script>
     <script defer src="js/week.js"></script>
     <script defer src="js/focus.js"></script>
     <script defer src="js/cards.js"></script>
@@ -189,40 +189,6 @@
           <button id="confirm-dialog-cancel" class="create-dialog__close" type="button">Cancel</button>
           <button id="confirm-dialog-ok" class="confirm-dialog__ok" type="button">Delete</button>
         </div>
-      </div>
-    </dialog>
-
-    <dialog id="note-dialog" class="create-dialog note-dialog" data-kind="notes" aria-labelledby="note-dialog-title">
-      <div class="create-dialog__panel">
-        <header class="create-dialog__header">
-          <h2 id="note-dialog-title">New note</h2>
-          <button id="note-dialog-close" class="create-dialog__close" type="button">Done</button>
-        </header>
-        <div class="note-editor">
-            <label class="visually-hidden" for="note-title">Title (optional)</label>
-            <input id="note-title" class="note-editor__title" type="text" placeholder="Title (optional)">
-            <div class="note-format-toolbar" role="group" aria-label="Note formatting">
-              <button type="button" data-note-format="bold" aria-label="Bold"><strong>B</strong></button>
-              <button type="button" data-note-format="italic" aria-label="Italic"><em>I</em></button>
-              <button type="button" data-note-format="strike" aria-label="Strikethrough"><s>S</s></button>
-              <button type="button" data-note-format="code" aria-label="Inline code">&lt;/&gt;</button>
-              <button type="button" data-note-format="heading" aria-label="Heading">H</button>
-              <button id="note-add-checklist" type="button" aria-label="Add checklist item">☐ List</button>
-            </div>
-            <label class="visually-hidden" for="note-content">Write a note</label>
-            <textarea id="note-content" rows="8" placeholder="Start typing. Your note saves as you work."></textarea>
-            <label class="visually-hidden" for="note-tags">Tags (optional, comma-separated)</label>
-            <input id="note-tags" type="text" placeholder="Tags, comma-separated (optional)" autocomplete="off">
-            <details class="note-preview-panel">
-              <summary id="note-preview-heading">Preview</summary>
-              <div id="note-preview" class="note-preview" aria-label="Formatted note preview"></div>
-            </details>
-            <div class="note-editor__footer">
-              <p id="note-save-status" role="status" aria-live="polite">Choose a saved note or create one.</p>
-              <button id="note-pin" type="button" aria-pressed="false">Pin note</button>
-              <button id="note-delete" type="button" hidden>Delete note</button>
-            </div>
-          </div>
       </div>
     </dialog>
 
