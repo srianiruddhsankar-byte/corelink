@@ -105,7 +105,7 @@
   }
 
   async function show(alert) {
-    const options = { body: alert.body, tag: alert.key, icon: "icons/icon-192.png", badge: "icons/icon-192.png" };
+    const options = { body: alert.body, tag: alert.key, icon: "icons/icon-192.png", badge: "icons/badge-96.png" };
     if ("serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
       if (registration) return registration.showNotification(alert.title, options);

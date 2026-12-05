@@ -3,7 +3,7 @@
 // Only this site's own files are cached. Supabase and other sites are never touched.
 "use strict";
 
-const CACHE = "corelink-shell-v2";
+const CACHE = "corelink-shell-v3";
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
@@ -47,7 +47,7 @@ self.addEventListener("push", function (event) {
     body: alert.body || "",
     tag: alert.key,
     icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png"
+    badge: "icons/badge-96.png"
   }));
 });
 
