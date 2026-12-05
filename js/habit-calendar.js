@@ -143,5 +143,23 @@
     };
   }
 
-  window.CorelinkHabitCalendar = Object.freeze({ render });
+  // Streak badge: a drawn flame with the day count inside. Grey when the streak is 0.
+  const FLAME_PATH = "M12 .8c.6 4.3 8.6 7.6 8.6 15a8.6 8.6 0 0 1-17.2 0c0-3.7 1.9-6.3 4-8 0 2.5 1.1 4.1 2.6 4.8C9.6 8 10.6 4 12 .8Z";
+  function flame(count) {
+    const badge = el("span", `habit-flame${count > 0 ? "" : " habit-flame--cold"}`);
+    badge.title = `${count}-day streak`;
+    badge.setAttribute("aria-label", `${count}-day streak`);
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", FLAME_PATH);
+    svg.appendChild(path);
+    const number = el("span", "habit-flame__count", String(count));
+    number.setAttribute("aria-hidden", "true");
+    badge.append(svg, number);
+    return badge;
+  }
+
+  window.CorelinkHabitCalendar = Object.freeze({ render, flame });
 })();

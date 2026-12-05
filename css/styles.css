@@ -1535,6 +1535,42 @@ textarea::placeholder {
   border-bottom: 0;
 }
 
+.habit-row--flame {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+/* Streak flame: drawn shape, day count sits in its lower half. */
+.habit-flame {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  vertical-align: middle;
+}
+
+.habit-flame svg {
+  width: 100%;
+  height: 100%;
+  fill: #e0803a;
+}
+
+.habit-flame--cold svg {
+  fill: var(--color-border-strong);
+}
+
+.habit-flame__count {
+  position: absolute;
+  inset: 40% 0 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .habit-row__tick {
   display: grid;
   place-items: center;

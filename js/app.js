@@ -1267,7 +1267,8 @@
       .toLocaleDateString([], { dateStyle: "medium" });
     habitDetailSchedule.textContent = `${formatHabitSchedule(habit.schedule)} · Started ${startDate}`;
     const streaks = window.CorelinkHabits.getStreaks(habit.id);
-    habitDetailStreaks.textContent = `🔥 ${streaks.current}-day streak · Best ${streaks.best}`;
+    habitDetailStreaks.replaceChildren(window.CorelinkHabitCalendar.flame(streaks.current),
+      ` ${streaks.current}-day streak · Best ${streaks.best}`);
     const today = window.CorelinkState.localDateKey(new Date());
     const status = window.CorelinkHabits.getDayStatus(habit.id, today);
     habitDetailComplete.disabled = !status.scheduled && !status.completed;
@@ -1355,9 +1356,10 @@
     const meta = document.createElement("p");
     meta.className = "habit-row__meta";
     const streak = window.CorelinkHabits.getStreaks(habit.id).current;
-    meta.textContent = `${formatHabitSchedule(habit.schedule)} · 🔥 ${streak}` +
+    meta.textContent = formatHabitSchedule(habit.schedule) +
       (status.scheduled || status.completed ? "" : " · not today");
     text.append(open, meta);
+    row.classList.add("habit-row--flame");
 
     const week = document.createElement("ol");
     week.className = "habit-dots";
@@ -1375,7 +1377,7 @@
       dot.setAttribute("aria-label", label);
       week.appendChild(dot);
     }
-    row.append(tick, text, week);
+    row.append(tick, text, window.CorelinkHabitCalendar.flame(streak), week);
     return row;
   }
 
