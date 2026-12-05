@@ -17,6 +17,9 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 8b. **NEXT-16 — Focus bar.** ✅ Done. Goals are stored in the notes collection as `kind: "goal"` (one per week, Monday start), so no database change was needed. Thin bar under the header with this week's top 3 goals and small progress bars, each linked to tasks and habits.
 9. **NEXT-13 — Micro-interactions and animations** ([spec 5/5, sections 5–9](../docs/specs/notes-and-animations.md)). Brief tick animations, hover and press states, smooth popup/view transitions; off with reduced motion.
 10. **NEXT-06 — Install to home screen and notifications.** Installable app; per-type switches (reminder at its time and due-task alerts on; 8 AM summary and evening habit nudge off).
+   - ✅ **06a — Install to home screen:** manifest, icons, offline service worker (`sw.js`, `js/pwa.js`).
+   - **06b — Notification switches** in the profile popup, with alerts while the app is open.
+   - **06c — Push when the app is closed** (Supabase function + VAPID keys; Ani does the dashboard steps).
 11. **NEXT-07 — Google Calendar.** Show today's events in Today and the next days' events in Week ahead (Ani 2026-12-05), following the Today rules from NEXT-14. Revisit Reminders as their own card here, since calendar adds many more (Ani, 2026-12-04).
 12. **NEXT-08 — Connect Jarvis (optional).** Per-account secret key so Jarvis can read today, add and tick tasks, track habits and use notes as memory.
 

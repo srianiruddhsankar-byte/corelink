@@ -6,6 +6,7 @@
 - Old Notes card code (2026-12-05): the unused note popup, its editor and its styles are gone. Saved notes stay in storage, sync and export/import, and `js/notes.js` remains as their data helper.
 
 ### Added
+- Install to home screen (NEXT-06a, 2026-12-05): Corelink has an app icon and a web app manifest, so it can be added to the home screen on Android, iPad and Mac and opens in its own window. A small service worker (`sw.js`) keeps a copy of the app so it opens offline with your saved data; it always tries the network first, so updates show right away. Test: `tests/pwa.test.js`.
 - Profile circle (Ani, 2026-12-05): the Sign in / Account, Export and Import buttons leave the header. A round profile button shows your initial when signed in (a person icon when not) and opens a small Profile popup with sign-in, sync status, sign out, and Export / Import. The 7-day backup reminder now shows as a dot on the circle.
 - Streak flame has three layers (deep orange, orange, yellow core) with the count on the core; grey layers at 0 (Ani, 2026-12-05).
 - Streak flame (Ani, 2026-12-05): a drawn orange flame with the day count inside replaces the 🔥 emoji on the Habits card, the Habits popup rows and the habit popup; grey when the streak is 0.
