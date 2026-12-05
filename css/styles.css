@@ -168,32 +168,59 @@ body {
   gap: var(--space-2);
 }
 
-.backup-controls button {
-  min-height: 2.5rem;
-  padding: 0.35rem var(--space-3);
+/* Profile circle: opens the profile popup (sign in, sync, Import/Export). */
+.profile-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  border-radius: 50%;
   background: var(--color-surface-raised);
+  color: var(--color-muted);
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* FIX-04: gentle reminder when the last export is 7+ days old. */
-.backup-controls button.is-due {
-  position: relative;
-  border-color: var(--color-today);
-  color: var(--color-today);
+.profile-button__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
-.backup-controls button.is-due::after {
+.profile-button.is-signed-in {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.profile-button.is-signed-in .profile-button__icon,
+.profile-button:not(.is-signed-in) .profile-button__initial {
+  display: none;
+}
+
+/* FIX-04: gentle reminder when the last export is 7+ days old. */
+.profile-button.is-due::after,
+.profile-button.has-sync-problem::after {
   content: "";
   position: absolute;
-  top: -0.2rem;
-  right: -0.2rem;
-  width: 0.55rem;
-  height: 0.55rem;
+  top: -0.1rem;
+  right: -0.1rem;
+  width: 0.6rem;
+  height: 0.6rem;
   border-radius: 50%;
   background: var(--color-today);
   box-shadow: 0 0 0 2px var(--color-background);
+}
+
+.account-backup button.is-due {
+  border-color: var(--color-today);
+  color: var(--color-today);
 }
 
 .visually-hidden {
@@ -203,12 +230,6 @@ body {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-.backup-controls button:disabled {
-  color: var(--color-muted);
-  cursor: wait;
-  opacity: 0.65;
 }
 
 h1,
@@ -593,17 +614,6 @@ textarea::placeholder {
 
   .header-clock__date {
     font-size: 0.78rem;
-  }
-
-  .backup-controls {
-    width: 100%;
-  }
-
-  .backup-controls button {
-    flex: 1;
-    min-height: 2.25rem;
-    padding-block: 0.2rem;
-    font-size: 0.85rem;
   }
 
   h2 {
@@ -2137,7 +2147,6 @@ textarea::placeholder {
     font-size: 1.4rem;
   }
 
-  .backup-controls button,
   .card-add,
   .card-heading-button {
     min-height: 2.1rem;
@@ -2158,10 +2167,6 @@ textarea::placeholder {
 }
 
 /* NEXT-05b: account popup */
-.backup-controls #account-button.is-signed-in {
-  border-color: var(--color-border-strong);
-}
-
 .account-panel p {
   margin: var(--space-4) 0 var(--space-3);
   line-height: 1.45;
@@ -2218,9 +2223,41 @@ textarea::placeholder {
   color: var(--color-muted);
 }
 
-.backup-controls #account-button.has-sync-problem {
+.profile-button.has-sync-problem {
   border-color: var(--color-today);
   color: var(--color-today);
+}
+
+.account-backup {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.account-backup h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+}
+
+.account-backup__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.account-backup button {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.account-backup button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 
 

@@ -61,10 +61,13 @@ function pageScrolls(page) {
       check(!(await old.$eval("#backup-due-hint", function (el) { return el.hidden; })), `${size.name}: screen readers hear why`);
       check(!(await pageScrolls(old)), `${size.name}: reminder keeps the page scroll-free`);
       if (size.name === "laptop") await old.screenshot({ path: process.env.SHOT_DIR ? `${process.env.SHOT_DIR}/due-laptop.png` : "/dev/null" }).catch(function () {});
+      check(await old.$eval("#account-button", function (b) { return b.classList.contains("is-due"); }), `${size.name}: profile circle shows the reminder dot`);
+      await old.click("#account-button");
       const download = old.waitForEvent("download");
       await old.click("#backup-export");
       await download;
       check(!(await isDue(old)), `${size.name}: exporting clears the reminder`);
+      check(!(await old.$eval("#account-button", function (b) { return b.classList.contains("is-due"); })), `${size.name}: profile dot clears too`);
       await old.reload();
       await waitReady(old);
       check(!(await isDue(old)), `${size.name}: reminder stays cleared after reload`);
