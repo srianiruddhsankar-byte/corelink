@@ -6,5 +6,5 @@
 window.CorelinkConfig = Object.freeze({
   supabaseUrl: "https://uxtljbnljoelsvhusivo.supabase.co",
   supabaseKey: "sb_publishable_XXM43sSic0f-tE75aVJ8GA_vxULHGiV",
-  vapidPublicKey: ""
+  vapidPublicKey: "BFWmtgJu_8s5nOaY8lwLMJUFFgyiEUNu9LXeqguoeroUlSwNFSPS_k02gGBK-7HpGaGW4qkCZ44sM6wEFNtEfI8"
 });
