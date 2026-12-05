@@ -40,14 +40,16 @@ async function main() {
       watchErrors(page, errors);
       await page.goto(url);
       await waitReady(page);
-      check(await page.textContent("#account-button") === "Sign in", `${size.name}: header shows Sign in`);
+      check(!(await page.$eval("#account-button", function (b) { return b.classList.contains("is-signed-in"); })), `${size.name}: profile circle shows signed out`);
+      check(!(await page.isVisible("#backup-export")) && !(await page.isVisible("#backup-import")), `${size.name}: Import/Export are not in the header`);
       check(!(await page.evaluate(function () {
         const el = document.scrollingElement;
         return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
       })), `${size.name}: page still does not scroll`);
 
       await page.click("#account-button");
-      check(await page.isVisible("#account-dialog"), `${size.name}: Sign in opens the popup`);
+      check(await page.isVisible("#account-dialog"), `${size.name}: profile circle opens the popup`);
+      check(await page.isVisible("#backup-export") && await page.isVisible("#backup-import"), `${size.name}: popup holds Import and Export`);
       check(await page.evaluate(function () { return document.activeElement.id; }) === "account-google", `${size.name}: focus starts on Google`);
 
       await page.fill("#account-email", "ani@example.com");
@@ -79,12 +81,12 @@ async function main() {
     // Coming back from the email link signs you in.
     await page.goto(`${url}#access_token=${fakeJwt()}&refresh_token=r1&expires_in=3600&expires_at=${Math.floor(Date.now() / 1000) + 3600}&token_type=bearer&type=magiclink`);
     await waitReady(page);
-    await page.waitForFunction(function () { return document.getElementById("account-button").textContent === "Account"; });
-    check(true, "returning from the email link shows Account");
+    await page.waitForFunction(function () { return document.querySelector("#account-button .profile-button__initial").textContent.length === 1; });
+    check(true, "returning from the email link signs you in");
     await page.click("#account-button");
     check(await page.textContent("#account-user") === USER.email, "popup shows the signed-in email as text");
     await page.click("#account-sign-out");
-    await page.waitForFunction(function () { return document.getElementById("account-button").textContent === "Sign in"; });
+    await page.waitForFunction(function () { return !document.getElementById("account-button").classList.contains("is-signed-in"); });
     await page.waitForFunction(function () { return /stays on this device/.test(document.getElementById("account-status").textContent); });
     check(true, "sign out keeps local data and says so");
     await context.close();

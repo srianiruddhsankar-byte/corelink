@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Profile circle (Ani, 2026-12-05): the Sign in / Account, Export and Import buttons leave the header. A round profile button shows your initial when signed in (a person icon when not) and opens a small Profile popup with sign-in, sync status, sign out, and Export / Import. The 7-day backup reminder now shows as a dot on the circle.
 - Streak flame has three layers (deep orange, orange, yellow core) with the count on the core; grey layers at 0 (Ani, 2026-12-05).
 - Streak flame (Ani, 2026-12-05): a drawn orange flame with the day count inside replaces the 🔥 emoji on the Habits card, the Habits popup rows and the habit popup; grey when the streak is 0.
 - Habit calendar views (Ani, 2026-12-05): streaks show a 🔥 flame. A habit's popup has a Week / Month / Year switch: this week as filled boxes (default), a month calendar you can page back through with ‹ ›, and a year grid of the past 53 weeks. Done days are solid boxes, missed days soft, other days faint. Replaces the five-week calendar. New file `js/habit-calendar.js`.

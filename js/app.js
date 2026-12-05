@@ -284,6 +284,8 @@
     const syncing = window.CorelinkSync && window.CorelinkSync.isActive();
     const due = !syncing && window.CorelinkBackup.isBackupDue(new Date());
     backupExportButton.classList.toggle("is-due", due);
+    const profile = document.getElementById("account-button");
+    if (profile) profile.classList.toggle("is-due", due);
     backupExportButton.title = due ? "No backup in the last 7 days. Export one to keep your data safe." : "";
     const hint = document.getElementById("backup-due-hint");
     if (hint) hint.hidden = !due;

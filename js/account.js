@@ -1,5 +1,5 @@
-// Account popup: sign in with Google or an email link, see who is signed in,
-// sign out. Talks only to CorelinkAuth. All text is set with textContent.
+// Profile popup (round button in the header): sign in with Google or an email
+// link, see who is signed in, sign out. Import/Export live here too (app.js). Talks only to CorelinkAuth. All text is set with textContent.
 (function () {
   "use strict";
 
@@ -29,9 +29,10 @@
   function render() {
     const auth = window.CorelinkAuth;
     const user = auth ? auth.getUser() : null;
-    button.textContent = user ? "Account" : "Sign in";
+    const name = user ? String(user.email || "").trim() : "";
+    button.querySelector(".profile-button__initial").textContent = name ? name.charAt(0).toUpperCase() : "";
     button.classList.toggle("is-signed-in", Boolean(user));
-    button.setAttribute("aria-label", user ? "Account, signed in" : "Sign in to back up and sync");
+    button.setAttribute("aria-label", user ? "Profile, signed in as " + (name || "your account") : "Profile: sign in, back up and sync");
     signedOutPanel.hidden = Boolean(user);
     signedInPanel.hidden = !user;
     userText.textContent = user ? (user.email || "your account") : "";
