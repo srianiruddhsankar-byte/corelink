@@ -16,7 +16,7 @@
 - A stronger look (NEXT-15): Corelink heading in a serif font with a small four-colour mark, an analog clock next to a cleaner date and time, each card and its popup filled with its own soft colour (Today amber, To-do mint, Habits lavender, Notes pink), with tick boxes and Add buttons in that colour; each popup has a matching coloured outline and title strip; all on warm notebook paper like Ani's Obsidian (beige page, flat panels, coloured serif titles with a thin underline). The four equal cards stay (Ani, 2026-12-04).
 
 ### Planned
-- Notes becomes Capture (quick inbox and daily note that turns lines into tasks or reminders), a Focus bar for weekly goals is added, and Google Calendar goes in Today (Ani, 2026-12-05). See `docs/card-roles.md`.
+- Notes is replaced by a Week ahead tile (next 7 days by day), a Focus bar for weekly goals is added, and Google Calendar shows in Today and Week ahead. Existing notes are kept (Ani, 2026-12-05). See `docs/card-roles.md`.
 - What each card is for (NEXT-14, approved): `docs/card-roles.md` sets what Today, To-do, Habits, Notes and reminders each hold, what shows in Today, and recommends keeping reminders inside Today.
 - Roadmap: added NEXT-14 (define the quadrants and Today rules) and NEXT-15 (visual identity); quadrant redesigns go one at a time; backup buttons move into a small menu.
 
