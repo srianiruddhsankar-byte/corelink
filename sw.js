@@ -39,6 +39,18 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
+// Push from the send-push function (NEXT-06c): { key, title, body }.
+self.addEventListener("push", function (event) {
+  let alert = {};
+  try { alert = event.data ? event.data.json() : {}; } catch (error) { alert = {}; }
+  event.waitUntil(self.registration.showNotification(alert.title || "Corelink", {
+    body: alert.body || "",
+    tag: alert.key,
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png"
+  }));
+});
+
 // Tapping a notification opens Corelink, or brings an open window to the front.
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();

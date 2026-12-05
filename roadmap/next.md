@@ -19,7 +19,7 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 10. **NEXT-06 — Install to home screen and notifications.** Installable app; per-type switches (reminder at its time and due-task alerts on; 8 AM summary and evening habit nudge off).
    - ✅ **06a — Install to home screen:** manifest, icons, offline service worker (`sw.js`, `js/pwa.js`).
    - ✅ **06b — Notification switches** in the profile popup, with alerts while the app is open (`js/notifications.js`).
-   - **06c — Push when the app is closed** (Supabase function + VAPID keys; Ani does the dashboard steps).
+   - ✅ **06c — Push when the app is closed:** code merged (`js/push.js`, `supabase/functions/send-push`, migrations 002 and 003). Waiting on Ani's setup: VAPID keys, run 002, deploy send-push, run 003, then the public key goes in `js/config.js`.
 11. **NEXT-07 — Google Calendar.** Show today's events in Today and the next days' events in Week ahead (Ani 2026-12-05), following the Today rules from NEXT-14. Revisit Reminders as their own card here, since calendar adds many more (Ani, 2026-12-04).
 12. **NEXT-08 — Connect Jarvis (optional).** Per-account secret key so Jarvis can read today, add and tick tasks, track habits and use notes as memory.
 
