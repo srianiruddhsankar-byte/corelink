@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- History popup (NEXT-10, 2026-12-05): finished tasks show newest first under day headings (Today, Yesterday, Thu, Dec 3), with a search box (title and details), From / To dates, and 50 at a time with "Show older". Each row shows when it was done, its old due date, priority and details, and keeps Restore. New file `js/history.js`. Test: `tests/history.test.js`.
 - Today card and Focus bar tidy-up (Ani, 2026-12-05). Today groups items under "Late" and "Today", sorts each by time, lines up reminder and task rows, and shows habits as a footer with a small progress bar; "+N more" shares that footer line. The Focus bar ("This week") now uses the card paper look: goals sit side by side with a percent and a thin bar, "+" follows them, and an empty week says "Up to 3 goals for the week."
 - Fixed: the "Loading your saved data…" line and other status messages pushed the Focus bar and cards down, then jumped back. Status messages now float at the bottom like the Undo bar, and the Focus bar stays hidden until its first render.
 
