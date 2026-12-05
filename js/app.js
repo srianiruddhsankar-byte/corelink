@@ -1116,44 +1116,7 @@
   }
 
   function renderHistory() {
-    if (!taskHistoryContent) return;
-    const history = window.CorelinkTasks.getHistory();
-    const fragment = document.createDocumentFragment();
-    if (history.length === 0) {
-      const emptyState = document.createElement("p");
-      emptyState.className = "empty-state";
-      emptyState.textContent = "No completed tasks yet.";
-      fragment.appendChild(emptyState);
-    } else {
-      const list = document.createElement("ul");
-      list.className = "task-history-list";
-      list.setAttribute("aria-label", "Completed tasks");
-      for (const task of history) {
-        const item = document.createElement("li");
-        item.className = "task-history-item";
-        const title = document.createElement("span");
-        title.textContent = task.title;
-        const restore = document.createElement("button");
-        restore.type = "button";
-        restore.className = "task-history-item__restore";
-        restore.dataset.restoreTask = task.id;
-        restore.textContent = "Restore";
-        restore.setAttribute("aria-label", `Restore ${task.title} to To-do`);
-        item.append(title, restore);
-        if (task.completedAt) {
-          const time = document.createElement("time");
-          time.dateTime = task.completedAt;
-          const completedDate = new Date(task.completedAt);
-          time.textContent = Number.isNaN(completedDate.getTime())
-            ? "Completed"
-            : `Completed ${completedDate.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}`;
-          item.appendChild(time);
-        }
-        list.appendChild(item);
-      }
-      fragment.appendChild(list);
-    }
-    taskHistoryContent.replaceChildren(fragment);
+    if (taskHistoryContent) window.CorelinkHistory.render(taskHistoryContent);
   }
 
   async function restoreTaskFromHistory(event) {
