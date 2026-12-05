@@ -40,7 +40,7 @@ async function main() {
       const card = await page.locator("#today-preview").textContent();
       check(card.includes("Late report") && card.includes("Call bank") && card.includes("Take pills"), `${size}: card shows reminders and tasks due today or overdue`);
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);
-      check(card.includes("Habits: 0 of 2 done"), `${size}: card shows one habits summary line`);
+      check(await page.getAttribute("#today-preview .preview-item--habits button", "aria-label") === "Habits: 0 of 2 done today" && card.includes("0 of 2"), `${size}: card shows one habits summary line`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
       check(await page.locator("#today-preview .preview-item").filter({ hasText: "Late report" }).locator(".when-chip--late").count() === 1, `${size}: overdue task gets a red Late chip`);
       check(await page.locator("#todo-preview .when-chip--today").count() === 1, `${size}: To-do card marks today's task with a Today chip`);

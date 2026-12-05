@@ -621,11 +621,24 @@ textarea::placeholder {
   }
 }
 
+/* A floating note, so a status never pushes the Focus bar and cards down. */
 .app-status {
-  margin: var(--space-2) 0 0;
+  position: fixed;
+  inset-inline: 0;
+  bottom: 4.5rem;
+  z-index: 49;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
   color: var(--color-notes);
   font-size: 0.95rem;
+  box-shadow: 0 2px 8px rgb(60 50 40 / 12%);
 }
+.app-status[hidden] { display: none; }
 
 .card__header {
   display: flex;
@@ -2438,35 +2451,49 @@ textarea::placeholder {
   padding: 4px 6px;
 }
 
-/* Focus bar (NEXT-16): one thin row of this week's goals under the header. */
+/* Focus bar (NEXT-16, tidied 2026-12-05): one quiet row of this week's goals,
+   same paper surface as the cards so it reads as part of the page. */
 :root { --color-goal: #4a6590; }
 .focus-bar {
-  display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-2);
-  width: 100%; max-width: 76rem; min-height: 2.25rem; margin: 0 auto clamp(0.5rem, 1.5vw, 0.9rem);
-  padding: 0.25rem 0.5rem; border: 1px solid #b9c6da; border-top: 3px solid var(--color-goal);
-  border-radius: var(--radius-control); background: #dfe5ee;
+  display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-3);
+  width: 100%; max-width: 76rem; height: 2.6rem; margin: 0 auto clamp(0.5rem, 1.5vw, 0.9rem);
+  padding: 0 0.4rem 0 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control);
+  background: var(--color-surface);
 }
-.focus-bar__label { color: var(--color-goal); font-family: var(--font-display); font-weight: 600; }
-.focus-bar__goals { display: flex; flex: 1 1 auto; gap: var(--space-2); min-width: 0; }
+/* Nothing shows until the first render, so the bar never jumps on load. */
+.focus-bar:not([data-ready]) > * { visibility: hidden; }
+.focus-bar__label {
+  flex: 0 0 auto; color: var(--color-goal); font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.focus-bar__goals { display: flex; flex: 0 1 auto; align-items: stretch; height: 100%; min-width: 0; }
 .focus-goal {
-  display: flex; flex: 1 1 0; flex-direction: column; gap: 0.2rem; min-width: 0; max-width: 16rem;
-  padding: 0.2rem 0.45rem; border: 1px solid transparent; border-radius: var(--radius-control);
-  background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: baseline; column-gap: 0.5rem; row-gap: 0.25rem;
+  flex: 0 1 auto; width: 16rem; min-width: 0; padding: 0 0.75rem;
+  border: 0; border-inline-start: 1px solid var(--color-border); border-radius: 0;
+  background: transparent; color: var(--color-text); font: inherit; font-size: 0.85rem; text-align: left; cursor: pointer;
 }
-.focus-goal:hover { border-color: #b9c6da; }
-.focus-goal__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
-.focus-goal__track { display: block; height: 0.3rem; border-radius: 1rem; background: #c9d3e2; overflow: hidden; }
-.focus-goal__fill { display: block; height: 100%; background: var(--color-goal); }
+.focus-goal:hover .focus-goal__title { color: var(--color-goal); }
+.focus-goal__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; font-weight: 600; }
+.focus-goal__percent { color: var(--color-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.focus-goal__track { grid-column: 1 / -1; display: block; height: 0.25rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
+.focus-goal__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-goal); }
+.focus-goal--done .focus-goal__title { color: var(--color-muted); text-decoration: line-through; }
 .focus-bar__add {
-  flex: 0 0 auto; min-height: 2rem; padding: 0.2rem 0.6rem; border: 1px solid #b9c6da; border-radius: var(--radius-control);
-  background: var(--color-surface); color: var(--color-goal); font: inherit; font-weight: 600; cursor: pointer;
+  flex: 0 0 auto; min-width: 2rem; height: 2rem; padding: 0 0.6rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-control);
+  background: transparent; color: var(--color-goal); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
 }
+.focus-bar__add:hover { border-style: solid; background: var(--color-surface-raised); }
+.focus-bar__add[hidden] { display: none; }
 .focus-bar__goals:empty { display: none; }
-.focus-bar__goals:empty + .focus-bar__add { margin-right: auto; }
+.focus-bar__empty { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--color-muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+.focus-bar__empty[hidden] { display: none; }
 @media (max-width: 600px) {
-  .focus-bar { margin-bottom: 0.45rem; padding: 0.2rem 0.35rem; }
+  .focus-bar { height: 2.5rem; margin-bottom: 0.45rem; padding-inline: 0.3rem; gap: 0.25rem; }
   .focus-bar__label { display: none; }
-  .focus-goal { padding: 0.15rem 0.35rem; font-size: 0.8rem; }
+  .focus-goal { padding: 0 0.45rem; font-size: 0.78rem; }
+  .focus-goal:first-child { border-inline-start: 0; }
+  .focus-goal__percent { display: none; }
 }
 .create-dialog[data-kind="focus"] {
   --card-accent: var(--color-goal); --card-tint: #dfe5ee; --card-edge: #b9c6da;
@@ -2481,3 +2508,34 @@ textarea::placeholder {
 .goal-choice { display: flex; align-items: center; gap: var(--space-2); padding: 0.15rem 0; }
 .goal-dialog__save { background: var(--color-goal); }
 .goal-dialog__status:empty { display: none; }
+
+/* Today card hierarchy (2026-12-05): Late and Today groups, rows line up
+   whether or not they carry a priority edge, habits sit in a footer. */
+[data-card="today"] .preview-item--reminder {
+  padding-inline-start: 0.4rem;
+  border-inline-start: 4px solid transparent;
+}
+[data-card="today"] .preview-item--reminder .preview-item__text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-card="today"] .preview-group:first-child { color: var(--color-alert); }
+[data-card="today"] .preview-item--habits {
+  margin-top: auto;
+  min-height: 2.4rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
+}
+[data-card="today"] .preview-item--habits .preview-item__open {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%;
+  font-size: 0.85rem;
+}
+.habits-footer__label { flex: 0 0 auto; font-weight: 700; }
+.habits-footer__track { flex: 1 1 auto; max-width: 10rem; height: 0.3rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
+.habits-footer__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-habits); }
+.habits-footer__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-card="today"] .preview-item { min-height: 2.3rem; }
+[data-card="today"] .preview-item__open { padding-block: 0.2rem; }
+/* "+N more" shares the habits footer line instead of taking a row of its own. */
+[data-card="today"] { position: relative; }
+[data-card="today"]:has(.preview-item--habits) .card-more {
+  position: absolute; right: var(--card-padding); bottom: calc(var(--card-padding) + 0.2rem); margin: 0;
+}
+[data-card="today"]:has(.card-more:not([hidden])) .preview-item--habits { padding-inline-end: 6.5rem; }

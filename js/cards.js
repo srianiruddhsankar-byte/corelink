@@ -167,7 +167,11 @@
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
   function renderToday(entries, reminders, habits) {
-    const open = [];
+    // Two groups so the eye lands on what slipped first (Ani, 2026-12-05):
+    // "Late" (missed reminders, overdue tasks), then "Today" in time order,
+    // untimed tasks after timed ones, and finished repeats last.
+    const late = [];
+    const today = [];
     const done = [];
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");
@@ -180,21 +184,48 @@
         title,
         createWhenChip(reminder.dueTime ? formatTime(reminder.dueTime) : "Today", timing === "missed" ? "late" : timing === "soon" ? "soon" : "today")
       );
-      open.push(row);
+      (timing === "missed" ? late : today).push({ row, time: reminder.dueTime || "" });
     }
     for (const entry of entries) {
-      const late = entry.status === "Overdue";
-      const chip = late ? createWhenChip("Late", "late")
+      const isLate = entry.status === "Overdue";
+      const chip = isLate ? createWhenChip("Late", "late")
         : entry.task.dueTime ? createWhenChip(formatTime(entry.task.dueTime), "today") : null;
       const row = createTaskRow(entry.task, entry.task.priority, chip);
-      (row.classList.contains("preview-item--done") ? done : open).push(row);
+      const item = { row, time: entry.task.dueTime || "" };
+      if (row.classList.contains("preview-item--done")) done.push(item);
+      else (isLate ? late : today).push(item);
     }
-    const rows = open.concat(done);
+    const byTime = function (left, right) {
+      if (!left.time !== !right.time) return left.time ? -1 : 1;
+      return left.time.localeCompare(right.time);
+    };
+    late.sort(byTime);
+    today.sort(byTime);
+    const rows = [];
+    if (late.length) rows.push(createGroupLabel("Late"), ...late.map(function (item) { return item.row; }));
+    if (today.length || done.length) {
+      if (late.length) rows.push(createGroupLabel("Today"));
+      rows.push(...today.concat(done).map(function (item) { return item.row; }));
+    }
     if (habits && habits.total) {
-      // Pinned: always visible, "+N more" hides other rows first.
+      // Pinned footer: always visible, "+N more" hides other rows first.
       const row = createRow("preview-item--habits preview-item--pinned");
-      const button = createOpenButton(`Habits: ${habits.done} of ${habits.total} done`, { openQuadrant: "habits" });
+      const button = createOpenButton("", { openQuadrant: "habits" });
       button.removeAttribute("aria-haspopup");
+      button.setAttribute("aria-label", `Habits: ${habits.done} of ${habits.total} done today`);
+      const label = document.createElement("span");
+      label.className = "habits-footer__label";
+      label.textContent = "Habits";
+      const track = document.createElement("span");
+      track.className = "habits-footer__track";
+      const fill = document.createElement("span");
+      fill.className = "habits-footer__fill";
+      fill.style.width = `${Math.round((habits.done / habits.total) * 100)}%`;
+      track.appendChild(fill);
+      const count = document.createElement("span");
+      count.className = "habits-footer__count";
+      count.textContent = `${habits.done} of ${habits.total}`;
+      button.append(label, track, count);
       row.appendChild(button);
       rows.push(row);
     }
