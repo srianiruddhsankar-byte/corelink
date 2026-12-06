@@ -2387,7 +2387,13 @@ textarea::placeholder {
 /* Phones: the chips already say Late / Today, so the group labels step aside for one more row. */
 @media (max-width: 600px) {
   .card .preview-item.preview-group { display: none; }
+  /* Week ahead and Today's "Next up" keep their labels: the chips only give times. */
+  .card .preview-item.preview-group--day,
+  .card .preview-item.preview-group--next { display: list-item; }
+  /* Narrow cards: titles get the room; times stay in the Week ahead popup. */
+  [data-card="week"] .when-chip, .when-chip__time { display: none; }
 }
+.week-item__when { white-space: nowrap; }
 
 /* Item and Add popups take their card's colour, like the card popups (Ani, 2026-12-04). */
 .detail-dialog[data-kind="todo"], .create-dialog[data-kind="todo"] {

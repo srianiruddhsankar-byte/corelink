@@ -183,7 +183,20 @@
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
   // events: CorelinkCalendar.eventsOn(today), all-day ones (time "") first
-  function renderToday(entries, reminders, habits, now, events) {
+  // A Week ahead entry ({ kind, time, item } from CorelinkWeek.dayItems) as a card row.
+  function createWeekRow(entry, chip) {
+    if (entry.kind === "event") return createEventRow(entry.item, chip);
+    if (entry.kind === "task") return createTaskRow(entry.item, entry.item.priority, chip);
+    const row = createRow("preview-item--reminder");
+    const button = createOpenButton(entry.item.title, { openQuadrant: "today" });
+    button.removeAttribute("aria-haspopup");
+    row.append(button);
+    if (chip) row.appendChild(chip);
+    return row;
+  }
+
+  // nextUp: CorelinkWeek.getNextUp(), shown only when today has nothing.
+  function renderToday(entries, reminders, habits, now, events, nextUp) {
     // Today is a timeline (Ani, 2026-12-06): what slipped sits on top under "Late",
     // then everything with a time in order with a "Now" line, then tasks with no
     // time under "Any time". All-day calendar events sit on top; timed ones join the timeline.
@@ -252,6 +265,21 @@
       empty.className = "preview-empty";
       empty.textContent = "Nothing scheduled today.";
       rows.push(empty);
+      if (nextUp && nextUp.length) {
+        // An empty Today still says what is coming (Ani, 2026-12-06).
+        rows.push(createGroupLabel("Next up", "preview-group--next"));
+        for (const entry of nextUp) {
+          // The time part steps aside on phones, leaving the day.
+          const chip = createWhenChip(entry.day.weekday, entry.day.shortLabel === "Tmrw" ? "tomorrow" : "later");
+          if (entry.time) {
+            const time = document.createElement("span");
+            time.className = "when-chip__time";
+            time.textContent = ` ${formatTime(entry.time)}`;
+            chip.appendChild(time);
+          }
+          rows.push(createWeekRow(entry, chip));
+        }
+      }
     }
     if (habits && habits.total) {
       // Habits footer: always visible, "+N more" hides other rows first.
@@ -343,21 +371,21 @@
   }
 
   // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with events, tasks and reminders.
-  // Rows come in date order; the chip on the right names the day (as in To-do),
-  // so it still reads on phones, where group labels are hidden. Times show in the popup.
+  // Rows are grouped under a label per day (on phones too), in time order, and
+  // the chip on the right gives the time (Ani, 2026-12-06: calendar view).
   function renderWeek(days) {
     const rows = [];
     for (const day of days) {
+      const entries = window.CorelinkWeek.dayItems(day);
+      if (!entries.length) continue;
+      const label = createGroupLabel(day.label, "preview-group--day");
+      label.removeAttribute("aria-hidden");
+      rows.push(label);
       const kind = day.shortLabel === "Tmrw" ? "tomorrow" : "later";
-      for (const event of day.events || []) rows.push(createEventRow(event, createWhenChip(day.shortLabel, kind)));
-      for (const reminder of day.reminders) {
-        const row = createRow("preview-item--reminder");
-        const button = createOpenButton(reminder.title, { openQuadrant: "habits" });
-        button.removeAttribute("aria-haspopup");
-        row.append(button, createWhenChip(day.shortLabel, kind));
-        rows.push(row);
+      for (const entry of entries) {
+        const text = entry.time ? formatTime(entry.time) : entry.kind === "event" ? "All day" : "";
+        rows.push(createWeekRow(entry, text ? createWhenChip(text, kind) : null));
       }
-      for (const task of day.tasks) rows.push(createTaskRow(task, task.priority, createWhenChip(day.shortLabel, kind)));
     }
     show("week", rows, "Nothing in the next 7 days.");
   }

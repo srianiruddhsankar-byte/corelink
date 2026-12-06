@@ -726,11 +726,12 @@
     window.CorelinkCards.renderWeek(days);
     if (window.CorelinkFocus) window.CorelinkFocus.render();
     window.CorelinkWeek.renderDetail(document.getElementById("week-list"), days);
+    return days;
   }
 
   function renderToday() {
     if (!todayList) return;
-    renderWeek();
+    const days = renderWeek();
     const now = new Date();
     const today = window.CorelinkState.localDateKey(now);
     syncReminderDateInput();
@@ -769,7 +770,7 @@
       return reminder.dueDate <= today;
     });
     const events = window.CorelinkCalendar ? window.CorelinkCalendar.eventsOn(today) : [];
-    window.CorelinkCards.renderToday(items, todayReminders, habits, now, events);
+    window.CorelinkCards.renderToday(items, todayReminders, habits, now, events, window.CorelinkWeek.getNextUp(days, 3));
 
     const fragment = document.createDocumentFragment();
     if (events.length) {

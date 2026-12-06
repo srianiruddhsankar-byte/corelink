@@ -13,12 +13,12 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-010** — Connect Jarvis key stays out of the profile popup by default.
 
 ## On the roadmap
-- **I-012** — Repeating tasks simple to set and easy to read. → NEXT-02
 - **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. → NEXT-13 (spec 5/5)
 - **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08
 
 ## Built
-- **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07 (live after Ani's Google setup)
+- **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07 (PR 71, live 2026-12-06)
+- **I-043** — Finish Today and Week ahead now that the calendar is connected: an empty Today shows "Next up", Week ahead groups by day with times, event end times in the popup (Ani, 2026-12-06). → NEXT-07 finish (PR 73)
 - **I-018** — Two tabs must not erase each other's changes. → FIX-01
 - **I-019** — No page scrolling; items show on the cards. → FIX-07 (PR 5)
 - **I-020** — Undo: untick/delete habits, restore tasks. → FIX-02 (PR 8)
@@ -50,4 +50,5 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-017** — Your own logo as inspiration for the mark. → PR 55 (four linked rings)
 
 ## Dropped
+- **I-012** — Repeating tasks polish. Dropped: Ani is happy with repeating tasks as they are (2026-12-06). NEXT-02 closed.
 - **I-011** — Capture card (quick inbox and daily note). Dropped: Week ahead took the Notes slot (PR 40) and will show Google Calendar.

@@ -13,7 +13,7 @@
     return next;
   }
 
-  // Returns 7 days: [{ dateKey, label, tasks, reminders }], tomorrow first.
+  // Returns 7 days: [{ dateKey, label, shortLabel, weekday, events, tasks, reminders }], tomorrow first.
   function getWeek(now) {
     const currentTime = now === undefined ? new Date() : now;
     const state = window.CorelinkState;
@@ -24,6 +24,7 @@
         dateKey: state.localDateKey(date),
         label: offset === 1 ? "Tomorrow" : date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }),
         shortLabel: offset === 1 ? "Tmrw" : `${date.toLocaleDateString([], { weekday: "short" })} ${date.getDate()}`,
+        weekday: offset === 1 ? "Tmrw" : date.toLocaleDateString([], { weekday: "short" }),
         events: window.CorelinkCalendar ? window.CorelinkCalendar.eventsOn(state.localDateKey(date)) : [],
         tasks: [],
         reminders: []
@@ -50,6 +51,32 @@
       });
     }
     return days;
+  }
+
+  // One day's items in time order (NEXT-07 finish): all-day events first, then
+  // events, reminders and tasks by time, then tasks with no time.
+  // Each: { kind: "event" | "reminder" | "task", time, item }.
+  function dayItems(day) {
+    const list = [];
+    for (const event of day.events || []) list.push({ kind: "event", time: event.time, item: event });
+    for (const reminder of day.reminders) list.push({ kind: "reminder", time: reminder.dueTime || "", item: reminder });
+    for (const task of day.tasks) list.push({ kind: "task", time: task.dueTime || "", item: task });
+    const rank = function (entry) { return entry.kind === "event" && !entry.time ? 0 : entry.time ? 1 : 2; };
+    return list.sort(function (left, right) {
+      return rank(left) - rank(right) || left.time.localeCompare(right.time);
+    });
+  }
+
+  // The first few things coming up after today, for an empty Today card.
+  function getNextUp(days, limit) {
+    const found = [];
+    for (const day of days) {
+      for (const entry of dayItems(day)) {
+        if (found.length >= limit) return found;
+        found.push(Object.assign({ day }, entry));
+      }
+    }
+    return found;
   }
 
   function formatTime(time) {
@@ -86,7 +113,7 @@
     name.textContent = event.title;
     const when = document.createElement("span");
     when.className = "week-item__when";
-    when.textContent = event.time ? formatTime(event.time) : "All day";
+    when.textContent = !event.time ? "All day" : event.endTime ? `${formatTime(event.time)} – ${formatTime(event.endTime)}` : formatTime(event.time);
     item.append(name, when);
     return item;
   }
@@ -113,12 +140,10 @@
       section.appendChild(header);
       const items = document.createElement("div");
       items.className = "week-day__items";
-      for (const event of day.events) items.appendChild(createEventItem(event));
-      for (const reminder of day.reminders) {
-        items.appendChild(createItem("reminder", reminder.title, reminder.dueTime, { openQuadrant: "today" }));
-      }
-      for (const task of day.tasks) {
-        items.appendChild(createItem("task", task.title, task.dueTime, { taskOpen: "true", taskId: task.id }));
+      for (const entry of dayItems(day)) {
+        if (entry.kind === "event") items.appendChild(createEventItem(entry.item));
+        else if (entry.kind === "reminder") items.appendChild(createItem("reminder", entry.item.title, entry.item.dueTime, { openQuadrant: "today" }));
+        else items.appendChild(createItem("task", entry.item.title, entry.item.dueTime, { taskOpen: "true", taskId: entry.item.id }));
       }
       if (!items.children.length) {
         const empty = document.createElement("p");
@@ -133,5 +158,5 @@
     list.setAttribute("aria-busy", "false");
   }
 
-  window.CorelinkWeek = Object.freeze({ getWeek, renderDetail, createEventItem });
+  window.CorelinkWeek = Object.freeze({ getWeek, dayItems, getNextUp, renderDetail, createEventItem });
 })();
