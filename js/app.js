@@ -752,7 +752,7 @@
     const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
       return reminder.dueDate <= today;
     });
-    window.CorelinkCards.renderToday(items, todayReminders, getTodayProgress(items, todayReminders, habits, today));
+    window.CorelinkCards.renderToday(items, todayReminders, habits);
 
     const fragment = document.createDocumentFragment();
     if (items.length === 0) {
@@ -1032,21 +1032,6 @@
     if (reminderForm) reminderForm.addEventListener("submit", handleReminderSubmit);
     if (reminderList) reminderList.addEventListener("click", handleReminderAction);
     if (upcomingReminderList) upcomingReminderList.addEventListener("click", handleReminderAction);
-  }
-
-  // Today card footer: everything planned for today (tasks, reminders, habits) and how much is done.
-  function getTodayProgress(items, openReminders, habits, today) {
-    const isToday = function (stamp) {
-      return Boolean(stamp) && window.CorelinkState.localDateKey(new Date(stamp)) === today;
-    };
-    const openTasks = items.filter(function (item) { return !item.task.completedAt; }).length;
-    const doneTasks = items.length - openTasks
-      + window.CorelinkTasks.getHistory().filter(function (task) { return isToday(task.completedAt); }).length;
-    const doneReminders = window.CorelinkState.getRecords("reminders").filter(function (reminder) {
-      return isToday(reminder.completedAt);
-    }).length;
-    const done = doneTasks + doneReminders + habits.done;
-    return { done, total: done + openTasks + openReminders.length + (habits.total - habits.done) };
   }
 
   function renderTodayUnavailable() {

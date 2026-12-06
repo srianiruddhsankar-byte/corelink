@@ -166,7 +166,7 @@
 
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
-  function renderToday(entries, reminders, progress) {
+  function renderToday(entries, reminders, habits) {
     // Two groups so the eye lands on what slipped first (Ani, 2026-12-05):
     // "Late" (missed reminders, overdue tasks), then "Today" in time order,
     // untimed tasks after timed ones, and finished repeats last.
@@ -207,24 +207,24 @@
       if (late.length) rows.push(createGroupLabel("Today"));
       rows.push(...today.concat(done).map(function (item) { return item.row; }));
     }
-    if (progress && progress.total) {
-      // Pinned footer: always visible, "+N more" hides other rows first.
+    if (habits && habits.total) {
+      // Habits footer: always visible, "+N more" hides other rows first.
       const row = createRow("preview-item--progress preview-item--pinned");
-      const button = createOpenButton("", { openQuadrant: "today" });
+      const button = createOpenButton("", { openQuadrant: "habits" });
       button.removeAttribute("aria-haspopup");
-      button.setAttribute("aria-label", `Today: ${progress.done} of ${progress.total} done. Open Today`);
+      button.setAttribute("aria-label", `Habits: ${habits.done} of ${habits.total} done today`);
       const label = document.createElement("span");
       label.className = "today-footer__label";
-      label.textContent = "Done";
+      label.textContent = "Habits";
       const track = document.createElement("span");
       track.className = "today-footer__track";
       const fill = document.createElement("span");
       fill.className = "today-footer__fill";
-      fill.style.width = `${Math.round((progress.done / progress.total) * 100)}%`;
+      fill.style.width = `${Math.round((habits.done / habits.total) * 100)}%`;
       track.appendChild(fill);
       const count = document.createElement("span");
       count.className = "today-footer__count";
-      count.textContent = `${progress.done} of ${progress.total}`;
+      count.textContent = `${habits.done} of ${habits.total}`;
       button.append(label, track, count);
       row.appendChild(button);
       rows.push(row);
@@ -305,7 +305,7 @@
       const kind = day.shortLabel === "Tmrw" ? "tomorrow" : "later";
       for (const reminder of day.reminders) {
         const row = createRow("preview-item--reminder");
-        const button = createOpenButton(reminder.title, { openQuadrant: "today" });
+        const button = createOpenButton(reminder.title, { openQuadrant: "habits" });
         button.removeAttribute("aria-haspopup");
         row.append(button, createWhenChip(day.shortLabel, kind));
         rows.push(row);

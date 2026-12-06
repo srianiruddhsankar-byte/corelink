@@ -2619,7 +2619,7 @@ textarea::placeholder {
 }
 .create-dialog__kinds button[aria-pressed="true"] { border-color: var(--card-accent, var(--color-text)); color: var(--card-accent, var(--color-text)); background: var(--card-tint, var(--color-surface-raised)); }
 
-/* Today progress: footer inside the Today card (tasks, reminders, habits). */
+/* Habits progress: footer at the bottom of the Today card. */
 [data-card="today"] .preview-item--progress {
   margin-top: auto;
   min-height: 2.4rem;
@@ -2632,7 +2632,7 @@ textarea::placeholder {
 }
 .today-footer__label { flex: 0 0 auto; font-weight: 700; }
 .today-footer__track { flex: 1 1 auto; min-width: 2.5rem; max-width: 10rem; height: 0.3rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
-.today-footer__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-today); }
+.today-footer__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-habits); }
 .today-footer__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 /* "+N more" shares the habits footer line instead of taking a row of its own. */
 [data-card="today"] { position: relative; }
@@ -2640,7 +2640,7 @@ textarea::placeholder {
   position: absolute; right: var(--card-padding); bottom: calc(var(--card-padding) + 0.2rem); margin: 0;
 }
 [data-card="today"]:has(.card-more:not([hidden])) .preview-item--progress { padding-inline-end: 6.5rem; }
-.today-footer__label { color: var(--color-today); }
+.today-footer__label { color: var(--color-habits); }
 .preview-item--progress .preview-item__open { color: var(--color-text); }
 
 @media (max-width: 600px) {
