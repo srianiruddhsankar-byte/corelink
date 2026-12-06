@@ -39,7 +39,8 @@ async function main() {
       const card = await page.locator("#week-preview").textContent();
       check(card.includes("Pay rent") && card.includes("Book flights") && card.includes("Dentist"), `${size}: card shows tasks and reminders of the next 7 days`);
       check(!card.includes("Call bank") && !card.includes("Far away") && !card.includes("Someday idea"), `${size}: card leaves out today, later than 7 days and undated`);
-      check(card.indexOf("Pay rent") < card.indexOf("Tmrw") && card.indexOf("Pay rent") < card.indexOf("Book flights"), `${size}: rows in date order, each with its day`);
+      check(card.indexOf("Tomorrow") < card.indexOf("Pay rent") && card.indexOf("Pay rent") < card.indexOf("Book flights"), `${size}: rows grouped under their day, in date order`);
+      check(await page.locator("#week-preview .preview-group--day").first().isVisible(), `${size}: day labels show on every size`);
       check(await page.evaluate(function () { return window.CorelinkState.getRecords("notes").length === 1 && !document.querySelector("[data-card='notes']"); }), `${size}: old notes kept in storage, no Notes card`);
 
       await page.click("[data-card='week'] [data-open-quadrant='week']");

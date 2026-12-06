@@ -119,7 +119,8 @@
 
   // Events that touch the local day dateKey ("YYYY-MM-DD"): all-day ones first,
   // then by start time. Each: { id, title, link, time } where time is "HH:MM",
-  // or "" for all-day events and ones that started on an earlier day.
+  // or "" for all-day events and ones that started on an earlier day, and
+  // endTime is "HH:MM" when a timed event also ends that day.
   function eventsOn(dateKey) {
     const current = mine();
     if (!current || !current.connected) return [];
@@ -134,11 +135,13 @@
       if (Number.isNaN(end.getTime()) || end <= start) end = new Date(start.getTime() + 1);
       if (start >= dayEnd || end <= dayStart) continue;
       const timed = !event.allDay && start >= dayStart;
+      const endsToday = timed && end > start && end <= dayEnd;
       found.push({
         id: String(event.id),
         title: String(event.title || "(No title)"),
         link: /^https:\/\//.test(event.link || "") ? event.link : "",
-        time: timed ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : ""
+        time: timed ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : "",
+        endTime: endsToday ? `${pad(end.getHours())}:${pad(end.getMinutes())}` : ""
       });
     }
     return found.sort(function (left, right) {

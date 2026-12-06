@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Today and Week ahead finished with Google Calendar (NEXT-07, Ani, 2026-12-06): when nothing is on today, the Today card shows "Next up" with the next 3 things this week; Week ahead groups rows under each day with their times (day labels show on phones too); the Week ahead popup shows when each event ends and lists each day in time order.
 - Card depth (FIX-08, P-007, Ani, 2026-12-06): the four cards and the Focus bar sit on a soft, warm paper shadow so they stand off the page; on laptop a card lifts slightly on hover. No gradients.
 - Card buttons (Ani, 2026-12-06): each card's + Add and "+N more" buttons are filled a shade darker than the card, like the Focus bar's + button. Today says "Nothing scheduled today." when it has nothing, instead of an empty card above the habits footer.
 - Focus bar add button (Ani, 2026-12-06): same rounded square as the cards' + buttons, filled a shade darker than the blue bar, with a drawn plus that sits exactly in the centre.
