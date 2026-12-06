@@ -2519,7 +2519,7 @@ textarea::placeholder {
 /* Nothing shows until the first render, so the bar never jumps on load. */
 .focus-bar:not([data-ready]) > * { visibility: hidden; }
 .focus-bar__label { display: flex; flex: 0 0 auto; flex-direction: column; justify-content: center; line-height: 1.15; }
-.focus-bar__title { color: var(--color-text); font-size: 0.8rem; font-weight: 650; }
+.focus-bar__title { color: var(--color-goal); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; line-height: 1.05; }
 .focus-bar__dates { color: var(--color-muted); font-size: 0.68rem; font-variant-numeric: tabular-nums; }
 .focus-bar__goals { display: flex; flex: 0 1 auto; align-items: center; gap: 0.45rem; min-width: 0; }
 /* Week ring: the average of this week's goals. */
@@ -2552,10 +2552,12 @@ textarea::placeholder {
   background: var(--color-goal); color: #fff; font-size: 0.66rem;
 }
 .focus-bar__add {
-  flex: 0 0 auto; min-width: 2rem; height: 2rem; padding: 0 0.6rem; border: 1px dashed var(--color-goal); border-radius: 999px;
-  background: transparent; color: var(--color-goal); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  flex: 0 0 auto; min-width: 1.95rem; height: 1.95rem; padding: 0 0.7rem; border: 0; border-radius: 999px;
+  background: var(--color-goal); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  transition: background 150ms ease;
 }
-.focus-bar__add:hover { border-style: solid; background: var(--color-surface-raised); }
+.focus-bar__add:hover { background: #24426f; }
+.focus-bar__add--icon { padding: 0; font-size: 1.25rem; font-weight: 500; line-height: 1; }
 .focus-bar__add[hidden] { display: none; }
 .focus-bar__goals:empty { display: none; }
 .focus-bar__empty { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--color-muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
