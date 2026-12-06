@@ -133,7 +133,15 @@
     if (empty) empty.hidden = goals.length > 0;
     const add = document.getElementById("focus-add");
     add.hidden = goals.length >= MAX_GOALS;
-    add.textContent = goals.length ? "+" : "+ Add goal";
+    // A drawn plus, so it sits exactly in the middle of the button.
+    const plus = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    plus.setAttribute("viewBox", "0 0 16 16");
+    plus.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M8 2.5v11M2.5 8h11");
+    plus.appendChild(path);
+    add.replaceChildren(plus);
+    if (!goals.length) add.append("Add goal");
     add.classList.toggle("focus-bar__add--icon", goals.length > 0);
     add.setAttribute("aria-label", "Add a goal for this week");
     if (bar.parentElement) bar.parentElement.dataset.ready = "true";
