@@ -794,7 +794,7 @@
       return reminder.dueDate <= today;
     });
     const events = window.CorelinkCalendar ? window.CorelinkCalendar.eventsOn(today) : [];
-    window.CorelinkCards.renderToday(items, todayReminders, habits, now, events, window.CorelinkWeek.getNextUp(days, 3));
+    window.CorelinkCards.renderToday(items, todayReminders, habits, now, events, window.CorelinkWeek.getNextUp(days, 1));
 
     const fragment = document.createDocumentFragment();
     if (events.length) {

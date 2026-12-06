@@ -2387,11 +2387,10 @@ textarea::placeholder {
 /* Phones: the chips already say Late / Today, so the group labels step aside for one more row. */
 @media (max-width: 600px) {
   .card .preview-item.preview-group { display: none; }
-  /* Week ahead and Today's "Next up" keep their labels: the chips only give times. */
-  .card .preview-item.preview-group--day,
+  /* Today's "Next up" keeps its label. */
   .card .preview-item.preview-group--next { display: list-item; }
-  /* Narrow cards: titles get the room; times stay in the Week ahead popup. */
-  [data-card="week"] .when-chip, .when-chip__time { display: none; }
+  /* Narrow cards: titles get the room; the time waits in the popup. */
+  .when-chip__time { display: none; }
 }
 .week-item__when { white-space: nowrap; }
 
@@ -2758,3 +2757,85 @@ a.week-item { text-decoration: none; }
 .week-item--event { border-inline-start: 3px solid #8fa8cf; }
 .account-calendar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }
 .account-calendar p { flex-basis: 100%; margin: 0; }
+
+/* Week ahead card as a week (Ani, 2026-12-06): seven slim day rows on narrow
+   cards, seven day columns side by side once the card is wide enough. */
+[data-card="week"] { container-type: inline-size; }
+.card-preview.week-grid {
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  gap: 0.2rem;
+}
+.week-col {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 0.4rem;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 45%);
+}
+.week-col--free { background: transparent; }
+.week-col__head {
+  display: flex;
+  flex: 0 0 2.6rem;
+  align-items: baseline;
+  gap: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.week-col__date { color: var(--color-text); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.week-col--next .week-col__head, .week-col--next .week-col__date { color: var(--card-accent); }
+.week-col__items { display: flex; flex: 1 1 auto; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; }
+.week-col--free .week-col__items::before { content: "·"; color: var(--color-muted); opacity: 0.6; }
+.week-chip {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 0.3rem;
+  align-items: baseline;
+  min-width: 0;
+  padding: 0.1rem 0.4rem;
+  border-left: 3px solid var(--card-edge);
+  border-radius: 0.3rem;
+  background: var(--card-tint);
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.week-chip--event { border-left-color: #8fa7c9; }
+.week-chip--reminder { border-left-color: var(--color-today); }
+.week-chip__time { flex: 0 0 auto; color: var(--color-muted); font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+.week-chip__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Rows: only the first item and a count fit; the rest wait in the popup. */
+.week-col__items .week-chip ~ .week-chip { display: none; }
+.week-col__more, .week-col__rest { flex: 0 0 auto; color: var(--color-muted); font-size: 0.72rem; font-weight: 700; }
+.week-col__more { display: none; }
+@container (max-width: 16rem) {
+  .week-chip__time { display: none; }
+}
+
+@container (min-width: 30rem) {
+  .card-preview.week-grid {
+    grid-template-rows: none;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+  .week-col {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.45rem 0.3rem;
+  }
+  .week-col--free { background: rgb(255 255 255 / 18%); }
+  .week-col__head { flex: 0 0 auto; flex-direction: column; align-items: center; gap: 0; }
+  .week-col__date { font-size: 1.15rem; }
+  .week-col__items { flex-direction: column; align-items: stretch; gap: 0.3rem; }
+  .week-col--free .week-col__items::before { display: none; }
+  .week-col__items .week-chip ~ .week-chip { display: flex; }
+  .week-chip { flex-direction: column; gap: 0; padding: 0.2rem 0.3rem; font-size: 0.74rem; }
+  .week-chip__title { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .week-col__more { display: block; text-align: center; }
+  .week-col__rest { display: none; }
+}

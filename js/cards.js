@@ -114,6 +114,7 @@
       empty.textContent = emptyText;
       rows = [empty];
     }
+    card.list.classList.remove("week-grid");
     card.list.replaceChildren(...rows);
     card.list.setAttribute("aria-busy", "false");
     fit(name);
@@ -371,23 +372,74 @@
   }
 
   // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with events, tasks and reminders.
-  // Rows are grouped under a label per day (on phones too), in time order, and
-  // the chip on the right gives the time (Ani, 2026-12-06: calendar view).
+  // Week ahead is a week, not a second list (Ani, 2026-12-06): seven day
+  // columns side by side when the card is wide, seven slim rows on phones.
+  // Each day shows its first few things (time + title); the card opens the popup.
+  const WEEK_ITEMS_PER_DAY = 3;
   function renderWeek(days) {
-    const rows = [];
-    for (const day of days) {
+    const card = getCard("week");
+    if (!card) return;
+    const columns = days.map(function (day, index) {
       const entries = window.CorelinkWeek.dayItems(day);
-      if (!entries.length) continue;
-      const label = createGroupLabel(day.label, "preview-group--day");
-      label.removeAttribute("aria-hidden");
-      rows.push(label);
-      const kind = day.shortLabel === "Tmrw" ? "tomorrow" : "later";
-      for (const entry of entries) {
-        const text = entry.time ? formatTime(entry.time) : entry.kind === "event" ? "All day" : "";
-        rows.push(createWeekRow(entry, text ? createWhenChip(text, kind) : null));
+      const column = document.createElement("li");
+      column.className = "week-col";
+      if (!entries.length) column.classList.add("week-col--free");
+      if (index === 0) column.classList.add("week-col--next");
+      const date = window.CorelinkState.dateFromLocalDateKey(day.dateKey);
+      const weekday = date.getDay();
+      if (weekday === 0 || weekday === 6) column.classList.add("week-col--weekend");
+
+      const head = document.createElement("div");
+      head.className = "week-col__head";
+      const name = document.createElement("span");
+      name.className = "week-col__day";
+      name.textContent = index === 0 ? "Tmrw" : date.toLocaleDateString([], { weekday: "short" });
+      const number = document.createElement("span");
+      number.className = "week-col__date";
+      number.textContent = String(date.getDate());
+      head.append(name, number);
+      column.appendChild(head);
+
+      const items = document.createElement("div");
+      items.className = "week-col__items";
+      for (const entry of entries.slice(0, WEEK_ITEMS_PER_DAY)) {
+        const item = document.createElement("span");
+        item.className = `week-chip week-chip--${entry.kind}`;
+        if (entry.time) {
+          const time = document.createElement("span");
+          time.className = "week-chip__time";
+          time.textContent = formatTime(entry.time);
+          item.appendChild(time);
+        }
+        const title = document.createElement("span");
+        title.className = "week-chip__title";
+        title.textContent = entry.item.title;
+        item.appendChild(title);
+        items.appendChild(item);
       }
-    }
-    show("week", rows, "Nothing in the next 7 days.");
+      if (entries.length > WEEK_ITEMS_PER_DAY) {
+        const more = document.createElement("span");
+        more.className = "week-col__more";
+        more.textContent = `+${entries.length - WEEK_ITEMS_PER_DAY}`;
+        items.appendChild(more);
+      }
+      if (entries.length > 1) {
+        // Day rows (narrow cards) show one item and this count of the rest.
+        const rest = document.createElement("span");
+        rest.className = "week-col__rest";
+        rest.textContent = `+${entries.length - 1}`;
+        items.appendChild(rest);
+      }
+      column.appendChild(items);
+      column.setAttribute("aria-label", `${day.label}: ${entries.length
+        ? entries.map(function (entry) { return entry.time ? `${entry.item.title} at ${formatTime(entry.time)}` : entry.item.title; }).join(", ")
+        : "nothing planned"}`);
+      return column;
+    });
+    card.list.replaceChildren(...columns);
+    card.list.classList.add("week-grid");
+    card.list.setAttribute("aria-busy", "false");
+    card.more.hidden = true;
   }
 
   function initialize() {
