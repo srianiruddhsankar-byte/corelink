@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Week ahead days (Ani, 2026-12-06): every day on the card lists all its things and scrolls inside itself (down in the laptop columns, sideways in the phone rows), and tapping a day opens that day's plan alone, with Week / Month to go back.
 - Week ahead is a week now (Ani, 2026-12-06): the card shows all seven days, as columns side by side on laptop (first three things per day with times) and as slim day rows on phone and iPad (first thing plus a count). Free days stay light. An empty Today now shows just the one next thing, so it no longer repeats Week ahead.
 - Month ahead (Ani, 2026-12-06): the Week ahead popup has a Week / Month switch. Month shows the next 31 days (only days with something on them); the popup always opens on Week, and the card stays the week. Calendar events are fetched for 31 days (the google-calendar function now allows up to 33 days; until it is redeployed the app falls back to 7 days).
 - Today and Week ahead finished with Google Calendar (NEXT-07, Ani, 2026-12-06): when nothing is on today, the Today card shows "Next up" with the next 3 things this week; Week ahead groups rows under each day with their times (day labels show on phones too); the Week ahead popup shows when each event ends and lists each day in time order.

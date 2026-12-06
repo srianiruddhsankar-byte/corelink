@@ -177,6 +177,13 @@
         renderWeek();
         if (quadrantDialog) quadrantDialog.scrollTop = 0;
       }
+      // A day on the Week ahead card opens that day's plan alone.
+      const day = event.target instanceof Element && event.target.closest("#week-preview [data-week-day]");
+      if (day) {
+        showQuadrantDetail("week", day.querySelector("button") || day);
+        setWeekRange(day.dataset.weekDay);
+        renderWeek();
+      }
     });
     document.querySelectorAll("[data-card]").forEach(function (card) {
       card.addEventListener("click", function (event) {
@@ -731,16 +738,15 @@
     if (!reminderDateInput.value || reminderDateInput.value < today) reminderDateInput.value = today;
   }
 
-  // The Week ahead popup can switch to Month ahead (31 days); it opens on Week every time.
+  // The Week ahead popup shows the week (7), Month ahead (31) or one day
+  // (a "YYYY-MM-DD" key, from tapping a day on the card). It opens on Week.
   let weekRange = 7;
 
   function setWeekRange(range) {
-    weekRange = range === 31 ? 31 : 7;
+    weekRange = range === 31 || typeof range === "string" ? range : 7;
     for (const button of document.querySelectorAll("[data-week-range]")) {
       button.setAttribute("aria-pressed", String(Number(button.dataset.weekRange) === weekRange));
     }
-    const heading = document.getElementById("detail-week-heading");
-    if (heading) heading.textContent = weekRange === 31 ? "Month ahead" : "Week ahead";
   }
 
   function renderWeek() {
@@ -748,7 +754,19 @@
     const days = window.CorelinkWeek.getWeek(now);
     window.CorelinkCards.renderWeek(days);
     if (window.CorelinkFocus) window.CorelinkFocus.render();
-    const shown = weekRange === 31 ? window.CorelinkWeek.getWeek(now, 31) : days;
+    let shown = weekRange === 31 ? window.CorelinkWeek.getWeek(now, 31) : days;
+    let title = weekRange === 31 ? "Month ahead" : "Week ahead";
+    if (typeof weekRange === "string") {
+      const day = days.find(function (entry) { return entry.dateKey === weekRange; });
+      if (day) {
+        shown = [day];
+        title = day.label;
+      } else {
+        setWeekRange(7);
+      }
+    }
+    const heading = document.getElementById("detail-week-heading");
+    if (heading) heading.textContent = title;
     window.CorelinkWeek.renderDetail(document.getElementById("week-list"), shown, weekRange === 31);
     return days;
   }

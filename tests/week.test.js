@@ -43,6 +43,12 @@ async function main() {
       check(card.indexOf("Tmrw") < card.indexOf("Pay rent") && card.indexOf("Pay rent") < card.indexOf("Book flights"), `${size}: days in order, each with its things`);
       check(await page.evaluate(function () { return window.CorelinkState.getRecords("notes").length === 1 && !document.querySelector("[data-card='notes']"); }), `${size}: old notes kept in storage, no Notes card`);
 
+      // Tapping a day opens that day's plan alone.
+      await page.locator("#week-preview .week-col").nth(0).click();
+      await page.locator("[data-detail-page='week']").waitFor({ state: "visible" });
+      check(await page.locator("[data-detail-page='week'] .week-day").count() === 1
+        && (await page.textContent("#week-list")).includes("Pay rent"), `${size}: a tapped day opens alone`);
+      await page.click("[data-detail-page='week'] [data-quadrant-close]");
       await page.click("[data-card='week'] [data-open-quadrant='week']");
       const popup = page.locator("[data-detail-page='week']");
       await popup.waitFor({ state: "visible" });
