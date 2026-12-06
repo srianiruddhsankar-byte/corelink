@@ -38,7 +38,10 @@ async function main() {
       await waitReady(page);
 
       const card = await page.locator("#today-preview").textContent();
-      check(card.includes("Late report") && card.includes("Call bank") && card.includes("Take pills"), `${size}: card shows reminders and tasks due today or overdue`);
+      check(card.includes("Late report") && card.includes("Take pills"), `${size}: card shows reminders and overdue tasks`);
+      check(card.includes("1 task, any time today") && !card.includes("Call bank"), `${size}: tasks with no time fold into one line`);
+      const order = await page.locator("#today-preview > li").evaluateAll(function (rows) { return rows.map(function (row) { return row.classList.contains("preview-now") ? "NOW" : row.textContent.trim(); }); });
+      check(order.indexOf("NOW") > order.findIndex(function (text) { return text.includes("Old call"); }) && order.indexOf("NOW") < order.findIndex(function (text) { return text.includes("Take pills"); }), `${size}: Now line sits between late items and later ones`);
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);
       check(await page.getAttribute("#today-preview .preview-item--progress button", "aria-label") === "Habits: 0 of 2 done today" && card.includes("0 of 2"), `${size}: card footer shows habits progress`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);

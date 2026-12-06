@@ -166,13 +166,15 @@
 
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
-  function renderToday(entries, reminders, habits) {
-    // Two groups so the eye lands on what slipped first (Ani, 2026-12-05):
-    // "Late" (missed reminders, overdue tasks), then "Today" in time order,
-    // untimed tasks after timed ones, and finished repeats last.
+  function renderToday(entries, reminders, habits, now) {
+    // Today is a timeline (Ani, 2026-12-06): what slipped sits on top under "Late",
+    // then everything with a time in order with a "Now" line, and tasks with no
+    // time fold into one line that opens To-do. Calendar events join here later.
+    now = now || new Date();
+    const nowTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const late = [];
-    const today = [];
-    const done = [];
+    const timed = [];
+    const untimed = { open: 0, total: 0 };
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");
       const title = document.createElement("span");
@@ -184,28 +186,49 @@
         title,
         createWhenChip(reminder.dueTime ? formatTime(reminder.dueTime) : "Today", timing === "missed" ? "late" : timing === "soon" ? "soon" : "today")
       );
-      (timing === "missed" ? late : today).push({ row, time: reminder.dueTime || "" });
+      (timing === "missed" ? late : timed).push({ row, time: reminder.dueTime || "" });
     }
     for (const entry of entries) {
       const isLate = entry.status === "Overdue";
-      const chip = isLate ? createWhenChip("Late", "late")
-        : entry.task.dueTime ? createWhenChip(formatTime(entry.task.dueTime), "today") : null;
+      const done = Boolean(entry.task.recurrence && entry.task.completedAt);
+      if (!isLate && !entry.task.dueTime) {
+        untimed.total += 1;
+        if (!done) untimed.open += 1;
+        continue;
+      }
+      const chip = isLate ? createWhenChip("Late", "late") : createWhenChip(formatTime(entry.task.dueTime), "today");
       const row = createTaskRow(entry.task, entry.task.priority, chip);
-      const item = { row, time: entry.task.dueTime || "" };
-      if (row.classList.contains("preview-item--done")) done.push(item);
-      else (isLate ? late : today).push(item);
+      (isLate ? late : timed).push({ row, time: entry.task.dueTime || "" });
     }
     const byTime = function (left, right) {
       if (!left.time !== !right.time) return left.time ? -1 : 1;
       return left.time.localeCompare(right.time);
     };
     late.sort(byTime);
-    today.sort(byTime);
+    timed.sort(byTime);
     const rows = [];
     if (late.length) rows.push(createGroupLabel("Late"), ...late.map(function (item) { return item.row; }));
-    if (today.length || done.length) {
-      if (late.length) rows.push(createGroupLabel("Today"));
-      rows.push(...today.concat(done).map(function (item) { return item.row; }));
+    const nowLine = createRow("preview-group preview-now");
+    nowLine.setAttribute("aria-hidden", "true");
+    nowLine.textContent = "Now";
+    let placed = false;
+    for (const item of timed) {
+      if (!placed && item.time && item.time > nowTime) {
+        rows.push(nowLine);
+        placed = true;
+      }
+      rows.push(item.row);
+    }
+    if (!placed && (timed.length || late.length)) rows.push(nowLine);
+    if (untimed.total) {
+      const row = createRow("preview-item--untimed preview-item--pinned");
+      const text = untimed.open === 0
+        ? `All ${untimed.total} ${untimed.total === 1 ? "task" : "tasks"} for today done`
+        : `${untimed.open} ${untimed.open === 1 ? "task" : "tasks"}, any time today`;
+      const button = createOpenButton(text, { openQuadrant: "todo" });
+      button.removeAttribute("aria-haspopup");
+      row.appendChild(button);
+      rows.push(row);
     }
     if (habits && habits.total) {
       // Habits footer: always visible, "+N more" hides other rows first.

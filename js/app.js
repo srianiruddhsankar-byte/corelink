@@ -73,6 +73,7 @@
   function updateDashboardClock() {
     const now = new Date();
     checkForNewDay(now);
+    moveNowLine(now);
     if (dashboardClockDate) {
       dashboardClockDate.textContent = now.toLocaleDateString([], {
         weekday: "long",
@@ -99,6 +100,21 @@
     setClockHand("clock-hour", (now.getHours() % 12) * 30 + now.getMinutes() / 2);
     setClockHand("clock-minute", now.getMinutes() * 6 + now.getSeconds() / 10);
     setClockHand("clock-second", now.getSeconds() * 6);
+  }
+
+  // Each new minute the Today timeline redraws so its "Now" line moves past
+  // items as their time comes, unless you are using a row in it.
+  let lastTimelineMinute = null;
+  function moveNowLine(now) {
+    const minute = Math.floor(now.getTime() / 60000);
+    if (lastTimelineMinute === null || minute === lastTimelineMinute) {
+      lastTimelineMinute = minute;
+      return;
+    }
+    lastTimelineMinute = minute;
+    const preview = document.getElementById("today-preview");
+    if (document.documentElement.dataset.appState !== "ready" || !preview || preview.contains(document.activeElement)) return;
+    renderToday();
   }
 
   function setClockHand(id, degrees) {
