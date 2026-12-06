@@ -134,6 +134,7 @@
     const add = document.getElementById("focus-add");
     add.hidden = goals.length >= MAX_GOALS;
     add.textContent = goals.length ? "+" : "+ Add goal";
+    add.classList.toggle("focus-bar__add--icon", goals.length > 0);
     add.setAttribute("aria-label", "Add a goal for this week");
     if (bar.parentElement) bar.parentElement.dataset.ready = "true";
   }
