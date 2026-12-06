@@ -768,9 +768,17 @@
     const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
       return reminder.dueDate <= today;
     });
-    window.CorelinkCards.renderToday(items, todayReminders, habits);
+    const events = window.CorelinkCalendar ? window.CorelinkCalendar.eventsOn(today) : [];
+    window.CorelinkCards.renderToday(items, todayReminders, habits, now, events);
 
     const fragment = document.createDocumentFragment();
+    if (events.length) {
+      const heading = document.createElement("h4");
+      heading.className = "today-group today-group--calendar";
+      heading.textContent = "Calendar";
+      fragment.appendChild(heading);
+      for (const event of events) fragment.appendChild(window.CorelinkWeek.createEventItem(event));
+    }
     if (items.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
@@ -1562,6 +1570,7 @@
     shownDateKey = window.CorelinkState.localDateKey(new Date());
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
+    if (window.CorelinkCalendar) window.CorelinkCalendar.onChange(renderToday);
     setBackupControlsDisabled(false);
     updateBackupReminder();
 

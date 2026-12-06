@@ -3,7 +3,7 @@
 
   // Week ahead (NEXT-12, docs/card-roles.md): a view over the next 7 days,
   // starting tomorrow. It holds nothing of its own: tasks with a due date and
-  // reminders, grouped by day. Google Calendar events join later (NEXT-07).
+  // reminders, grouped by day, plus Google Calendar events (NEXT-07).
 
   const PRIORITY_ORDER = { High: 0, Normal: 1, Low: 2 };
 
@@ -24,6 +24,7 @@
         dateKey: state.localDateKey(date),
         label: offset === 1 ? "Tomorrow" : date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }),
         shortLabel: offset === 1 ? "Tmrw" : `${date.toLocaleDateString([], { weekday: "short" })} ${date.getDate()}`,
+        events: window.CorelinkCalendar ? window.CorelinkCalendar.eventsOn(state.localDateKey(date)) : [],
         tasks: [],
         reminders: []
       });
@@ -72,6 +73,24 @@
     return item;
   }
 
+  function createEventItem(event) {
+    const item = document.createElement(event.link ? "a" : "div");
+    item.className = "week-item week-item--event";
+    if (event.link) {
+      item.href = event.link;
+      item.target = "_blank";
+      item.rel = "noopener noreferrer";
+    }
+    const name = document.createElement("span");
+    name.className = "week-item__title";
+    name.textContent = event.title;
+    const when = document.createElement("span");
+    when.className = "week-item__when";
+    when.textContent = event.time ? formatTime(event.time) : "All day";
+    item.append(name, when);
+    return item;
+  }
+
   // The popup: every day of the week, each with its own "+ Add".
   function renderDetail(list, days) {
     if (!list) return;
@@ -94,6 +113,7 @@
       section.appendChild(header);
       const items = document.createElement("div");
       items.className = "week-day__items";
+      for (const event of day.events) items.appendChild(createEventItem(event));
       for (const reminder of day.reminders) {
         items.appendChild(createItem("reminder", reminder.title, reminder.dueTime, { openQuadrant: "today" }));
       }
@@ -113,5 +133,5 @@
     list.setAttribute("aria-busy", "false");
   }
 
-  window.CorelinkWeek = Object.freeze({ getWeek, renderDetail });
+  window.CorelinkWeek = Object.freeze({ getWeek, renderDetail, createEventItem });
 })();

@@ -1,0 +1,186 @@
+// Google Calendar (NEXT-07): read-only events for today and the next 7 days.
+// Asks the "google-calendar" Edge Function, which keeps the Google token on the
+// server. The last answer is cached on this device, so events still show offline.
+// Cards read events through eventsOn(); they never call Supabase or Google.
+(function () {
+  "use strict";
+
+  const CACHE_KEY = "corelink.calendar";
+  const CONNECTING_KEY = "corelink.calendar.connecting";
+  const REFRESH_MS = 15 * 60000;
+  const listeners = [];
+  let cache = readCache();
+  let loading = null;
+
+  function readCache() {
+    try {
+      const value = JSON.parse(localStorage.getItem(CACHE_KEY));
+      return value && Array.isArray(value.events) ? value : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function notify() {
+    for (const listener of listeners) {
+      try { listener(); } catch (error) { console.error(error); }
+    }
+  }
+
+  function save(next) {
+    cache = next;
+    try {
+      if (next) localStorage.setItem(CACHE_KEY, JSON.stringify(next));
+      else localStorage.removeItem(CACHE_KEY);
+    } catch (error) { /* storage full: keep it in memory */ }
+    notify();
+  }
+
+  function currentUser() {
+    return window.CorelinkAuth ? window.CorelinkAuth.getUser() : null;
+  }
+
+  // The cache only counts for the account that filled it.
+  function mine() {
+    const user = currentUser();
+    return cache && user && cache.owner === user.id ? cache : null;
+  }
+
+  async function call(body) {
+    const client = window.CorelinkAuth && window.CorelinkAuth.getClient();
+    if (!client) throw new Error("Sign-in is not available right now.");
+    const { data, error } = await client.functions.invoke("google-calendar", { body });
+    if (error) throw error;
+    return data || {};
+  }
+
+  function startOfDay(date, days) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + (days || 0));
+  }
+
+  function refresh(force) {
+    const user = currentUser();
+    if (!user || !navigator.onLine) return Promise.resolve();
+    const current = mine();
+    if (!force && current && Date.now() - current.fetchedAt < REFRESH_MS) return Promise.resolve();
+    if (loading) return loading;
+    const now = new Date();
+    loading = call({ action: "events", timeMin: startOfDay(now).toISOString(), timeMax: startOfDay(now, 8).toISOString() })
+      .then(function (data) {
+        const still = currentUser();
+        if (!still || still.id !== user.id) return;
+        save({
+          owner: user.id,
+          fetchedAt: Date.now(),
+          connected: Boolean(data.connected),
+          expired: Boolean(data.expired),
+          events: Array.isArray(data.events) ? data.events : []
+        });
+      })
+      .catch(function (error) { console.warn("Calendar could not refresh.", error); })
+      .finally(function () { loading = null; });
+    return loading;
+  }
+
+  // After Google sends you back, hand the refresh token to the server once.
+  async function finishConnecting() {
+    const started = Number(localStorage.getItem(CONNECTING_KEY) || 0);
+    const token = window.CorelinkAuth.takeGoogleRefreshToken();
+    if (!started || !token || !currentUser()) return;
+    localStorage.removeItem(CONNECTING_KEY);
+    if (Date.now() - started > 30 * 60000) return;
+    try {
+      await call({ action: "connect", refreshToken: token });
+    } catch (error) {
+      console.warn("Calendar could not connect.", error);
+    }
+    await refresh(true);
+  }
+
+  async function connect() {
+    localStorage.setItem(CONNECTING_KEY, String(Date.now()));
+    await window.CorelinkAuth.connectGoogleCalendar();
+  }
+
+  async function disconnect() {
+    await call({ action: "disconnect" });
+    const user = currentUser();
+    save(user ? { owner: user.id, fetchedAt: Date.now(), connected: false, expired: false, events: [] } : null);
+  }
+
+  function pad(number) {
+    return String(number).padStart(2, "0");
+  }
+
+  function parseDay(text) {
+    const [year, month, day] = String(text).split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
+  // Events that touch the local day dateKey ("YYYY-MM-DD"): all-day ones first,
+  // then by start time. Each: { id, title, link, time } where time is "HH:MM",
+  // or "" for all-day events and ones that started on an earlier day.
+  function eventsOn(dateKey) {
+    const current = mine();
+    if (!current || !current.connected) return [];
+    const dayStart = parseDay(dateKey);
+    const dayEnd = startOfDay(dayStart, 1);
+    const found = [];
+    for (const event of current.events) {
+      if (!event || !event.start) continue;
+      const start = event.allDay ? parseDay(event.start) : new Date(event.start);
+      let end = event.allDay ? parseDay(event.end) : new Date(event.end);
+      if (Number.isNaN(start.getTime())) continue;
+      if (Number.isNaN(end.getTime()) || end <= start) end = new Date(start.getTime() + 1);
+      if (start >= dayEnd || end <= dayStart) continue;
+      const timed = !event.allDay && start >= dayStart;
+      found.push({
+        id: String(event.id),
+        title: String(event.title || "(No title)"),
+        link: /^https:\/\//.test(event.link || "") ? event.link : "",
+        time: timed ? `${pad(start.getHours())}:${pad(start.getMinutes())}` : ""
+      });
+    }
+    return found.sort(function (left, right) {
+      if (!left.time !== !right.time) return left.time ? 1 : -1;
+      return left.time.localeCompare(right.time);
+    });
+  }
+
+  function getStatus() {
+    const current = mine();
+    if (!current) return "unknown";
+    if (current.connected) return "connected";
+    return current.expired ? "expired" : "off";
+  }
+
+  function initialize() {
+    const auth = window.CorelinkAuth;
+    if (!auth) return;
+    auth.onGoogleToken(finishConnecting);
+    auth.onChange(function (user) {
+      if (!user) {
+        if (cache) save(null);
+        return;
+      }
+      setTimeout(function () { finishConnecting().then(function () { return refresh(false); }); }, 0);
+    });
+    if (auth.getUser()) refresh(false);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") refresh(false);
+    });
+    window.addEventListener("online", function () { refresh(false); });
+    window.setInterval(function () { refresh(false); }, REFRESH_MS);
+  }
+
+  window.CorelinkCalendar = Object.freeze({
+    eventsOn,
+    getStatus,
+    connect,
+    disconnect,
+    refresh,
+    onChange: function (listener) { if (typeof listener === "function") listeners.push(listener); }
+  });
+
+  initialize();
+})();

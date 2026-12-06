@@ -21,7 +21,7 @@
 
   function setBusy(value) {
     busy = value;
-    for (const control of [emailInput, emailSubmit, googleButton, dialog.querySelector("#account-sign-out")]) {
+    for (const control of [emailInput, emailSubmit, googleButton, dialog.querySelector("#account-sign-out"), dialog.querySelector("#calendar-connect"), dialog.querySelector("#calendar-disconnect")]) {
       if (control) control.disabled = value;
     }
   }
@@ -37,6 +37,22 @@
     signedInPanel.hidden = !user;
     userText.textContent = user ? (user.email || "your account") : "";
     renderSync();
+    renderCalendar();
+  }
+
+  function renderCalendar() {
+    const line = document.getElementById("calendar-status");
+    if (!line || !window.CorelinkCalendar) return;
+    const status = window.CorelinkCalendar.getStatus();
+    line.textContent = {
+      connected: "Google Calendar connected (read-only).",
+      expired: "Google Calendar needs connecting again.",
+      off: "Show your Google Calendar in Today and Week ahead.",
+      unknown: "Google Calendar: checking…"
+    }[status];
+    document.getElementById("calendar-connect").hidden = status === "connected";
+    document.getElementById("calendar-connect").textContent = status === "expired" ? "Reconnect Google Calendar" : "Connect Google Calendar";
+    document.getElementById("calendar-disconnect").hidden = status !== "connected";
   }
 
   function renderSync() {
@@ -117,6 +133,16 @@
         "The sign-in email could not be sent. Try again.",
         "Check your email and open the link on this device.");
     });
+
+    document.getElementById("calendar-connect").addEventListener("click", function () {
+      run(function () { return window.CorelinkCalendar.connect(); },
+        "Google Calendar could not connect. Try again.");
+    });
+    document.getElementById("calendar-disconnect").addEventListener("click", function () {
+      run(function () { return window.CorelinkCalendar.disconnect(); },
+        "Could not disconnect. Try again.", "Google Calendar disconnected.");
+    });
+    if (window.CorelinkCalendar) window.CorelinkCalendar.onChange(renderCalendar);
 
     document.getElementById("account-sign-out").addEventListener("click", function () {
       run(function () { return window.CorelinkAuth.signOut(); },

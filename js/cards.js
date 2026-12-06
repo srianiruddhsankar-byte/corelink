@@ -144,8 +144,8 @@
   }
 
   // A small grey label that splits a list into groups ("Late", "Today", "Later").
-  function createGroupLabel(text) {
-    const row = createRow("preview-group");
+  function createGroupLabel(text, className) {
+    const row = createRow(`preview-group${className ? ` ${className}` : ""}`);
     row.textContent = text;
     row.setAttribute("aria-hidden", "true");
     return row;
@@ -164,17 +164,39 @@
     return row;
   }
 
+  // A Google Calendar event (NEXT-07): read-only, opens in Google Calendar.
+  function createEventRow(event, chip) {
+    const row = createRow("preview-item--event");
+    const name = document.createElement(event.link ? "a" : "span");
+    name.className = "preview-item__open preview-item__event";
+    name.textContent = event.title;
+    if (event.link) {
+      name.href = event.link;
+      name.target = "_blank";
+      name.rel = "noopener noreferrer";
+      name.setAttribute("aria-label", `${event.title}, opens in Google Calendar`);
+    }
+    row.append(name, chip);
+    return row;
+  }
+
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
-  function renderToday(entries, reminders, habits, now) {
+  // events: CorelinkCalendar.eventsOn(today), all-day ones (time "") first
+  function renderToday(entries, reminders, habits, now, events) {
     // Today is a timeline (Ani, 2026-12-06): what slipped sits on top under "Late",
     // then everything with a time in order with a "Now" line, then tasks with no
-    // time under "Any time". Calendar events join here later.
+    // time under "Any time". All-day calendar events sit on top; timed ones join the timeline.
     now = now || new Date();
     const nowTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const late = [];
     const timed = [];
     const untimed = [];
+    const allDay = [];
+    for (const event of events || []) {
+      if (!event.time) allDay.push(createEventRow(event, createWhenChip("All day", "event")));
+      else timed.push({ row: createEventRow(event, createWhenChip(formatTime(event.time), "event")), time: event.time });
+    }
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");
       const title = document.createElement("span");
@@ -205,8 +227,8 @@
     };
     late.sort(byTime);
     timed.sort(byTime);
-    const rows = [];
-    if (late.length) rows.push(createGroupLabel("Late"), ...late.map(function (item) { return item.row; }));
+    const rows = [...allDay];
+    if (late.length) rows.push(createGroupLabel("Late", "preview-group--late"), ...late.map(function (item) { return item.row; }));
     const nowLine = createRow("preview-group preview-now");
     nowLine.setAttribute("aria-hidden", "true");
     nowLine.textContent = "Now";
@@ -320,13 +342,14 @@
     show("habits", rows, "No habits yet.");
   }
 
-  // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with tasks and reminders.
+  // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with events, tasks and reminders.
   // Rows come in date order; the chip on the right names the day (as in To-do),
   // so it still reads on phones, where group labels are hidden. Times show in the popup.
   function renderWeek(days) {
     const rows = [];
     for (const day of days) {
       const kind = day.shortLabel === "Tmrw" ? "tomorrow" : "later";
+      for (const event of day.events || []) rows.push(createEventRow(event, createWhenChip(day.shortLabel, kind)));
       for (const reminder of day.reminders) {
         const row = createRow("preview-item--reminder");
         const button = createOpenButton(reminder.title, { openQuadrant: "habits" });

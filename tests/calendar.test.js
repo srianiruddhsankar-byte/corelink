@@ -1,0 +1,137 @@
+// Dev-only test for NEXT-07 (Google Calendar) with Supabase and the Edge Function mocked.
+// Run from the repo root: node tests/calendar.test.js
+"use strict";
+
+const { chromium } = require("playwright");
+const { serve, check, watchErrors, waitReady } = require("./helpers");
+
+const SUPABASE = "https://uxtljbnljoelsvhusivo.supabase.co";
+const STORAGE_KEY = "sb-uxtljbnljoelsvhusivo-auth-token";
+const USER = { id: "11111111-1111-1111-1111-111111111111", aud: "authenticated", role: "authenticated", email: "ani@example.com", identities: [{ provider: "google" }] };
+
+function jwt() {
+  const part = function (value) { return Buffer.from(JSON.stringify(value)).toString("base64url"); };
+  return `${part({ alg: "HS256", typ: "JWT" })}.${part({ sub: USER.id, role: "authenticated", aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 })}.sig`;
+}
+
+function at(days, hour, minute) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  date.setHours(hour, minute, 0, 0);
+  return date;
+}
+
+function day(days) {
+  const date = at(days, 0, 0);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+const EVENTS = [
+  { id: "a", title: "Team standup", allDay: false, start: at(0, 0, 30).toISOString(), end: at(0, 1, 0).toISOString(), link: "https://www.google.com/calendar/event?eid=a" },
+  { id: "b", title: "Late dinner", allDay: false, start: at(0, 23, 0).toISOString(), end: at(0, 23, 30).toISOString(), link: "javascript:alert(1)" },
+  { id: "c", title: "<b>Holiday</b>", allDay: true, start: day(0), end: day(1), link: "" },
+  { id: "d", title: "Flight", allDay: false, start: at(2, 9, 0).toISOString(), end: at(2, 11, 0).toISOString(), link: "" }
+];
+
+async function main() {
+  const server = await serve();
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const errors = [];
+  try {
+    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+      const size = `${viewport.width}px`;
+      const context = await browser.newContext({ viewport });
+      const calls = [];
+      let connected = true;
+      await context.route(`${SUPABASE}/**`, function (route) {
+        const path = new URL(route.request().url()).pathname;
+        if (path === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
+        if (path === "/functions/v1/google-calendar") {
+          const body = JSON.parse(route.request().postData());
+          calls.push(body);
+          if (body.action === "disconnect") connected = false;
+          const reply = connected ? { connected: true, events: EVENTS } : { connected: false };
+          return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
+        }
+        if (path.startsWith("/rest/v1/rpc/")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ applied: [], conflicts: [], changes: [], cursor: 0 }) });
+        return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+      });
+      await context.addInitScript(function (args) {
+        if (!localStorage.getItem(args.key)) localStorage.setItem(args.key, JSON.stringify(args.session));
+      }, { key: STORAGE_KEY, session: { access_token: jwt(), refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: USER } });
+      const page = await context.newPage();
+      watchErrors(page, errors);
+      await page.goto(url);
+      await waitReady(page);
+      await page.waitForFunction(function () { return document.getElementById("today-preview").textContent.includes("Team standup"); });
+
+      const request = calls.find(function (call) { return call.action === "events"; });
+      check(request && new Date(request.timeMax) - new Date(request.timeMin) <= 8 * 86400000 + 3600000, `${size}: asks for today and the next 7 days`);
+      const rows = await page.$$eval("#today-preview > .preview-item", function (items) { return items.map(function (item) { return item.textContent; }); });
+      check(rows[0].includes("<b>Holiday</b>") && rows[0].includes("All day"), `${size}: all-day event sits on top, as plain text`);
+      const order = rows.join("|");
+      check(order.indexOf("Team standup") < order.indexOf("Now") && order.indexOf("Now") < order.indexOf("Late dinner"), `${size}: timed events follow the Now line`);
+      check(await page.getAttribute("#today-preview a.preview-item__event", "href") === EVENTS[0].link, `${size}: an event opens in Google Calendar`);
+      check(await page.$$eval("#today-preview a", function (links) { return links.every(function (link) { return link.href.startsWith("https://"); }); }), `${size}: unsafe links are dropped`);
+      check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
+      check(!(await page.evaluate(function () {
+        const el = document.scrollingElement;
+        return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      })), `${size}: page does not scroll`);
+
+      await page.click("#account-button");
+      check(/connected/.test(await page.textContent("#calendar-status")) && await page.isVisible("#calendar-disconnect"), `${size}: Profile shows the calendar is connected`);
+      await page.click("#calendar-disconnect");
+      await page.waitForFunction(function () { return !document.getElementById("today-preview").textContent.includes("Team standup"); });
+      check(await page.isVisible("#calendar-connect"), `${size}: disconnect removes events and offers Connect`);
+      await page.keyboard.press("Escape");
+
+      await context.close();
+    }
+
+    // Connecting: the button asks Google for read-only calendar access, and the
+    // refresh token Google sends back goes to the server once.
+    const connectCalls = [];
+    const context = await browser.newContext();
+    await context.route(`${SUPABASE}/**`, function (route) {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
+      if (path === "/auth/v1/authorize") return route.fulfill({ status: 200, contentType: "text/html", body: "<p>google</p>" });
+      if (path === "/functions/v1/google-calendar") {
+        connectCalls.push(JSON.parse(route.request().postData()));
+        return route.fulfill({ status: 200, contentType: "application/json", body: "{\"connected\":false}" });
+      }
+      return route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+    });
+    await context.addInitScript(function (args) {
+      if (!localStorage.getItem(args.key)) localStorage.setItem(args.key, JSON.stringify(args.session));
+    }, { key: STORAGE_KEY, session: { access_token: jwt(), refresh_token: "r", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user: USER } });
+    const page = await context.newPage();
+    watchErrors(page, errors);
+    await page.goto(url);
+    await waitReady(page);
+    await page.click("#account-button");
+    await page.waitForSelector("#calendar-connect:not([hidden])");
+    await Promise.all([page.waitForURL(/\/auth\/v1\/authorize/), page.click("#calendar-connect")]);
+    const authorize = new URL(page.url());
+    check(/calendar\.readonly/.test(authorize.searchParams.get("scopes")) && authorize.searchParams.get("access_type") === "offline", "Connect asks Google for read-only calendar access with a refresh token");
+    await page.goto(`${url}#access_token=${jwt()}&refresh_token=r2&expires_in=3600&expires_at=${Math.floor(Date.now() / 1000) + 3600}&token_type=bearer&provider_token=p&provider_refresh_token=g-refresh`);
+    await waitReady(page);
+    await page.waitForFunction(function () { return !localStorage.getItem("corelink.calendar.connecting"); });
+    await page.waitForTimeout(300);
+    const saved = connectCalls.filter(function (call) { return call.action === "connect"; });
+    check(saved.length === 1 && saved[0].refreshToken === "g-refresh", "the Google refresh token is sent to the server once");
+    await context.close();
+
+    check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch(function (error) {
+  console.error(error);
+  process.exitCode = 1;
+});
