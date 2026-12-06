@@ -31,6 +31,7 @@
     <script defer src="js/sync-merge.js"></script>
     <script defer src="js/sync.js"></script>
     <script defer src="js/account.js"></script>
+    <script defer src="js/jarvis-link.js"></script>
     <script defer src="js/app.js"></script>
     <script defer src="js/notifications.js"></script>
     <script defer src="js/push.js"></script>
@@ -255,6 +256,16 @@
             <p id="calendar-status" class="account-sync">Google Calendar: checking…</p>
             <button id="calendar-connect" type="button">Connect Google Calendar</button>
             <button id="calendar-disconnect" type="button" hidden>Disconnect calendar</button>
+          </div>
+          <div class="account-calendar account-jarvis">
+            <p id="jarvis-status" class="account-sync">Let Jarvis read and update your tasks, habits and notes.</p>
+            <button id="jarvis-connect" type="button">Connect Jarvis</button>
+            <button id="jarvis-revoke" type="button" hidden>Disconnect Jarvis</button>
+            <div id="jarvis-key-box" class="account-jarvis__key" hidden>
+              <label for="jarvis-key">Your Jarvis key. It is shown only once: copy it into Jarvis now.</label>
+              <input id="jarvis-key" type="text" readonly spellcheck="false" autocomplete="off">
+              <button id="jarvis-copy" type="button">Copy key</button>
+            </div>
           </div>
           <button id="account-sign-out" type="button">Sign out</button>
         </div>

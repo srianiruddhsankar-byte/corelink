@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Added
+- Connect Jarvis (NEXT-08, Ani, 2026-12-06): Profile → Connect Jarvis makes a secret key (shown once, only its hash is stored). With it Jarvis can read and update this account's tasks, habits and notes through two database functions (`supabase/migrations/005_jarvis.sql`), with the same version checks as sync and only ever on this account's rows. A new key or Disconnect stops the old key at once. Needs migration 005 run once in Supabase.
+
 ### Changed
 - Week ahead days (Ani, 2026-12-06): every day on the card lists all its things and scrolls inside itself (down in the laptop columns, sideways in the phone rows), and tapping a day opens that day's plan alone, with Week / Month to go back.
 - Week ahead is a week now (Ani, 2026-12-06): the card shows all seven days, as columns side by side on laptop (first three things per day with times) and as slim day rows on phone and iPad (first thing plus a count). Free days stay light. An empty Today now shows just the one next thing, so it no longer repeats Week ahead.
