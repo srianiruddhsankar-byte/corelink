@@ -2688,3 +2688,18 @@ textarea::placeholder {
   .card .preview-item.preview-now { display: flex; }
 }
 .card .preview-item.preview-now[hidden] { display: none; }
+
+/* Buttons on a coloured card are filled a shade darker than the card (Ani, 2026-12-06),
+   like the Focus bar's + button. */
+.card .card-add,
+.card .card-more,
+.detail-page__header .card-add {
+  border-color: var(--card-edge);
+  background: color-mix(in srgb, var(--card-tint), #3a2a10 7%);
+}
+.card .card-add:hover,
+.card .card-more:hover,
+.detail-page__header .card-add:hover {
+  border-color: var(--card-accent);
+  background: color-mix(in srgb, var(--card-tint), #3a2a10 12%);
+}
