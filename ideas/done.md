@@ -7,3 +7,5 @@ Finished ideas and problems, with their original IDs.
 - **P-004** — Today and To-do didn't refresh at midnight while the page stayed open. Fixed by FIX-03: the cards redraw on their own when the date changes, including after sleep or returning to the tab.
 - **P-001** — `js/storage.js` still migrated old localStorage data into IndexedDB. Removed by FIX-05: every live copy of the app has used IndexedDB, so there is no old data to bring over (old localStorage data, if any, is left untouched).
 - Analog clock instead of the digital one in the header. Done in NEXT-15: a small analog clock sits beside the date and time.
+- **P-005** — Data lived only in one browser, with no reminder to back up. Fixed by FIX-04 (backup reminder), then NEXT-05 (logins and cloud sync, PRs 14-16).
+- **P-006** — Habit popup calendar put the start date in the wrong weekday column. Fixed by PR 44: the new Week / Month / Year calendar lines days up with Sunday-first weekday labels.
