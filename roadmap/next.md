@@ -20,7 +20,7 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
    - ✅ **06a — Install to home screen:** manifest, icons, offline service worker (`sw.js`, `js/pwa.js`).
    - ✅ **06b — Notification switches** in the profile popup, with alerts while the app is open (`js/notifications.js`).
    - ✅ **06c — Push when the app is closed:** code merged (`js/push.js`, `supabase/functions/send-push`, migrations 002 and 003). Waiting on Ani's setup: VAPID keys, run 002, deploy send-push, run 003, then the public key goes in `js/config.js`.
-11. **NEXT-07 — Google Calendar.** Show today's events in Today and the next days' events in Week ahead, which becomes the calendar view (Ani 2026-12-05, 2026-12-06), following the Today rules from NEXT-14. Revisit Reminders as their own card here, since calendar adds many more (Ani, 2026-12-04).
+11. **NEXT-07 — Google Calendar.** ✅ Code done (2026-12-06): Profile → Connect Google Calendar (read-only); events show in Today (all-day on top, timed ones in the timeline) and Week ahead, cached for offline. The Google token stays on the server (`supabase/functions/google-calendar`, migration 004). Live once Ani adds the Google scope, runs 004, sets 2 secrets and deploys the function. Still to decide after a week of use: Reminders as their own card. Show today's events in Today and the next days' events in Week ahead, which becomes the calendar view (Ani 2026-12-05, 2026-12-06), following the Today rules from NEXT-14. Revisit Reminders as their own card here, since calendar adds many more (Ani, 2026-12-04).
 12. **NEXT-08 — Connect Jarvis (optional).** Per-account secret key so Jarvis can read today, add and tick tasks, track habits and use notes as memory.
 
 ## Replaced (IDs kept, not reused)

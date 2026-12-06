@@ -23,6 +23,7 @@
     <script defer src="js/habits.js"></script>
     <script defer src="js/notes.js"></script>
     <script defer src="js/habit-calendar.js"></script>
+    <script defer src="js/calendar.js"></script>
     <script defer src="js/week.js"></script>
     <script defer src="js/focus.js"></script>
     <script defer src="js/cards.js"></script>
@@ -246,6 +247,11 @@
         <div id="account-signed-in" class="account-panel" hidden>
           <p>Signed in as <strong id="account-user"></strong>.</p>
           <p id="account-sync" class="account-sync">Syncing…</p>
+          <div class="account-calendar">
+            <p id="calendar-status" class="account-sync">Google Calendar: checking…</p>
+            <button id="calendar-connect" type="button">Connect Google Calendar</button>
+            <button id="calendar-disconnect" type="button" hidden>Disconnect calendar</button>
+          </div>
           <button id="account-sign-out" type="button">Sign out</button>
         </div>
         <section class="account-backup" aria-labelledby="account-backup-title">

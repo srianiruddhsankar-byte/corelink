@@ -15,10 +15,10 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 ## On the roadmap
 - **I-012** — Repeating tasks simple to set and easy to read. → NEXT-02
 - **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. → NEXT-13 (spec 5/5)
-- **I-014** — Google Calendar events in Today and Week ahead (Week ahead becomes the calendar view). → NEXT-07
 - **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08
 
 ## Built
+- **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07 (live after Ani's Google setup)
 - **I-018** — Two tabs must not erase each other's changes. → FIX-01
 - **I-019** — No page scrolling; items show on the cards. → FIX-07 (PR 5)
 - **I-020** — Undo: untick/delete habits, restore tasks. → FIX-02 (PR 8)
