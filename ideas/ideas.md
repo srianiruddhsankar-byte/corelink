@@ -10,19 +10,17 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-048** — Kinder, context-aware empty states, e.g. "Nothing in the next 7 days" or "All caught up for now. Tap + to plan ahead." (Ani, 2026-12-06). → NEXT-18
 - **I-049** — A little more padding inside cards (Ani, 2026-12-06). → NEXT-18
 - **I-050** — Inner buttons and controls use corner radii that match their card (Ani, 2026-12-06). → NEXT-18
-- **I-051** — Calmer, less cluttered header (Ani, 2026-12-06). → NEXT-18
-- **I-054** — Bolder card headings (Today, To-do, Habits, Week ahead) for clearer hierarchy (Ani, 2026-12-06). → NEXT-18
+- **I-054** — Bolder card headings (Today, To-do, Habits, Week ahead) for clearer hierarchy (Ani, 2026-12-06). They are already bold serif in the card colour; the polish pass makes them a touch larger and heavier. → NEXT-18
 - **I-002** — Background with subtle interest (faint paper texture or abstract shapes), still flat, no gradients. → NEXT-18
-- **I-003** — Click the date to open a calendar; pick a past or near-future day to see what was done or planned (extended by Ani, 2026-12-06). → NEXT-19
-- **I-055** — On a future day, treat tasks due before it as done and show what's left to do by then (Ani, 2026-12-06). → NEXT-19
-- **I-052** — Explore an analog clock in the centre of the laptop dashboard (Ani, 2026-12-06). → NEXT-20
-- **I-053** — Explore a progress ring around that clock to separate the header from the cards (Ani, 2026-12-06). → NEXT-20
 - **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits. → later list in next.md
 - **I-005** — Daily focus widget showing only today's priorities. → later list in next.md
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 - **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). → later list in next.md (ask Ani first: breaks the four-card rule)
 
 ## Built
+- **I-003** — Tap the date to open a calendar and pick a past or near-future day (Ani, 2026-12-06). Built: "Pick a day" month popup; past days show what was done and habits ticked, today and later show what's planned. → NEXT-19
+- **I-055** — On a future day, treat tasks due before it as done and show what's left to do by then (Ani, 2026-12-06). Built: the day shows only its own plan, plus "From today to then: N tasks due". → NEXT-19
+- **I-051** — Calmer, less cluttered header (Ani, 2026-12-06). Already done: header buttons moved into the profile circle (PR 47) and the date sits in one clock pill (PR 59).
 - **I-009** — "Delete my account and data" in the profile popup (export, confirm, remove cloud rows, sign out). Built with a Profile tidy-up (colour, tiles, switches, small animations). → NEXT-17
 - **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08 (built 2026-12-06)
 - **I-010** — Connect Jarvis key stays out of the profile popup by default. → NEXT-08 (no Jarvis button in the app)
@@ -63,5 +61,7 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-017** — Your own logo as inspiration for the mark. → PR 55 (four linked rings)
 
 ## Dropped
+- **I-052** — Analog clock in the centre of the laptop dashboard. Dropped: the centre holds the quick-add + button (Ani, 2026-12-06).
+- **I-053** — Progress ring around that centre clock. Dropped with I-052 (Ani, 2026-12-06).
 - **I-012** — Repeating tasks polish. Dropped: Ani is happy with repeating tasks as they are (2026-12-06). NEXT-02 closed.
 - **I-011** — Capture card (quick inbox and daily note). Dropped: Week ahead took the Notes slot (PR 40) and will show Google Calendar.
