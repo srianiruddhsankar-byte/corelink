@@ -121,6 +121,14 @@
       return sum + (goals[index].done ? 100 : value);
     }, 0) / goals.length) : null);
     bar.replaceChildren(...items);
+    const dates = document.getElementById("focus-dates");
+    if (dates) {
+      const start = weekStart(new Date());
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      const short = function (date, withMonth) { return date.toLocaleDateString([], withMonth ? { month: "short", day: "numeric" } : { day: "numeric" }); };
+      dates.textContent = `${short(start, true)} – ${short(end, end.getMonth() !== start.getMonth())}`;
+    }
     const empty = document.getElementById("focus-empty");
     if (empty) empty.hidden = goals.length > 0;
     const add = document.getElementById("focus-add");
