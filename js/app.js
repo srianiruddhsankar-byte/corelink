@@ -139,6 +139,10 @@
     if (!quadrantDialog || !page || typeof quadrantDialog.showModal !== "function") return;
     if (quadrantDialog.open && quadrantDialog.dataset.activePage === name) return;
     if (!quadrantDialog.open) quadrantTrigger = trigger || document.activeElement;
+    if (name === "week" && weekRange !== 7) {
+      setWeekRange(7);
+      renderWeek();
+    }
     Object.values(detailPages).forEach(function (detailPage) { detailPage.hidden = detailPage !== page; });
     quadrantDialog.dataset.activePage = name;
     quadrantDialog.setAttribute("aria-label", `${page.querySelector("h2").textContent} details`);
@@ -167,6 +171,12 @@
     document.addEventListener("click", function (event) {
       const button = event.target instanceof Element && event.target.closest("[data-open-quadrant]");
       if (button) showQuadrantDetail(button.dataset.openQuadrant, button);
+      const range = event.target instanceof Element && event.target.closest("[data-week-range]");
+      if (range) {
+        setWeekRange(Number(range.dataset.weekRange));
+        renderWeek();
+        if (quadrantDialog) quadrantDialog.scrollTop = 0;
+      }
     });
     document.querySelectorAll("[data-card]").forEach(function (card) {
       card.addEventListener("click", function (event) {
@@ -721,11 +731,25 @@
     if (!reminderDateInput.value || reminderDateInput.value < today) reminderDateInput.value = today;
   }
 
+  // The Week ahead popup can switch to Month ahead (31 days); it opens on Week every time.
+  let weekRange = 7;
+
+  function setWeekRange(range) {
+    weekRange = range === 31 ? 31 : 7;
+    for (const button of document.querySelectorAll("[data-week-range]")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.weekRange) === weekRange));
+    }
+    const heading = document.getElementById("detail-week-heading");
+    if (heading) heading.textContent = weekRange === 31 ? "Month ahead" : "Week ahead";
+  }
+
   function renderWeek() {
-    const days = window.CorelinkWeek.getWeek(new Date());
+    const now = new Date();
+    const days = window.CorelinkWeek.getWeek(now);
     window.CorelinkCards.renderWeek(days);
     if (window.CorelinkFocus) window.CorelinkFocus.render();
-    window.CorelinkWeek.renderDetail(document.getElementById("week-list"), days);
+    const shown = weekRange === 31 ? window.CorelinkWeek.getWeek(now, 31) : days;
+    window.CorelinkWeek.renderDetail(document.getElementById("week-list"), shown, weekRange === 31);
     return days;
   }
 

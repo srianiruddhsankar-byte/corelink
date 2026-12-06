@@ -14,7 +14,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const MAX_CALENDARS = 10;
-const MAX_RANGE_MS = 15 * 86400000;
+const MAX_RANGE_MS = 33 * 86400000; // today + 31 days for Month ahead, with room for time zones
 
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });

@@ -67,7 +67,7 @@ async function main() {
       await page.waitForFunction(function () { return document.getElementById("today-preview").textContent.includes("Team standup"); });
 
       const request = calls.find(function (call) { return call.action === "events"; });
-      check(request && new Date(request.timeMax) - new Date(request.timeMin) <= 8 * 86400000 + 3600000, `${size}: asks for today and the next 7 days`);
+      check(request && new Date(request.timeMax) - new Date(request.timeMin) <= 32 * 86400000 + 3600000, `${size}: asks for today and the next 31 days`);
       const rows = await page.$$eval("#today-preview > .preview-item", function (items) { return items.map(function (item) { return item.textContent; }); });
       check(rows[0].includes("<b>Holiday</b>") && rows[0].includes("All day"), `${size}: all-day event sits on top, as plain text`);
       const order = rows.join("|");
