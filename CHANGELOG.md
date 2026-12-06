@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Card buttons (Ani, 2026-12-06): each card's + Add and "+N more" buttons are filled a shade darker than the card, like the Focus bar's + button. Today says "Nothing scheduled today." when it has nothing, instead of an empty card above the habits footer.
 - Focus bar add button (Ani, 2026-12-06): same rounded square as the cards' + buttons, filled a shade darker than the blue bar, with a drawn plus that sits exactly in the centre.
 - Focus bar (Ani, 2026-12-06): "This week" is now a blue serif heading like the card titles, and the add button is a solid blue round "+" (or "+ Add goal" pill when empty).
 - Focus bar (Ani, 2026-12-06): back to rounded pills that fill with progress, now on a soft blue bar instead of white paper.

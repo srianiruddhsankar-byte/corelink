@@ -225,6 +225,12 @@
       untimed.sort(function (left, right) { return Number(left.done) - Number(right.done); });
       rows.push(...untimed.map(function (item) { return item.row; }));
     }
+    if (!rows.length) {
+      const empty = document.createElement("li");
+      empty.className = "preview-empty";
+      empty.textContent = "Nothing scheduled today.";
+      rows.push(empty);
+    }
     if (habits && habits.total) {
       // Habits footer: always visible, "+N more" hides other rows first.
       const row = createRow("preview-item--progress preview-item--pinned");
