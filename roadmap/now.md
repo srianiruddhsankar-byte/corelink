@@ -16,7 +16,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** profile circle with Import/Export in its popup (NEXT-09 last part, 2026-12-05)
 - **Done:** phone layout polish: new wordmark font, clock pill, centre quick-add button, Today progress bar (2026-12-06)
 - **Active:** Today timeline (in progress, 2026-12-06).
-- **Next:** FIX-08 (card depth, P-007), then `roadmap/next.md` from NEXT-02.
+- **Done:** FIX-08 card depth (P-007), 2026-12-06
+- **Next:** `roadmap/next.md` from NEXT-02.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
@@ -28,7 +29,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 7. ✅ SETUP-01 — Create the Supabase project (Ani)
 8. ✅ SETUP-02 — Set up Google sign-in (Ani)
 9. ✅ SETUP-03 — Finish Vercel setup (Ani)
-10. FIX-08 — Give the cards depth (P-007)
+10. ✅ FIX-08 — Give the cards depth (P-007) (done)
 
 ## Fix first
 
@@ -73,7 +74,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **How it works:** after 7 days without an export, the Export button turns the Today colour with a small dot (hover title and screen-reader text say why). Exporting clears it. A new browser starts its 7 days on first visit. Test: `node tests/backup-reminder.test.js`.
 - **Why last among fixes:** it is a stopgap; the tidy-up and tests protect the app more. Still worth doing because logins (NEXT-05) need Ani's setup chores first.
 
-### FIX-08 — The cards look flat (P-007)
+### FIX-08 — The cards look flat (P-007) ✅ Done
 - **Problem:** the four tiles sit flat on the page with no depth behind them, so they don't stand out (Ani, 2026-12-06).
 - **Done when:** each card has a soft shadow or raised edge that fits the paper look (no gradients, no heavy shadows), on laptop, iPad and phone.
 
