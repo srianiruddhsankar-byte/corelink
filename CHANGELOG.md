@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Focus bar redesign (Ani, 2026-12-06): a small ring on the left shows the week's progress across all goals, and each goal is a rounded pill that fills left to right as it progresses, with a ✓ when done.
 - Today is a timeline (Ani, 2026-12-06): late items on top, then reminders and tasks with a time in time order with a "Now" line that moves each minute. Tasks due today with no time follow under "Any time" (they briefly folded into one line, which left the card looking empty). Habits stay as the footer.
 - Phone layout polish (Ani, 2026-12-06): the Corelink wordmark and clock use the Outfit font (self-hosted Latin subset in `fonts/`, SIL OFL), and the clock sits in a rounded pill. A round quick-add "+" sits where the four cards meet on every screen size and opens the Add popup with a Task / Reminder / Habit switch. The Habits progress footer stays at the bottom of the Today card, under a divider.
 - History popup (NEXT-10, 2026-12-05): finished tasks show newest first under day headings (Today, Yesterday, Thu, Dec 3), with a search box (title and details), From / To dates, and 50 at a time with "Show older". Each row shows when it was done, its old due date, priority and details, and keeps Restore. New file `js/history.js`. Test: `tests/history.test.js`.

@@ -95,30 +95,31 @@
     const bar = document.getElementById("focus-goals");
     if (!bar) return;
     const goals = getGoals();
-    const items = goals.map(function (goal) {
-      const percent = Math.round(getProgress(goal) * 100);
+    // Each goal is a pill that fills left to right as it progresses
+    // (Ani, 2026-12-06); the ring beside them is the whole week's average.
+    const percents = goals.map(function (goal) { return Math.round(getProgress(goal) * 100); });
+    const items = goals.map(function (goal, index) {
+      const percent = percents[index];
+      const complete = goal.done || percent === 100;
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "focus-goal";
+      button.className = `focus-goal${complete ? " focus-goal--done" : ""}`;
       button.dataset.goalId = goal.id;
+      button.style.setProperty("--goal-progress", `${complete ? 100 : percent}%`);
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", `${goal.title}, ${percent}% done`);
+      button.setAttribute("aria-label", `${goal.title}, ${complete ? "done" : `${percent}% done`}`);
       const name = document.createElement("span");
       name.className = "focus-goal__title";
       name.textContent = goal.title;
-      const track = document.createElement("span");
-      track.className = "focus-goal__track";
-      const fill = document.createElement("span");
-      fill.className = "focus-goal__fill";
-      fill.style.width = `${percent}%`;
-      track.appendChild(fill);
       const amount = document.createElement("span");
       amount.className = "focus-goal__percent";
-      amount.textContent = goal.done || percent === 100 ? "Done" : `${percent}%`;
-      if (goal.done || percent === 100) button.classList.add("focus-goal--done");
-      button.append(name, amount, track);
+      amount.textContent = complete ? "✓" : `${percent}%`;
+      button.append(name, amount);
       return button;
     });
+    renderRing(goals.length ? Math.round(percents.reduce(function (sum, value, index) {
+      return sum + (goals[index].done ? 100 : value);
+    }, 0) / goals.length) : null);
     bar.replaceChildren(...items);
     const empty = document.getElementById("focus-empty");
     if (empty) empty.hidden = goals.length > 0;
@@ -127,6 +128,33 @@
     add.textContent = goals.length ? "+" : "+ Add goal";
     add.setAttribute("aria-label", "Add a goal for this week");
     if (bar.parentElement) bar.parentElement.dataset.ready = "true";
+  }
+
+  function renderRing(percent) {
+    const holder = document.getElementById("focus-ring");
+    if (!holder) return;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 36 36");
+    svg.setAttribute("aria-hidden", "true");
+    const circumference = 2 * Math.PI * 15;
+    for (const kind of ["track", "fill"]) {
+      const circle = document.createElementNS(ns, "circle");
+      circle.setAttribute("class", `focus-ring__${kind}`);
+      circle.setAttribute("cx", "18");
+      circle.setAttribute("cy", "18");
+      circle.setAttribute("r", "15");
+      if (kind === "fill") {
+        circle.setAttribute("stroke-dasharray", `${circumference}`);
+        circle.setAttribute("stroke-dashoffset", `${circumference * (1 - (percent || 0) / 100)}`);
+      }
+      svg.appendChild(circle);
+    }
+    const label = document.createElement("span");
+    label.className = "focus-ring__value";
+    label.textContent = percent === null ? "–" : `${percent}`;
+    holder.replaceChildren(svg, label);
+    holder.setAttribute("aria-label", percent === null ? "This week: no goals yet" : `This week: ${percent}% of goals done`);
   }
 
   function fillChoices(listId, items, chosen, label) {
