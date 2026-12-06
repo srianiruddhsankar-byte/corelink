@@ -21,7 +21,7 @@
 
   function setBusy(value) {
     busy = value;
-    for (const control of [emailInput, emailSubmit, googleButton, dialog.querySelector("#account-sign-out"), dialog.querySelector("#calendar-connect"), dialog.querySelector("#calendar-disconnect")]) {
+    for (const control of [emailInput, emailSubmit, googleButton, dialog.querySelector("#account-sign-out"), dialog.querySelector("#account-delete"), dialog.querySelector("#calendar-connect"), dialog.querySelector("#calendar-disconnect")]) {
       if (control) control.disabled = value;
     }
   }
@@ -35,7 +35,9 @@
     button.setAttribute("aria-label", user ? "Profile, signed in as " + (name || "your account") : "Profile: sign in, back up and sync");
     signedOutPanel.hidden = Boolean(user);
     signedInPanel.hidden = !user;
+    document.getElementById("account-footer").hidden = !user;
     userText.textContent = user ? (user.email || "your account") : "";
+    document.getElementById("account-avatar").textContent = name ? name.charAt(0).toUpperCase() : "";
     renderSync();
     renderCalendar();
   }
@@ -45,9 +47,9 @@
     if (!line || !window.CorelinkCalendar) return;
     const status = window.CorelinkCalendar.getStatus();
     line.textContent = {
-      connected: "Google Calendar connected (read-only).",
-      expired: "Google Calendar needs connecting again.",
-      off: "Show your Google Calendar in Today and Week ahead.",
+      connected: "Your calendar is connected (read-only).",
+      expired: "Your calendar needs connecting again.",
+      off: "Show your events in Today and Week ahead.",
       unknown: "Google Calendar: checking…"
     }[status];
     document.getElementById("calendar-connect").hidden = status === "connected";
@@ -68,6 +70,7 @@
       off: "Starting sync…"
     }[sync.state] || "";
     line.textContent = text;
+    line.dataset.state = sync.state;
     button.classList.toggle("has-sync-problem", sync.state === "error");
   }
 
@@ -75,6 +78,7 @@
     if (!navigator.onLine) return "You're offline. Connect to the internet and try again.";
     const message = error && error.message ? String(error.message) : "";
     if (/rate limit|too many/i.test(message)) return "Too many tries. Wait a minute and try again.";
+    if (/delete_my_account/i.test(message)) return "Deleting accounts isn't switched on yet. Nothing was deleted.";
     if (error instanceof TypeError && message) return message;
     return fallback;
   }
@@ -102,6 +106,23 @@
       setBusy(false);
       render();
     }
+  }
+
+  // I-009: download a backup file first, then remove the account and its online data.
+  async function deleteAccount() {
+    if (busy || !window.CorelinkApp) return;
+    const sure = await window.CorelinkApp.askConfirm({
+      title: "Delete your account?",
+      message: "Corelink downloads a backup file first, then deletes your account and everything saved online. Your data stays on this device. This can't be undone.",
+      confirmLabel: "Delete account",
+      kind: "profile"
+    });
+    if (!sure) return;
+    const exportButton = document.getElementById("backup-export");
+    if (exportButton && !exportButton.disabled) exportButton.click();
+    run(function () { return window.CorelinkAuth.deleteAccount(); },
+      "Your account could not be deleted. Nothing was removed. Try again.",
+      "Your account and online data are deleted. Your data stays on this device.");
   }
 
   function initialize() {
@@ -148,6 +169,8 @@
       run(function () { return window.CorelinkAuth.signOut(); },
         "Could not sign out. Try again.", "Signed out. Your data stays on this device.");
     });
+
+    document.getElementById("account-delete").addEventListener("click", deleteAccount);
 
     if (window.CorelinkAuth) window.CorelinkAuth.onChange(render);
     if (window.CorelinkSync) window.CorelinkSync.onStatus(function () {

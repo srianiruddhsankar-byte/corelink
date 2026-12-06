@@ -105,6 +105,15 @@
     if (error) throw error;
   }
 
+  // I-009: removes the signed-in user and, through "on delete cascade", every row
+  // they own online (migration 006). Data on this device stays.
+  async function deleteAccount() {
+    const client = requireClient();
+    const { error } = await client.rpc("delete_my_account");
+    if (error) throw error;
+    await client.auth.signOut({ scope: "local" });
+  }
+
   function onChange(listener) {
     if (typeof listener === "function") listeners.push(listener);
   }
@@ -119,6 +128,7 @@
     onGoogleToken: function (listener) { if (typeof listener === "function") tokenListeners.push(listener); },
     sendEmailLink,
     signOut,
+    deleteAccount,
     // For the sync and calendar modules only. Cards must not use this.
     getClient: function () { return client; }
   });

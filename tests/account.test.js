@@ -20,6 +20,7 @@ async function mockSupabase(context, calls) {
     calls.push({ path: url.pathname, search: url.search, body: route.request().postData() });
     if (url.pathname === "/auth/v1/otp") return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     if (url.pathname === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
+    if (url.pathname === "/rest/v1/rpc/delete_my_account") return route.fulfill({ status: 204, body: "" });
     if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, body: "" });
     if (url.pathname === "/auth/v1/authorize") return route.fulfill({ status: 200, contentType: "text/html", body: "<p>google</p>" });
     return route.abort();
@@ -65,7 +66,7 @@ async function main() {
     }
 
     // Google sign-in sends you to Supabase's Google flow and back to this page.
-    const context = await browser.newContext();
+    const context = await browser.newContext({ acceptDownloads: true });
     const calls = [];
     await mockSupabase(context, calls);
     let page = await context.newPage();
@@ -90,6 +91,22 @@ async function main() {
     await page.waitForFunction(function () { return !document.getElementById("account-button").classList.contains("is-signed-in"); });
     await page.waitForFunction(function () { return /stays on this device/.test(document.getElementById("account-status").textContent); });
     check(true, "sign out keeps local data and says so");
+
+    // Delete account (I-009): asks first, downloads a backup, then removes the account.
+    await page.goto("about:blank");
+    await page.goto(`${url}#access_token=${fakeJwt()}&refresh_token=r2&expires_in=3600&expires_at=${Math.floor(Date.now() / 1000) + 3600}&token_type=bearer&type=magiclink`);
+    await waitReady(page);
+    await page.waitForFunction(function () { return document.getElementById("account-button").classList.contains("is-signed-in"); });
+    await page.click("#account-button");
+    await page.click("#account-delete");
+    await page.click("#confirm-dialog-cancel");
+    check(!calls.some(function (call) { return call.path === "/rest/v1/rpc/delete_my_account"; }), "Cancel deletes nothing");
+    await page.click("#account-delete");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#confirm-dialog-ok")]);
+    check(/corelink/i.test(download.suggestedFilename()), "a backup file downloads before deleting");
+    await page.waitForFunction(function () { return /deleted/.test(document.getElementById("account-status").textContent); });
+    check(calls.some(function (call) { return call.path === "/rest/v1/rpc/delete_my_account"; }), "delete calls delete_my_account");
+    check(!(await page.$eval("#account-button", function (b) { return b.classList.contains("is-signed-in"); })), "signed out after deleting");
     await context.close();
 
     // Offline / Supabase unreachable: the app still loads and works.

@@ -3,19 +3,29 @@
 Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are never reused). Status: **open**, **roadmap** (NEXT-id) or **built** (PR). Every PR that finishes an idea moves it to Built in the same PR. Ranked work lives in `roadmap/next.md`; full specs in `docs/specs/`.
 
 ## Open
-- **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). Revisit at NEXT-07.
-- **I-002** — Background with subtle interest (faint paper texture or abstract shapes), still flat, no gradients.
-- **I-003** — Click the date to open a calendar (compact popover or bigger popup). Ties in with NEXT-07.
-- **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits.
-- **I-005** — Daily focus widget showing only today's priorities.
-- **I-008** — Daily opening streak with a freeze or grace day.
-- **I-009** — "Delete my account and data" in the profile popup (export, confirm, remove cloud rows, sign out).
-- **I-010** — Connect Jarvis key stays out of the profile popup by default.
+(none: every open idea is ranked under On the roadmap)
 
 ## On the roadmap
-- **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08
+- **I-047** — Refine the colour palette and fix inconsistent colours and styles across Corelink (Ani, 2026-12-06). → NEXT-18
+- **I-048** — Kinder, context-aware empty states, e.g. "Nothing in the next 7 days" or "All caught up for now. Tap + to plan ahead." (Ani, 2026-12-06). → NEXT-18
+- **I-049** — A little more padding inside cards (Ani, 2026-12-06). → NEXT-18
+- **I-050** — Inner buttons and controls use corner radii that match their card (Ani, 2026-12-06). → NEXT-18
+- **I-051** — Calmer, less cluttered header (Ani, 2026-12-06). → NEXT-18
+- **I-054** — Bolder card headings (Today, To-do, Habits, Week ahead) for clearer hierarchy (Ani, 2026-12-06). → NEXT-18
+- **I-002** — Background with subtle interest (faint paper texture or abstract shapes), still flat, no gradients. → NEXT-18
+- **I-003** — Click the date to open a calendar; pick a past or near-future day to see what was done or planned (extended by Ani, 2026-12-06). → NEXT-19
+- **I-055** — On a future day, treat tasks due before it as done and show what's left to do by then (Ani, 2026-12-06). → NEXT-19
+- **I-052** — Explore an analog clock in the centre of the laptop dashboard (Ani, 2026-12-06). → NEXT-20
+- **I-053** — Explore a progress ring around that clock to separate the header from the cards (Ani, 2026-12-06). → NEXT-20
+- **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits. → later list in next.md
+- **I-005** — Daily focus widget showing only today's priorities. → later list in next.md
+- **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
+- **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). → later list in next.md (ask Ani first: breaks the four-card rule)
 
 ## Built
+- **I-009** — "Delete my account and data" in the profile popup (export, confirm, remove cloud rows, sign out). Built with a Profile tidy-up (colour, tiles, switches, small animations). → NEXT-17
+- **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08 (built 2026-12-06)
+- **I-010** — Connect Jarvis key stays out of the profile popup by default. → NEXT-08 (no Jarvis button in the app)
 - **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. Built: tick pop and row fade (PR 77), popups fade and rise in, buttons dip when pressed (PR 79). → NEXT-13 (spec 5/5)
 - **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07 (PR 71, live 2026-12-06)
 - **I-043** — Finish Today and Week ahead now that the calendar is connected: an empty Today shows "Next up", Week ahead groups by day with times, event end times in the popup (Ani, 2026-12-06). → NEXT-07 finish (PR 73)

@@ -232,33 +232,38 @@
       </form>
     </dialog>
 
-    <dialog id="account-dialog" class="create-dialog account-dialog" aria-labelledby="account-dialog-title">
+    <dialog id="account-dialog" class="create-dialog account-dialog" data-kind="profile" aria-labelledby="account-dialog-title">
       <div class="create-dialog__panel">
         <header class="create-dialog__header">
           <h2 id="account-dialog-title">Profile</h2>
           <button id="account-dialog-close" class="create-dialog__close" type="button">Close</button>
         </header>
-        <div id="account-signed-out" class="account-panel">
-          <p>Sign in to keep your data safe online and use it on your other devices. Corelink still works without an account.</p>
+        <div id="account-signed-out" class="account-panel account-section">
+          <div class="account-id">
+            <span class="account-avatar account-avatar--empty" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="9" r="4"></circle><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"></path></svg></span>
+            <p class="account-id__text"><strong>Not signed in</strong><span>Sign in to back up your data and use it on your other devices. Corelink still works without an account.</span></p>
+          </div>
           <button id="account-google" class="account-primary" type="button">Continue with Google</button>
           <p class="account-or" aria-hidden="true">or</p>
           <form id="account-email-form" class="account-email-form">
-            <label for="account-email">Email</label>
+            <label for="account-email" class="visually-hidden">Email</label>
             <input id="account-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-            <button id="account-email-submit" type="submit">Email me a sign-in link</button>
+            <button id="account-email-submit" type="submit">Email me a link</button>
           </form>
         </div>
-        <div id="account-signed-in" class="account-panel" hidden>
-          <p>Signed in as <strong id="account-user"></strong>.</p>
-          <p id="account-sync" class="account-sync">Syncing…</p>
-          <div class="account-calendar">
-            <p id="calendar-status" class="account-sync">Google Calendar: checking…</p>
-            <button id="calendar-connect" type="button">Connect Google Calendar</button>
-            <button id="calendar-disconnect" type="button" hidden>Disconnect calendar</button>
+        <div id="account-signed-in" class="account-panel account-section" hidden>
+          <div class="account-id">
+            <span id="account-avatar" class="account-avatar" aria-hidden="true"></span>
+            <p class="account-id__text"><strong id="account-user"></strong><span id="account-sync" class="account-sync">Syncing…</span></p>
           </div>
-          <button id="account-sign-out" type="button">Sign out</button>
+          <div class="account-calendar account-backup">
+            <h3>Google Calendar</h3>
+            <p id="calendar-status" class="account-tile__text">Google Calendar: checking…</p>
+            <button id="calendar-connect" type="button">Connect Google Calendar</button>
+            <button id="calendar-disconnect" type="button" hidden>Disconnect</button>
+          </div>
         </div>
-        <section class="account-backup" aria-labelledby="account-backup-title">
+        <section class="account-backup account-section" aria-labelledby="account-backup-title">
           <h3 id="account-backup-title">Backup file</h3>
           <div class="account-backup__buttons">
             <button id="backup-export" type="button" disabled>Export<span id="backup-due-hint" class="visually-hidden" hidden> (no backup in 7 days)</span></button>
@@ -266,21 +271,25 @@
           </div>
           <input id="backup-file-input" type="file" accept=".json,application/json" aria-label="Choose a Corelink JSON backup" hidden>
         </section>
-        <div id="install-panel" class="account-install" hidden>
-          <button id="install-app" type="button" hidden>Install Corelink app</button>
-          <p id="install-hint" class="account-notify__hint" hidden>Install on iPad or iPhone: Share, then Add to Home Screen.</p>
-        </div>
-        <section id="notify-panel" class="account-backup account-notify" aria-labelledby="notify-title">
+        <section id="notify-panel" class="account-backup account-notify account-section" aria-labelledby="notify-title">
           <h3 id="notify-title">Notifications</h3>
           <div class="account-notify__switches">
-          <label><input type="checkbox" data-notify="reminders"> Reminders</label>
-          <label><input type="checkbox" data-notify="dueTasks"> Due tasks</label>
-          <label><input type="checkbox" data-notify="morning"> 8 AM summary</label>
-          <label><input type="checkbox" data-notify="evening"> 8 PM habits</label>
+            <label><input type="checkbox" class="switch" data-notify="reminders"> Reminders</label>
+            <label><input type="checkbox" class="switch" data-notify="dueTasks"> Due tasks</label>
+            <label><input type="checkbox" class="switch" data-notify="morning"> Morning 8 AM</label>
+            <label><input type="checkbox" class="switch" data-notify="evening"> Habits 8 PM</label>
           </div>
           <button id="notify-allow" type="button" hidden>Allow notifications on this device</button>
           <p id="notify-hint" class="account-notify__hint"></p>
         </section>
+        <div id="install-panel" class="account-install account-section" hidden>
+          <button id="install-app" type="button" hidden>Install Corelink app</button>
+          <p id="install-hint" class="account-notify__hint" hidden>Install on iPad or iPhone: Share, then Add to Home Screen.</p>
+        </div>
+        <div id="account-footer" class="account-footer account-section" hidden>
+          <button id="account-sign-out" type="button">Sign out</button>
+          <button id="account-delete" class="account-delete" type="button">Delete account</button>
+        </div>
         <p id="account-status" class="account-status" role="status" aria-live="polite" hidden></p>
       </div>
     </dialog>

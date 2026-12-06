@@ -23,4 +23,6 @@ psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -t -f tests/records-sql.test.sql
 psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -f supabase/migrations/005_jarvis.sql 2>/dev/null
 psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -f supabase/migrations/005_jarvis.sql 2>/dev/null
 psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -t -f tests/jarvis-sql.test.sql
+psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -f supabase/migrations/006_delete_account.sql
+psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test -t -f tests/delete-account-sql.test.sql
 psql -q -c "drop database corelink_sql_test"
