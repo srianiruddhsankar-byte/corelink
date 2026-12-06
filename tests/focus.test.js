@@ -51,7 +51,8 @@ async function main() {
       });
       await page.waitForFunction(function () { return document.querySelectorAll(".focus-goal").length === 3; });
       check(await page.locator("#focus-add").isHidden(), `${size}: at most 3 goals`);
-      check(await page.getAttribute(".focus-goal >> nth=2", "aria-label") === "Rest, 100% done", `${size}: a goal marked done is full`);
+      check(await page.getAttribute(".focus-goal >> nth=2", "aria-label") === "Rest, done", `${size}: a goal marked done is full`);
+      check(/^This week: \d+% of goals done$/.test(await page.getAttribute("#focus-ring", "aria-label")), `${size}: week ring sums up the goals`);
       check(await page.evaluate(function () { return window.CorelinkNotes.getNotes().length === 1; }), `${size}: goals stay out of the notes list`);
 
       const noScroll = await page.evaluate(function () { return document.documentElement.scrollHeight <= window.innerHeight + 1; });
