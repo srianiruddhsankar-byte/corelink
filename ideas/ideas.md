@@ -21,6 +21,7 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-043** — Finish Today and Week ahead now that the calendar is connected: an empty Today shows "Next up", Week ahead groups by day with times, event end times in the popup (Ani, 2026-12-06). → NEXT-07 finish (PR 73)
 - **I-044** — Week ahead can switch to Month ahead (next 31 days); it always opens on Week (Ani, 2026-12-06). → NEXT-07 finish (PR 74)
 - **I-045** — Week ahead felt like a second Today: make it a week layout (Ani, 2026-12-06). Built: seven day columns on laptop, seven day rows on phone and iPad; Today's empty state shows only the one next thing. → NEXT-07 finish (PR 75)
+- **I-046** — Week ahead days scroll inside themselves, and tapping a day opens that day's plan alone (Ani, 2026-12-06). → NEXT-07 finish (PR 76)
 - **I-018** — Two tabs must not erase each other's changes. → FIX-01
 - **I-019** — No page scrolling; items show on the cards. → FIX-07 (PR 5)
 - **I-020** — Undo: untick/delete habits, restore tasks. → FIX-02 (PR 8)
