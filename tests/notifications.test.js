@@ -29,6 +29,7 @@ async function main() {
       });
       check(boxes === "reminders=true,dueTasks=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
       check(await page.isVisible("#notify-allow"), `${size}: asks to allow notifications`);
+      await page.waitForTimeout(250); // let the popup finish sliding in
       const fits = await page.$eval("#account-dialog .create-dialog__panel", function (panel) {
         return panel.getBoundingClientRect().bottom <= window.innerHeight && panel.scrollHeight <= panel.clientHeight + 1;
       });

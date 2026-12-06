@@ -60,7 +60,7 @@ async function main() {
       check(/Check your email/.test(await page.textContent("#account-status")), `${size.name}: tells you to check email`);
 
       await page.keyboard.press("Escape");
-      check(!(await page.isVisible("#account-dialog")), `${size.name}: Escape closes the popup`);
+      check(await page.waitForSelector("#account-dialog", { state: "hidden", timeout: 1000 }).then(function () { return true; }, function () { return false; }), `${size.name}: Escape closes the popup`);
       await context.close();
     }
 

@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Popups and buttons (NEXT-13 part 2, 2026-12-06): popups fade and rise in (on phones the bottom sheet slides up) and fade out when closed; buttons dip slightly when pressed. Off with reduced motion.
 - Tick animation (NEXT-13 part 1, 2026-12-06): ticking a task or habit gives the box a quick pop and the row fades softly for about 0.2 s before the list updates. Saving starts right away. Off when the device asks for reduced motion.
 - Week ahead days (Ani, 2026-12-06): every day on the card lists all its things and scrolls inside itself (down in the laptop columns, sideways in the phone rows), and tapping a day opens that day's plan alone, with Week / Month to go back.
 - Week ahead is a week now (Ani, 2026-12-06): the card shows all seven days, as columns side by side on laptop (first three things per day with times) and as slim day rows on phone and iPad (first thing plus a count). Free days stay light. An empty Today now shows just the one next thing, so it no longer repeats Week ahead.
