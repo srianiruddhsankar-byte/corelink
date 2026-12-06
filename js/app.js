@@ -454,6 +454,12 @@
     }
   }
 
+  function syncCreateKinds() {
+    document.querySelectorAll("[data-create-kind]").forEach(function (button) {
+      button.setAttribute("aria-pressed", String(button.dataset.createKind === createDialogMode));
+    });
+  }
+
   async function requestCloseCreateDialog() {
     if (!createDialog || !createDialog.open) return;
     // No "discard?" prompt: closing keeps what you typed, ready for the next Add.
@@ -470,13 +476,26 @@
       habit: document.getElementById("create-habit-panel"),
     };
     if (!createDialog || !createDialogTitle || !createDialogCloseButton) return;
+    const kinds = document.getElementById("create-dialog-kinds");
     document.querySelectorAll("[data-create-dialog]").forEach(function (button) {
       button.addEventListener("click", function () {
         const mode = button.dataset.createDialog;
+        // The centre quick-add button lets you pick what to add; card buttons don't.
+        if (kinds) kinds.hidden = !button.hasAttribute("data-create-pick");
         resetCreateForm(mode);
         openCreateDialog(mode, button);
+        syncCreateKinds();
       });
     });
+    if (kinds) {
+      kinds.addEventListener("click", function (event) {
+        const pick = event.target instanceof Element && event.target.closest("[data-create-kind]");
+        if (!pick || pick.dataset.createKind === createDialogMode) return;
+        resetCreateForm(pick.dataset.createKind);
+        openCreateDialog(pick.dataset.createKind, createDialogTrigger);
+        syncCreateKinds();
+      });
+    }
     createDialogCloseButton.addEventListener("click", requestCloseCreateDialog);
     createDialog.addEventListener("cancel", function (event) {
       event.preventDefault();
@@ -734,6 +753,7 @@
       return reminder.dueDate <= today;
     });
     window.CorelinkCards.renderToday(items, todayReminders, habits);
+    renderTodayProgress(items, todayReminders, habits, today);
 
     const fragment = document.createDocumentFragment();
     if (items.length === 0) {
@@ -1013,6 +1033,28 @@
     if (reminderForm) reminderForm.addEventListener("submit", handleReminderSubmit);
     if (reminderList) reminderList.addEventListener("click", handleReminderAction);
     if (upcomingReminderList) upcomingReminderList.addEventListener("click", handleReminderAction);
+  }
+
+  // Bottom bar: everything planned for today (tasks, reminders, habits) and how much is done.
+  function renderTodayProgress(items, openReminders, habits, today) {
+    const bar = document.getElementById("today-progress");
+    if (!bar) return;
+    const isToday = function (stamp) {
+      return Boolean(stamp) && window.CorelinkState.localDateKey(new Date(stamp)) === today;
+    };
+    const openTasks = items.filter(function (item) { return !item.task.completedAt; }).length;
+    const doneTasks = items.length - openTasks
+      + window.CorelinkTasks.getHistory().filter(function (task) { return isToday(task.completedAt); }).length;
+    const doneReminders = window.CorelinkState.getRecords("reminders").filter(function (reminder) {
+      return isToday(reminder.completedAt);
+    }).length;
+    const done = doneTasks + doneReminders + habits.done;
+    const total = done + openTasks + openReminders.length + (habits.total - habits.done);
+    bar.hidden = false;
+    bar.classList.toggle("is-complete", total > 0 && done === total);
+    document.getElementById("today-progress-fill").style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
+    document.getElementById("today-progress-count").textContent = total ? `${done} of ${total} done` : "Nothing planned";
+    bar.setAttribute("aria-label", total ? `Today: ${done} of ${total} done. Open Today` : "Today: nothing planned. Open Today");
   }
 
   function renderTodayUnavailable() {
