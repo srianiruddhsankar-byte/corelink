@@ -21,6 +21,9 @@ async function mockSupabase(context, calls) {
     if (url.pathname === "/auth/v1/otp") return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
     if (url.pathname === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
     if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, body: "" });
+    if (url.pathname === "/rest/v1/rpc/jarvis_key_status") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ connected: calls.some(function (c) { return c.path.endsWith("jarvis_key_new"); }) && !calls.some(function (c) { return c.path.endsWith("jarvis_key_revoke"); }), last_used_at: null }) });
+    if (url.pathname === "/rest/v1/rpc/jarvis_key_new") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify("cl_testkey1234567890abcdef") });
+    if (url.pathname === "/rest/v1/rpc/jarvis_key_revoke") return route.fulfill({ status: 204, body: "" });
     if (url.pathname === "/auth/v1/authorize") return route.fulfill({ status: 200, contentType: "text/html", body: "<p>google</p>" });
     return route.abort();
   });
@@ -85,6 +88,14 @@ async function main() {
     check(true, "returning from the email link signs you in");
     await page.click("#account-button");
     check(await page.textContent("#account-user") === USER.email, "popup shows the signed-in email as text");
+    await page.waitForFunction(function () { return document.getElementById("jarvis-connect").textContent === "Connect Jarvis"; });
+    await page.click("#jarvis-connect");
+    await page.waitForSelector("#jarvis-key-box:not([hidden])");
+    check(await page.inputValue("#jarvis-key") === "cl_testkey1234567890abcdef", "Connect Jarvis shows the new key once");
+    check(await page.isVisible("#jarvis-revoke"), "Disconnect Jarvis appears once connected");
+    await page.click("#jarvis-revoke");
+    await page.waitForSelector("#jarvis-key-box", { state: "hidden" });
+    check(/disconnected/.test(await page.textContent("#jarvis-status")), "Disconnect Jarvis removes the key");
     await page.click("#account-sign-out");
     await page.waitForFunction(function () { return !document.getElementById("account-button").classList.contains("is-signed-in"); });
     await page.waitForFunction(function () { return /stays on this device/.test(document.getElementById("account-status").textContent); });
