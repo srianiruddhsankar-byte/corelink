@@ -2509,12 +2509,12 @@ textarea::placeholder {
 
 /* Focus bar (NEXT-16, tidied 2026-12-05): one quiet row of this week's goals,
    same paper surface as the cards so it reads as part of the page. */
-:root { --color-goal: #2f5288; --color-goal-soft: #e4eaf3; --color-goal-edge: #c9d4e5; }
+:root { --color-goal: #2f5288; --color-goal-soft: #dde5f0; --color-goal-edge: #bccadf; --color-goal-fill: #b6c8e3; }
 .focus-bar {
   display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-3);
   width: 100%; max-width: 76rem; height: 2.6rem; margin: 0 auto clamp(0.5rem, 1.5vw, 0.9rem);
-  padding: 0 0.4rem 0 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control);
-  background: var(--color-surface);
+  padding: 0 0.4rem 0 0.75rem; border: 1px solid var(--color-goal-edge); border-radius: var(--radius-control);
+  background: var(--color-goal-soft);
 }
 /* Nothing shows until the first render, so the bar never jumps on load. */
 .focus-bar:not([data-ready]) > * { visibility: hidden; }
@@ -2526,33 +2526,33 @@ textarea::placeholder {
 .focus-ring { position: relative; flex: 0 0 auto; width: 1.9rem; height: 1.9rem; }
 .focus-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
 .focus-ring__track, .focus-ring__fill { fill: none; stroke-width: 4; }
-.focus-ring__track { stroke: var(--color-goal-soft); }
+.focus-ring__track { stroke: var(--color-goal-edge); }
 .focus-ring__fill { stroke: var(--color-goal); stroke-linecap: round; transition: stroke-dashoffset 300ms ease; }
 .focus-ring__value {
   position: absolute; inset: 0; display: grid; place-items: center;
   color: var(--color-goal); font-size: 0.6rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
-/* Goal chips: paper chip with a thin solid progress line along the bottom. */
+/* Goal pills fill left to right with their progress (Ani, 2026-12-06). */
 .focus-goal {
   --goal-progress: 0%;
   display: flex; align-items: center; gap: 0.5rem;
-  flex: 0 1 auto; width: 15rem; min-width: 0; height: 1.95rem; padding: 0 0.7rem;
-  border: 1px solid var(--color-goal-edge); border-radius: 0.45rem;
-  background: linear-gradient(var(--color-goal), var(--color-goal)) left bottom / var(--goal-progress) 3px no-repeat, #fbfaf7;
+  flex: 0 1 auto; width: 15rem; min-width: 0; height: 1.95rem; padding: 0 0.4rem 0 0.8rem;
+  border: 1px solid var(--color-goal-edge); border-radius: 999px;
+  background: linear-gradient(var(--color-goal-fill), var(--color-goal-fill)) left / var(--goal-progress) 100% no-repeat, #eef2f8;
   color: var(--color-text); font: inherit; font-size: 0.84rem; text-align: left; cursor: pointer;
   transition: background-size 300ms ease, border-color 150ms ease;
 }
 .focus-goal:hover { border-color: var(--color-goal); }
 .focus-goal__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
-.focus-goal__percent { flex: 0 0 auto; color: var(--color-goal); font-size: 0.72rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.focus-goal--done { border-color: var(--color-goal); background-color: var(--color-goal-soft); }
-.focus-goal--done .focus-goal__title { color: var(--color-muted); }
+.focus-goal__percent { flex: 0 0 auto; padding-right: 0.35rem; color: var(--color-goal); font-size: 0.72rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.focus-goal--done { border-color: var(--color-goal); }
+.focus-goal--done .focus-goal__title { color: #4a5a72; }
 .focus-goal--done .focus-goal__percent {
-  display: grid; place-items: center; width: 1.05rem; height: 1.05rem; border-radius: 50%;
-  background: var(--color-goal); color: #fff; font-size: 0.62rem;
+  display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%;
+  background: var(--color-goal); color: #fff; font-size: 0.66rem;
 }
 .focus-bar__add {
-  flex: 0 0 auto; min-width: 2rem; height: 2rem; padding: 0 0.6rem; border: 1px dashed var(--color-border-strong); border-radius: var(--radius-control);
+  flex: 0 0 auto; min-width: 2rem; height: 2rem; padding: 0 0.6rem; border: 1px dashed var(--color-goal); border-radius: 999px;
   background: transparent; color: var(--color-goal); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
 }
 .focus-bar__add:hover { border-style: solid; background: var(--color-surface-raised); }
