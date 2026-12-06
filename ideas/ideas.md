@@ -16,7 +16,7 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-015** — Connect Jarvis: per-account key to read today, add/tick tasks, track habits, use notes as memory. → NEXT-08
 
 ## Built
-- **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. Built: tick pop and row fade (PR 77), popups fade and rise in, buttons dip when pressed (PR 78). → NEXT-13 (spec 5/5)
+- **I-013** — Micro-interactions: tick animations, hover/press states, smooth popups, off with reduced motion. Built: tick pop and row fade (PR 77), popups fade and rise in, buttons dip when pressed (PR 79). → NEXT-13 (spec 5/5)
 - **I-014** — Google Calendar events in Today and Week ahead. → NEXT-07 (PR 71, live 2026-12-06)
 - **I-043** — Finish Today and Week ahead now that the calendar is connected: an empty Today shows "Next up", Week ahead groups by day with times, event end times in the popup (Ani, 2026-12-06). → NEXT-07 finish (PR 73)
 - **I-044** — Week ahead can switch to Month ahead (next 31 days); it always opens on Week (Ani, 2026-12-06). → NEXT-07 finish (PR 74)

@@ -17,7 +17,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** phone layout polish: new wordmark font, clock pill, centre quick-add button, Today progress bar (2026-12-06)
 - **Active:** Today timeline (in progress, 2026-12-06).
 - **Done:** FIX-08 card depth (P-007), 2026-12-06
-- **Done:** NEXT-13 small animations (PRs 77-78, 2026-12-06). Next: the top open item in `roadmap/next.md` (NEXT-02 not needed, NEXT-07 finished 2026-12-06).
+- **Done:** NEXT-13 small animations (PRs 77, 79, 2026-12-06). Next: the top open item in `roadmap/next.md` (NEXT-02 not needed, NEXT-07 finished 2026-12-06).
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
