@@ -2585,7 +2585,7 @@ textarea::placeholder {
   border: 1px solid var(--color-goal-edge); border-radius: 999px;
   background: linear-gradient(var(--color-goal-fill), var(--color-goal-fill)) left / var(--goal-progress) 100% no-repeat, #eef2f8;
   color: var(--color-text); font: inherit; font-size: 0.84rem; text-align: left; cursor: pointer;
-  transition: background-size 300ms ease, border-color 150ms ease;
+  transition: background-size 300ms ease, border-color 150ms ease, transform 100ms ease;
 }
 .focus-goal:hover { border-color: var(--color-goal); }
 .focus-goal__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
@@ -2860,4 +2860,51 @@ a.week-item { text-decoration: none; }
   0% { transform: scale(0.8); }
   60% { transform: scale(1.15); }
   100% { transform: scale(1); }
+}
+
+/* NEXT-13 part 2: popups fade and rise in (bottom sheets slide up on phones),
+   fade out on close where the browser supports it; buttons dip when pressed. */
+@media (prefers-reduced-motion: no-preference) {
+  .create-dialog,
+  .detail-dialog {
+    --enter-y: 0.5rem;
+    transition: opacity 180ms ease, transform 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete;
+  }
+  .create-dialog:not([open]),
+  .detail-dialog:not([open]) {
+    opacity: 0;
+    transform: translateY(var(--enter-y));
+  }
+  @starting-style {
+    .create-dialog[open],
+    .detail-dialog[open] {
+      opacity: 0;
+      transform: translateY(var(--enter-y));
+    }
+  }
+  .create-dialog::backdrop,
+  .detail-dialog::backdrop {
+    transition: opacity 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete;
+  }
+  .create-dialog:not([open])::backdrop,
+  .detail-dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .create-dialog[open]::backdrop,
+    .detail-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  :where(button:not(.quick-add)) {
+    transition: transform 100ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  button:not(.quick-add):not(:disabled):active {
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
+  .create-dialog { --enter-y: 1.5rem; }
 }
