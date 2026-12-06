@@ -3,7 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
-- Connect Jarvis (NEXT-08, Ani, 2026-12-06): Profile → Connect Jarvis makes a secret key (shown once, only its hash is stored). With it Jarvis can read and update this account's tasks, habits and notes through two database functions (`supabase/migrations/005_jarvis.sql`), with the same version checks as sync and only ever on this account's rows. A new key or Disconnect stops the old key at once. Needs migration 005 run once in Supabase.
+- Connect Jarvis (NEXT-08, Ani, 2026-12-06): Jarvis is optional and has no button in the app, since most people won't use it (Ani, 2026-12-06). The owner makes a secret key in the Supabase SQL Editor with `select public.jarvis_key_new('email')` (shown once, only its hash is stored). With it Jarvis can read and update this account's tasks, habits and notes through two database functions (`supabase/migrations/005_jarvis.sql`), with the same version checks as sync and only ever on this account's rows. A new key or `jarvis_key_revoke('email')` stops the old key at once. Needs migration 005 run once in Supabase.
 
 ### Changed
 - Tick animation (NEXT-13 part 1, 2026-12-06): ticking a task or habit gives the box a quick pop and the row fades softly for about 0.2 s before the list updates. Saving starts right away. Off when the device asks for reduced motion.

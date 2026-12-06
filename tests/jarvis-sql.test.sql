@@ -1,13 +1,18 @@
 -- Dev-only check of supabase/migrations/005_jarvis.sql (run by
 -- tests/records-sql.test.sh after 001). Every check raises on failure.
 \set ON_ERROR_STOP 1
-set role authenticated;
+\o /dev/null
+update auth.users set email = 'Ani@Example.com' where id = '11111111-1111-1111-1111-111111111111';
 
--- A signed-in user makes a key; status says connected.
+-- The owner (SQL Editor) makes a key by email; a signed-in user cannot.
+select set_config('jarvis.key', public.jarvis_key_new(' ani@example.com'), false);
+set role authenticated;
 set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-select set_config('jarvis.key', public.jarvis_key_new(), false);
 do $$ begin
-  assert (public.jarvis_key_status()->>'connected')::boolean, 'status connected';
+  begin
+    perform public.jarvis_key_new('ani@example.com');
+    raise exception 'app user made a key';
+  exception when insufficient_privilege then null; end;
 end $$;
 
 -- Jarvis (anon, no user) uses the key: insert, read, update, stale = conflict.
@@ -30,7 +35,7 @@ do $$ declare r jsonb; k text := current_setting('jarvis.key'); begin
     raise exception 'wrong key worked';
   exception when invalid_authorization_specification then null; end;
   begin
-    perform public.jarvis_key_new();
+    perform public.jarvis_key_new('ani@example.com');
     raise exception 'anon made a key';
   exception when insufficient_privilege then null; end;
   begin
@@ -50,18 +55,24 @@ do $$ begin
   assert (select count(*) from public.records where id = 'task-j1') = 0, 'other user cannot see it';
 end $$;
 
--- A new key stops the old one; revoke stops all.
-set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
-select public.jarvis_key_new();
+-- A new key stops the old one; revoke stops the new one.
+reset role;
+select set_config('jarvis.key2', public.jarvis_key_new('ani@example.com'), false);
 do $$ begin
   begin
     perform public.jarvis_read(current_setting('jarvis.key'), array['tasks']);
     raise exception 'old key still works';
   exception when invalid_authorization_specification then null; end;
 end $$;
-select public.jarvis_key_revoke();
 do $$ begin
-  assert not (public.jarvis_key_status()->>'connected')::boolean, 'revoked';
+  assert jsonb_typeof(public.jarvis_read(current_setting('jarvis.key2'), array['tasks'])) = 'array', 'new key works';
 end $$;
-reset role;
+select public.jarvis_key_revoke('ani@example.com');
+do $$ begin
+  begin
+    perform public.jarvis_read(current_setting('jarvis.key2'), array['tasks']);
+    raise exception 'revoked key still works';
+  exception when invalid_authorization_specification then null; end;
+end $$;
+\o
 select 'jarvis-sql: all checks passed' as result;

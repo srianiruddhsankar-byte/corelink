@@ -1,8 +1,11 @@
 -- Connect Jarvis (NEXT-08). Paste into Supabase -> SQL Editor and run once,
 -- after 001. Safe to re-run.
 --
--- Each account can make one secret Jarvis key (Profile -> Connect Jarvis).
--- Only a SHA-256 hash of the key is stored. Jarvis sends the key to two
+-- Jarvis is optional and not in the app (most users won't have it). The owner
+-- makes a key here, in the SQL Editor (runs as the database owner):
+--   select public.jarvis_key_new('you@example.com');   -- shows the key once
+--   select public.jarvis_key_revoke('you@example.com'); -- turns it off
+-- Each account has at most one key. Only a SHA-256 hash of it is stored. Jarvis sends the key to two
 -- functions: jarvis_read (read this account's records) and jarvis_push (save
 -- changes, with the same version checks as sync_push). They only ever touch
 -- the rows of the account that owns the key. Making a new key or revoking it
@@ -42,49 +45,43 @@ begin
 end;
 $$;
 
--- Makes (or replaces) this account's key. The key is shown once.
-create or replace function public.jarvis_key_new()
+-- Makes (or replaces) the key for the account with this email. Shown once.
+drop function if exists public.jarvis_key_new();
+drop function if exists public.jarvis_key_revoke();
+drop function if exists public.jarvis_key_status();
+
+create or replace function public.jarvis_key_new(p_email text)
 returns text
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
+  owner uuid;
   new_key text;
 begin
-  if auth.uid() is null then
-    raise exception 'Sign in first.' using errcode = '28000';
+  select id into owner from auth.users where lower(email) = lower(trim(p_email));
+  if owner is null then
+    raise exception 'No Corelink account with that email. Sign in to Corelink once first.';
   end if;
   new_key := 'cl_' || replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
   insert into public.jarvis_keys (user_id, key_hash)
-  values (auth.uid(), encode(sha256(convert_to(new_key, 'UTF8')), 'hex'))
+  values (owner, encode(sha256(convert_to(new_key, 'UTF8')), 'hex'))
   on conflict (user_id) do update
     set key_hash = excluded.key_hash, created_at = clock_timestamp(), last_used_at = null;
   return new_key;
 end;
 $$;
 
-create or replace function public.jarvis_key_revoke()
-returns void
+create or replace function public.jarvis_key_revoke(p_email text)
+returns text
 language sql
 security definer
 set search_path = ''
 as $$
-  delete from public.jarvis_keys where user_id = auth.uid();
-$$;
-
--- { "connected": bool, "last_used_at": time or null } for the Profile popup.
-create or replace function public.jarvis_key_status()
-returns jsonb
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select jsonb_build_object(
-    'connected', count(*) > 0,
-    'last_used_at', max(last_used_at))
-  from public.jarvis_keys where user_id = auth.uid();
+  delete from public.jarvis_keys
+  where user_id = (select id from auth.users where lower(email) = lower(trim(p_email)));
+  select 'Jarvis key removed.';
 $$;
 
 -- Internal: the account a key belongs to, or an error.
@@ -190,15 +187,12 @@ begin
 end;
 $$;
 
-revoke all on function public.jarvis_key_new() from anon, public;
-revoke all on function public.jarvis_key_revoke() from anon, public;
-revoke all on function public.jarvis_key_status() from anon, public;
+-- Making keys is for the database owner only (SQL Editor), never the app.
+revoke all on function public.jarvis_key_new(text) from anon, authenticated, public;
+revoke all on function public.jarvis_key_revoke(text) from anon, authenticated, public;
 revoke all on function public.jarvis_user(text) from anon, authenticated, public;
 revoke all on function public.jarvis_read(text, text[]) from public;
 revoke all on function public.jarvis_push(text, jsonb) from public;
-grant execute on function public.jarvis_key_new() to authenticated;
-grant execute on function public.jarvis_key_revoke() to authenticated;
-grant execute on function public.jarvis_key_status() to authenticated;
 -- Jarvis calls these with the public key plus its secret Jarvis key.
 grant execute on function public.jarvis_read(text, text[]) to anon, authenticated;
 grant execute on function public.jarvis_push(text, jsonb) to anon, authenticated;

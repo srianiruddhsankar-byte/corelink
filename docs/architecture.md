@@ -104,7 +104,7 @@ Provide explicit export and import actions for a complete backup. Export a docum
 
 **Cloud sync (NEXT-05):** signing in (Google or email link, `js/auth.js`) turns on background sync (`js/sync.js`, rules in `js/sync-merge.js`). Local IndexedDB stays the source the app reads, so it works offline. Each record is one row in Supabase `records` (`supabase/migrations/001_records.sql`, Row Level Security per user). Pushes carry the version the device last saw, and the server refuses stale ones. When both sides changed, the newer edit keeps the record and the older becomes a "(conflict copy)"; habits merge their ticks. Deletes are tombstones. Another account signing in on the same device must confirm replacing the local data first.
 
-**Jarvis link (NEXT-08):** Profile → Connect Jarvis (`js/jarvis-link.js`) makes one secret key per account; only its SHA-256 hash is stored (`jarvis_keys`, migration 005). Jarvis calls `jarvis_read` and `jarvis_push` with the key; they act only on that account's `records` rows and use the same version checks as `sync_push`, so the app picks Jarvis's changes up on its next pull like another device's.
+**Jarvis link (NEXT-08):** No button in the app (most users won't have Jarvis). The owner makes one secret key per account in the SQL Editor (`jarvis_key_new('email')`, `jarvis_key_revoke('email')`); only its SHA-256 hash is stored (`jarvis_keys`, migration 005). Jarvis calls `jarvis_read` and `jarvis_push` with the key; they act only on that account's `records` rows and use the same version checks as `sync_push`, so the app picks Jarvis's changes up on its next pull like another device's.
 
 ## 8. Proposed technical architecture and file structure
 

@@ -2757,10 +2757,6 @@ a.week-item { text-decoration: none; }
 .week-item--event { border-inline-start: 3px solid #8fa8cf; }
 .account-calendar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block: var(--space-2); }
 .account-calendar p { flex-basis: 100%; margin: 0; }
-.account-jarvis__key { display: flex; flex-wrap: wrap; gap: var(--space-2); flex-basis: 100%; }
-.account-jarvis__key[hidden] { display: none; }
-.account-jarvis__key label { flex-basis: 100%; }
-.account-jarvis__key input { flex: 1 1 12rem; min-width: 0; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 
 /* Week ahead card as a week (Ani, 2026-12-06): seven slim day rows on narrow
    cards, seven day columns side by side once the card is wide enough. */

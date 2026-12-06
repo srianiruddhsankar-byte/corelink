@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 psql -q -c "drop database if exists corelink_sql_test" -c "create database corelink_sql_test"
 psql -q -v ON_ERROR_STOP=1 -d corelink_sql_test <<'SQL'
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable
   as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 do $$ begin
