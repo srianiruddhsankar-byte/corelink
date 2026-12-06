@@ -63,8 +63,9 @@ async function main() {
       await waitFor(page, function () { return document.documentElement.dataset.appState === "ready"; });
 
       await page.evaluate(async function () {
-        await window.CorelinkTasks.createTask({ title: "Tomorrow job", dueDate: "2026-12-04" });
-        await window.CorelinkTasks.createTask({ title: "Weekend job", dueDate: "2026-12-07" });
+        // Timed, so they show as timeline rows (tasks with no time fold into one line).
+        await window.CorelinkTasks.createTask({ title: "Tomorrow job", dueDate: "2026-12-04", dueTime: "10:00" });
+        await window.CorelinkTasks.createTask({ title: "Weekend job", dueDate: "2026-12-07", dueTime: "10:00" });
       });
       await page.reload();
       await waitFor(page, function () { return document.documentElement.dataset.appState === "ready"; });
