@@ -752,8 +752,7 @@
     const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
       return reminder.dueDate <= today;
     });
-    window.CorelinkCards.renderToday(items, todayReminders, habits);
-    renderTodayProgress(items, todayReminders, habits, today);
+    window.CorelinkCards.renderToday(items, todayReminders, getTodayProgress(items, todayReminders, habits, today));
 
     const fragment = document.createDocumentFragment();
     if (items.length === 0) {
@@ -1035,10 +1034,8 @@
     if (upcomingReminderList) upcomingReminderList.addEventListener("click", handleReminderAction);
   }
 
-  // Bottom bar: everything planned for today (tasks, reminders, habits) and how much is done.
-  function renderTodayProgress(items, openReminders, habits, today) {
-    const bar = document.getElementById("today-progress");
-    if (!bar) return;
+  // Today card footer: everything planned for today (tasks, reminders, habits) and how much is done.
+  function getTodayProgress(items, openReminders, habits, today) {
     const isToday = function (stamp) {
       return Boolean(stamp) && window.CorelinkState.localDateKey(new Date(stamp)) === today;
     };
@@ -1049,12 +1046,7 @@
       return isToday(reminder.completedAt);
     }).length;
     const done = doneTasks + doneReminders + habits.done;
-    const total = done + openTasks + openReminders.length + (habits.total - habits.done);
-    bar.hidden = false;
-    bar.classList.toggle("is-complete", total > 0 && done === total);
-    document.getElementById("today-progress-fill").style.width = total ? `${Math.round((done / total) * 100)}%` : "0%";
-    document.getElementById("today-progress-count").textContent = total ? `${done} of ${total} done` : "Nothing planned";
-    bar.setAttribute("aria-label", total ? `Today: ${done} of ${total} done. Open Today` : "Today: nothing planned. Open Today");
+    return { done, total: done + openTasks + openReminders.length + (habits.total - habits.done) };
   }
 
   function renderTodayUnavailable() {

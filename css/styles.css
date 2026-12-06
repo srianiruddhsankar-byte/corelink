@@ -2619,19 +2619,29 @@ textarea::placeholder {
 }
 .create-dialog__kinds button[aria-pressed="true"] { border-color: var(--card-accent, var(--color-text)); color: var(--card-accent, var(--color-text)); background: var(--card-tint, var(--color-surface-raised)); }
 
-/* Today progress: one thin bar under the cards for tasks, reminders and habits. */
-.today-progress {
-  display: flex; flex: 0 0 auto; align-items: center; gap: 0.75rem;
-  width: 100%; max-width: 76rem; min-height: 2.5rem; margin: clamp(0.5rem, 1.5vw, 0.9rem) auto 0; padding: 0 0.9rem;
-  border: 1px solid var(--color-border); border-radius: 999px;
-  background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.85rem; cursor: pointer;
+/* Today progress: footer inside the Today card (tasks, reminders, habits). */
+[data-card="today"] .preview-item--progress {
+  margin-top: auto;
+  min-height: 2.4rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
 }
-.today-progress[hidden] { display: none; }
-.today-progress__label { flex: 0 0 auto; color: var(--color-today); font-family: var(--font-brand); font-weight: 700; }
-.today-progress__track { flex: 1 1 auto; height: 0.4rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
-.today-progress__fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--color-today); transition: width 300ms ease; }
-.today-progress.is-complete .today-progress__fill { background: var(--color-todo); }
-.today-progress__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+[data-card="today"] .preview-item--progress .preview-item__open {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%;
+  font-size: 0.85rem;
+}
+.today-footer__label { flex: 0 0 auto; font-weight: 700; }
+.today-footer__track { flex: 1 1 auto; min-width: 2.5rem; max-width: 10rem; height: 0.3rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
+.today-footer__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-today); }
+.today-footer__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* "+N more" shares the habits footer line instead of taking a row of its own. */
+[data-card="today"] { position: relative; }
+[data-card="today"]:has(.preview-item--progress) .card-more {
+  position: absolute; right: var(--card-padding); bottom: calc(var(--card-padding) + 0.2rem); margin: 0;
+}
+[data-card="today"]:has(.card-more:not([hidden])) .preview-item--progress { padding-inline-end: 6.5rem; }
+.today-footer__label { color: var(--color-today); }
+.preview-item--progress .preview-item__open { color: var(--color-text); }
 
 @media (max-width: 600px) {
   .header-clock { padding: 0.2rem 0.7rem 0.2rem 0.25rem; gap: 0.45rem; }
@@ -2639,8 +2649,7 @@ textarea::placeholder {
   .header-clock__date { font-size: 0.8rem; }
   .header-clock__time { font-size: 0.72rem; }
   .quick-add { width: 3.75rem; height: 3.75rem; }
-  .today-progress { min-height: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .quick-add, .today-progress__fill { transition: none; }
+  .quick-add { transition: none; }
 }
