@@ -39,7 +39,8 @@ async function main() {
 
       const card = await page.locator("#today-preview").textContent();
       check(card.includes("Late report") && card.includes("Take pills"), `${size}: card shows reminders and overdue tasks`);
-      check(card.includes("1 task, any time today") && !card.includes("Call bank"), `${size}: tasks with no time fold into one line`);
+      const names = await page.locator("#today-preview > li").evaluateAll(function (rows) { return rows.map(function (row) { return row.textContent.trim(); }); });
+      check(names.indexOf("Any time") >= 0 && names.findIndex(function (text) { return text.startsWith("Call bank"); }) > names.indexOf("Any time"), `${size}: tasks with no time list under Any time`);
       const order = await page.locator("#today-preview > li").evaluateAll(function (rows) { return rows.map(function (row) { return row.classList.contains("preview-now") ? "NOW" : row.textContent.trim(); }); });
       check(order.indexOf("NOW") > order.findIndex(function (text) { return text.includes("Old call"); }) && order.indexOf("NOW") < order.findIndex(function (text) { return text.includes("Take pills"); }), `${size}: Now line sits between late items and later ones`);
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);

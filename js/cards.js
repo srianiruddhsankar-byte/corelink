@@ -168,13 +168,13 @@
   // reminders: today's active reminders; habits: { done, total } for one summary line
   function renderToday(entries, reminders, habits, now) {
     // Today is a timeline (Ani, 2026-12-06): what slipped sits on top under "Late",
-    // then everything with a time in order with a "Now" line, and tasks with no
-    // time fold into one line that opens To-do. Calendar events join here later.
+    // then everything with a time in order with a "Now" line, then tasks with no
+    // time under "Any time". Calendar events join here later.
     now = now || new Date();
     const nowTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const late = [];
     const timed = [];
-    const untimed = { open: 0, total: 0 };
+    const untimed = [];
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");
       const title = document.createElement("span");
@@ -192,8 +192,7 @@
       const isLate = entry.status === "Overdue";
       const done = Boolean(entry.task.recurrence && entry.task.completedAt);
       if (!isLate && !entry.task.dueTime) {
-        untimed.total += 1;
-        if (!done) untimed.open += 1;
+        untimed.push({ row: createTaskRow(entry.task, entry.task.priority, null), done });
         continue;
       }
       const chip = isLate ? createWhenChip("Late", "late") : createWhenChip(formatTime(entry.task.dueTime), "today");
@@ -219,16 +218,12 @@
       }
       rows.push(item.row);
     }
-    if (!placed && (timed.length || late.length)) rows.push(nowLine);
-    if (untimed.total) {
-      const row = createRow("preview-item--untimed preview-item--pinned");
-      const text = untimed.open === 0
-        ? `All ${untimed.total} ${untimed.total === 1 ? "task" : "tasks"} for today done`
-        : `${untimed.open} ${untimed.open === 1 ? "task" : "tasks"}, any time today`;
-      const button = createOpenButton(text, { openQuadrant: "todo" });
-      button.removeAttribute("aria-haspopup");
-      row.appendChild(button);
-      rows.push(row);
+    if (!placed && timed.length) rows.push(nowLine);
+    if (untimed.length) {
+      // Tasks due today with no time follow the timeline, open ones first.
+      if (rows.length) rows.push(createGroupLabel("Any time"));
+      untimed.sort(function (left, right) { return Number(left.done) - Number(right.done); });
+      rows.push(...untimed.map(function (item) { return item.row; }));
     }
     if (habits && habits.total) {
       // Habits footer: always visible, "+N more" hides other rows first.
