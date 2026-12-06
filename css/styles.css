@@ -1,3 +1,11 @@
+/* Wordmark and clock font: Outfit (SIL OFL, fonts/OFL-Outfit.txt), Latin subset. */
+@font-face {
+  font-family: "Outfit";
+  src: url("../fonts/outfit.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -19,6 +27,9 @@
   --color-habits: #695482;
   --color-notes: #a64e5d;
   --color-alert: #a8322b;
+
+  --color-quick: #c8643b;
+  --font-brand: "Outfit", "Avenir Next", "Segoe UI", system-ui, sans-serif;
 
   /* NEXT-15: display font for the heading and card titles. */
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Noto Serif", serif;
@@ -154,6 +165,12 @@ body {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.brand__name {
+  font-family: var(--font-brand);
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }
 
 .brand__mark {
@@ -2146,8 +2163,7 @@ textarea::placeholder {
   color: var(--color-alert);
 }
 
-.today-habits-line,
-.preview-item--habits .preview-item__open {
+.today-habits-line {
   color: var(--color-habits);
   font-weight: 600;
 }
@@ -2557,28 +2573,74 @@ textarea::placeholder {
 }
 [data-card="today"] .preview-item--reminder .preview-item__text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-card="today"] .preview-group:first-child { color: var(--color-alert); }
-[data-card="today"] .preview-item--habits {
-  margin-top: auto;
-  min-height: 2.4rem;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 0;
-}
-[data-card="today"] .preview-item--habits .preview-item__open {
-  display: flex; align-items: center; gap: 0.6rem; width: 100%;
-  font-size: 0.85rem;
-}
-.habits-footer__label { flex: 0 0 auto; font-weight: 700; }
-.habits-footer__track { flex: 1 1 auto; max-width: 10rem; height: 0.3rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
-.habits-footer__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-habits); }
-.habits-footer__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 [data-card="today"] .preview-item { min-height: 2.3rem; }
 [data-card="today"] .preview-item__open { padding-block: 0.2rem; }
-/* "+N more" shares the habits footer line instead of taking a row of its own. */
-[data-card="today"] { position: relative; }
-[data-card="today"]:has(.preview-item--habits) .card-more {
-  position: absolute; right: var(--card-padding); bottom: calc(var(--card-padding) + 0.2rem); margin: 0;
-}
-[data-card="today"]:has(.card-more:not([hidden])) .preview-item--habits { padding-inline-end: 6.5rem; }
 @media (max-width: 600px) {
   .task-history-filters input[type="date"] { padding-inline: 0.35rem; font-size: 0.82rem; }
+}
+
+/* Header clock pill (2026-12-06). */
+.header-clock {
+  gap: 0.6rem;
+  padding: 0.3rem 0.95rem 0.3rem 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+.header-clock__analog { width: 2.2rem; height: 2.2rem; }
+.header-clock__info { gap: 0; }
+.header-clock__date { font-family: var(--font-brand); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.01em; }
+.header-clock__time { font-family: var(--font-brand); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; }
+
+/* Centre quick-add button: sits where the four cards meet, on every screen size. */
+.dashboard { position: relative; }
+.quick-add {
+  position: absolute; top: 50%; left: 50%; z-index: 2;
+  display: grid; place-items: center;
+  width: 3.5rem; height: 3.5rem; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--color-quick); color: #fff;
+  box-shadow: 0 0 0 0.35rem var(--color-background), 0 2px 6px rgb(60 40 20 / 18%);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.quick-add svg { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.quick-add:hover { background: #b5562f; }
+.quick-add:active { transform: translate(-50%, -50%) scale(0.94); }
+.quick-add:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* Quick add lets you pick what to add. */
+.create-dialog__kinds { display: flex; gap: 0.35rem; margin: 0 0 var(--space-4); }
+.create-dialog__kinds button {
+  flex: 1 1 0; min-height: 2.5rem; padding: 0 0.5rem;
+  border: 1px solid var(--color-border); border-radius: 999px;
+  background: var(--color-surface); color: var(--color-muted); font: inherit; font-weight: 600; cursor: pointer;
+}
+.create-dialog__kinds button[aria-pressed="true"] { border-color: var(--card-accent, var(--color-text)); color: var(--card-accent, var(--color-text)); background: var(--card-tint, var(--color-surface-raised)); }
+
+/* Today progress: one thin bar under the cards for tasks, reminders and habits. */
+.today-progress {
+  display: flex; flex: 0 0 auto; align-items: center; gap: 0.75rem;
+  width: 100%; max-width: 76rem; min-height: 2.5rem; margin: clamp(0.5rem, 1.5vw, 0.9rem) auto 0; padding: 0 0.9rem;
+  border: 1px solid var(--color-border); border-radius: 999px;
+  background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.today-progress[hidden] { display: none; }
+.today-progress__label { flex: 0 0 auto; color: var(--color-today); font-family: var(--font-brand); font-weight: 700; }
+.today-progress__track { flex: 1 1 auto; height: 0.4rem; border-radius: 1rem; background: rgb(60 50 40 / 10%); overflow: hidden; }
+.today-progress__fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--color-today); transition: width 300ms ease; }
+.today-progress.is-complete .today-progress__fill { background: var(--color-todo); }
+.today-progress__count { flex: 0 0 auto; color: var(--color-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 600px) {
+  .header-clock { padding: 0.2rem 0.7rem 0.2rem 0.25rem; gap: 0.45rem; }
+  .header-clock__analog { width: 1.9rem; height: 1.9rem; }
+  .header-clock__date { font-size: 0.8rem; }
+  .header-clock__time { font-size: 0.72rem; }
+  .quick-add { width: 3.75rem; height: 3.75rem; }
+  .today-progress { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quick-add, .today-progress__fill { transition: none; }
 }

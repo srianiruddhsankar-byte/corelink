@@ -166,7 +166,7 @@
 
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
-  function renderToday(entries, reminders, habits) {
+  function renderToday(entries, reminders) {
     // Two groups so the eye lands on what slipped first (Ani, 2026-12-05):
     // "Late" (missed reminders, overdue tasks), then "Today" in time order,
     // untimed tasks after timed ones, and finished repeats last.
@@ -206,28 +206,6 @@
     if (today.length || done.length) {
       if (late.length) rows.push(createGroupLabel("Today"));
       rows.push(...today.concat(done).map(function (item) { return item.row; }));
-    }
-    if (habits && habits.total) {
-      // Pinned footer: always visible, "+N more" hides other rows first.
-      const row = createRow("preview-item--habits preview-item--pinned");
-      const button = createOpenButton("", { openQuadrant: "habits" });
-      button.removeAttribute("aria-haspopup");
-      button.setAttribute("aria-label", `Habits: ${habits.done} of ${habits.total} done today`);
-      const label = document.createElement("span");
-      label.className = "habits-footer__label";
-      label.textContent = "Habits";
-      const track = document.createElement("span");
-      track.className = "habits-footer__track";
-      const fill = document.createElement("span");
-      fill.className = "habits-footer__fill";
-      fill.style.width = `${Math.round((habits.done / habits.total) * 100)}%`;
-      track.appendChild(fill);
-      const count = document.createElement("span");
-      count.className = "habits-footer__count";
-      count.textContent = `${habits.done} of ${habits.total}`;
-      button.append(label, track, count);
-      row.appendChild(button);
-      rows.push(row);
     }
     show("today", rows, "Nothing due today.");
   }

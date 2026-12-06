@@ -39,7 +39,7 @@
     <header class="app-header">
       <div class="app-header__row">
         <div class="app-header__identity">
-          <h1 class="brand"><img class="brand__mark" src="icons/logo-128.png" alt="" width="32" height="32"><span>Corelink</span></h1>
+          <h1 class="brand"><img class="brand__mark" src="icons/logo-128.png" alt="" width="32" height="32"><span class="brand__name">Corelink</span></h1>
           <div class="header-clock" aria-label="Local date and time">
             <svg class="header-clock__analog" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle class="header-clock__face" cx="20" cy="20" r="18"></circle><path class="header-clock__ticks" d="M20 4v3M36 20h-3M20 36v-3M4 20h3"></path><line id="clock-hour" class="header-clock__hour-hand" x1="20" y1="20" x2="20" y2="11"></line><line id="clock-minute" class="header-clock__minute-hand" x1="20" y1="20" x2="20" y2="7"></line><line id="clock-second" class="header-clock__second-hand" x1="20" y1="23" x2="20" y2="6"></line><circle class="header-clock__pin" cx="20" cy="20" r="1.5"></circle></svg>
             <div class="header-clock__info">
@@ -99,7 +99,14 @@
         <ul id="week-preview" class="card-preview" aria-label="Week ahead items" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="week" data-open-quadrant="week" hidden></button>
       </section>
+      <button id="quick-add" class="quick-add" type="button" data-create-dialog="task" data-create-pick aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Quick add"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg></button>
     </main>
+
+    <button id="today-progress" class="today-progress" type="button" data-open-quadrant="today" aria-label="Today's progress" hidden>
+      <span class="today-progress__label">Today</span>
+      <span class="today-progress__track"><span id="today-progress-fill" class="today-progress__fill"></span></span>
+      <span id="today-progress-count" class="today-progress__count"></span>
+    </button>
 
     <dialog id="quadrant-dialog" class="create-dialog quadrant-dialog" aria-label="Card details">
       <section class="detail-page" data-detail-page="today" hidden aria-labelledby="detail-today-heading">
@@ -279,6 +286,11 @@
           <h2 id="create-dialog-title">Add item</h2>
           <button id="create-dialog-close" class="create-dialog__close" type="button" aria-label="Close">Close</button>
         </header>
+        <div id="create-dialog-kinds" class="create-dialog__kinds" role="group" aria-label="What to add" hidden>
+          <button type="button" data-create-kind="task">Task</button>
+          <button type="button" data-create-kind="reminder">Reminder</button>
+          <button type="button" data-create-kind="habit">Habit</button>
+        </div>
         <div id="create-reminder-panel" class="create-dialog__form-panel" hidden>
           <form id="today-reminder-form" class="today-reminder-entry">
             <label for="today-reminder-title">Reminder</label>
