@@ -1050,6 +1050,17 @@
     }
   }
 
+  // NEXT-13: a short tick animation before the list re-renders. Saving starts at
+  // once; only the redraw waits (about 0.2 s), and never with reduced motion.
+  function playTick(checkbox) {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!checkbox.checked || reduced) return Promise.resolve();
+    checkbox.classList.add("is-ticking");
+    const row = checkbox.closest("li");
+    if (row) row.classList.add("is-completing");
+    return new Promise(function (resolve) { window.setTimeout(resolve, 220); });
+  }
+
   async function handleTodayCompletion(event) {
     if (!(event.target instanceof HTMLInputElement)) return;
     const checkbox = event.target;
@@ -1061,8 +1072,10 @@
         showStatus("");
         return;
       } else if (checkbox.matches("[data-today-task-complete]")) {
+        const settle = playTick(checkbox);
         const outcome = await window.CorelinkTasks.completeTask(checkbox.dataset.taskId);
         if (!outcome) throw new Error("This task is no longer available.");
+        await settle;
         renderTodo();
         renderHistory();
         if (outcome.type === "history") {
@@ -1439,8 +1452,10 @@
     if (!(event.target instanceof HTMLInputElement) || !event.target.matches("[data-habit-complete]")) return;
     const checkbox = event.target;
     try {
+      const settle = playTick(checkbox);
       if (checkbox.checked) await window.CorelinkHabits.completeHabit(checkbox.dataset.habitId);
       else await window.CorelinkHabits.uncompleteHabit(checkbox.dataset.habitId);
+      await settle;
       showHabitStatus("");
       renderHabits();
     } catch (error) {
