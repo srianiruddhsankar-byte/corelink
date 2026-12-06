@@ -188,10 +188,14 @@
         <header class="create-dialog__header detail-page__header">
           <h2 id="detail-week-heading">Week ahead</h2>
           <div class="detail-page__actions">
+            <div class="range-switch" role="group" aria-label="Show">
+              <button type="button" data-week-range="7" aria-pressed="true">Week</button>
+              <button type="button" data-week-range="31" aria-pressed="false">Month</button>
+            </div>
             <button class="create-dialog__close" type="button" data-quadrant-close>Close</button>
           </div>
         </header>
-        <div id="week-list" class="detail-page__content week-list" aria-label="The next 7 days" aria-busy="true"></div>
+        <div id="week-list" class="detail-page__content week-list" aria-label="The days ahead" aria-busy="true"></div>
       </section>
     </dialog>
 

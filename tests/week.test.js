@@ -47,6 +47,13 @@ async function main() {
       const popup = page.locator("[data-detail-page='week']");
       await popup.waitFor({ state: "visible" });
       check(await popup.locator(".week-day").count() === 7, `${size}: popup lists all 7 days`);
+      // Month ahead: 31 days, only days with something on them; opens on Week again.
+      await popup.locator("[data-week-range='31']").click();
+      check(await page.textContent("#detail-week-heading") === "Month ahead", `${size}: switch shows Month ahead`);
+      const monthText = await popup.locator("#week-list").textContent();
+      check(monthText.includes("Far away") && !monthText.includes("Nothing planned"), `${size}: month lists later tasks and skips empty days`);
+      await popup.locator("[data-week-range='7']").click();
+      check(await popup.locator(".week-day").count() === 7, `${size}: switch back to Week`);
       if (shots) await page.screenshot({ path: `${shots}/week-${viewport.width}.png` });
 
       // "+ Add" on a day creates a task due that day.

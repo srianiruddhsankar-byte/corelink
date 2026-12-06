@@ -2462,6 +2462,28 @@ textarea::placeholder {
   cursor: pointer;
 }
 
+/* Week / Month switch in the Week ahead popup (Ani, 2026-12-06). */
+.range-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  background: var(--card-tint);
+}
+.range-switch button {
+  min-height: 2rem;
+  padding: 0 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--card-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.range-switch button[aria-pressed="true"] { background: var(--card-accent); color: #fff; }
+
 /* Week ahead popup (NEXT-12): one block per day, each with its own "+ Add". */
 .week-list {
   display: grid;

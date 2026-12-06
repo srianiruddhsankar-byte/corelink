@@ -1,4 +1,4 @@
-// Google Calendar (NEXT-07): read-only events for today and the next 7 days.
+// Google Calendar (NEXT-07): read-only events for today and the next 31 days.
 // Asks the "google-calendar" Edge Function, which keeps the Google token on the
 // server. The last answer is cached on this device, so events still show offline.
 // Cards read events through eventsOn(); they never call Supabase or Google.
@@ -8,6 +8,7 @@
   const CACHE_KEY = "corelink.calendar";
   const CONNECTING_KEY = "corelink.calendar.connecting";
   const REFRESH_MS = 15 * 60000;
+  const RANGE_DAYS = 32;
   const listeners = [];
   let cache = readCache();
   let loading = null;
@@ -65,7 +66,13 @@
     if (!force && current && Date.now() - current.fetchedAt < REFRESH_MS) return Promise.resolve();
     if (loading) return loading;
     const now = new Date();
-    loading = call({ action: "events", timeMin: startOfDay(now).toISOString(), timeMax: startOfDay(now, 8).toISOString() })
+    const ask = function (days) {
+      return call({ action: "events", timeMin: startOfDay(now).toISOString(), timeMax: startOfDay(now, days).toISOString() });
+    };
+    // Today and the next 31 days (Month ahead). A server still on the old
+    // 15-day limit refuses that, so fall back to the week.
+    loading = ask(RANGE_DAYS)
+      .catch(function () { return ask(8); })
       .then(function (data) {
         const still = currentUser();
         if (!still || still.id !== user.id) return;

@@ -14,11 +14,12 @@
   }
 
   // Returns 7 days: [{ dateKey, label, shortLabel, weekday, events, tasks, reminders }], tomorrow first.
-  function getWeek(now) {
+  // count: 7 (Week ahead, default) or 31 (Month ahead).
+  function getWeek(now, count) {
     const currentTime = now === undefined ? new Date() : now;
     const state = window.CorelinkState;
     const days = [];
-    for (let offset = 1; offset <= 7; offset += 1) {
+    for (let offset = 1; offset <= (count || 7); offset += 1) {
       const date = addDays(currentTime, offset);
       days.push({
         dateKey: state.localDateKey(date),
@@ -118,11 +119,13 @@
     return item;
   }
 
-  // The popup: every day of the week, each with its own "+ Add".
-  function renderDetail(list, days) {
+  // The popup: every day of the week, each with its own "+ Add". The month
+  // view (Ani, 2026-12-06) lists only days with something on them.
+  function renderDetail(list, days, onlyBusy) {
     if (!list) return;
     const fragment = document.createDocumentFragment();
     for (const day of days) {
+      if (onlyBusy && !dayItems(day).length) continue;
       const section = document.createElement("section");
       section.className = "week-day";
       const header = document.createElement("div");
@@ -153,6 +156,12 @@
       }
       section.appendChild(items);
       fragment.appendChild(section);
+    }
+    if (!fragment.children.length) {
+      const empty = document.createElement("p");
+      empty.className = "week-day__empty";
+      empty.textContent = "Nothing in the next 31 days.";
+      fragment.appendChild(empty);
     }
     list.replaceChildren(fragment);
     list.setAttribute("aria-busy", "false");
