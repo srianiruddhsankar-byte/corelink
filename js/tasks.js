@@ -506,6 +506,18 @@
     return window.CorelinkState.getRecords("taskHistory");
   }
 
+  // NEXT-19: is this task due on dateKey? One-off and after-completion tasks:
+  // only on their due date. Fixed repeating tasks: every scheduled day from
+  // their current due date on.
+  function occursOn(task, dateKey) {
+    if (!task || !isActive(task)) return false;
+    const dueDate = normalizeDueDate(task.dueDate);
+    if (!dueDate) return false;
+    const recurrence = task.recurrence;
+    if (!recurrence || recurrence.mode === "completion" || !recurrence.anchorDate) return dueDate === dateKey;
+    return dateKey >= dueDate && isFixedOccurrenceOn(recurrence, recurrence.anchorDate, dateKey);
+  }
+
   function getTask(id) {
     return window.CorelinkState.getRecords("tasks").find(function (task) {
       return task.id === id;
@@ -513,6 +525,7 @@
   }
 
   window.CorelinkTasks = Object.freeze({
+    occursOn,
     createTask,
     updateTask,
     completeTask,

@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Pick a day (NEXT-19, Ani, 2026-12-06): tap the date in the header to open a month calendar. Days with something on them have a dot. Pick a past day to see what you finished and how many habits you ticked; pick today or a later day to see its events, reminders and tasks (repeating ones too). A future day counts everything due before it as done and tells you how many tasks are due from today to then. New file `js/day-view.js`. Test: `tests/day-view.test.js`.
 - Delete account (I-009, 2026-12-06): Profile → "Delete account" asks first, downloads a backup file, then deletes your account and everything saved online, and signs you out. Your data stays on this device. Needs `supabase/migrations/006_delete_account.sql` run once in the Supabase SQL editor; until then it says deleting isn't switched on and removes nothing. Tests: `tests/account.test.js`, `tests/delete-account-sql.test.sql`.
 - Connect Jarvis (NEXT-08, Ani, 2026-12-06): Jarvis is optional and has no button in the app, since most people won't use it (Ani, 2026-12-06). The owner makes a secret key in the Supabase SQL Editor with `select public.jarvis_key_new('email')` (shown once, only its hash is stored). With it Jarvis can read and update this account's tasks, habits and notes through two database functions (`supabase/migrations/005_jarvis.sql`), with the same version checks as sync and only ever on this account's rows. A new key or `jarvis_key_revoke('email')` stops the old key at once. Needs migration 005 run once in Supabase.
 
