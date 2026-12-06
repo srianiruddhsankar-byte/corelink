@@ -6,18 +6,18 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 (none: every open idea is ranked under On the roadmap)
 
 ## On the roadmap
-- **I-047** — Refine the colour palette and fix inconsistent colours and styles across Corelink (Ani, 2026-12-06). → NEXT-18
-- **I-048** — Kinder, context-aware empty states, e.g. "Nothing in the next 7 days" or "All caught up for now. Tap + to plan ahead." (Ani, 2026-12-06). → NEXT-18
-- **I-049** — A little more padding inside cards (Ani, 2026-12-06). → NEXT-18
-- **I-050** — Inner buttons and controls use corner radii that match their card (Ani, 2026-12-06). → NEXT-18
-- **I-054** — Bolder card headings (Today, To-do, Habits, Week ahead) for clearer hierarchy (Ani, 2026-12-06). They are already bold serif in the card colour; the polish pass makes them a touch larger and heavier. → NEXT-18
-- **I-002** — Background with subtle interest (faint paper texture or abstract shapes), still flat, no gradients. → NEXT-18
 - **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits. → later list in next.md
 - **I-005** — Daily focus widget showing only today's priorities. → later list in next.md
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 - **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). → later list in next.md (ask Ani first: breaks the four-card rule)
 
 ## Built
+- **I-047** — Consistent colour palette (Ani, 2026-12-06). Built: every colour now comes from named palette values (one blue family for the Focus bar and calendar, one soft red for late items). → NEXT-18
+- **I-048** — Kinder empty states (Ani, 2026-12-06). Built: "All caught up. Tap + to plan ahead.", "A clear day.", "Free day.", "Start a habit with +." and more. → NEXT-18
+- **I-049** — More padding inside cards (Ani, 2026-12-06). Built. → NEXT-18
+- **I-050** — Matching corner radii (Ani, 2026-12-06). Built: the last odd corners use one small radius. → NEXT-18
+- **I-054** — Bolder card headings (Ani, 2026-12-06). Built: larger, heavier serif headings. → NEXT-18
+- **I-002** — Background with subtle interest (Ani). Built: a faint paper grain on the page, still flat. → NEXT-18
 - **I-003** — Tap the date to open a calendar and pick a past or near-future day (Ani, 2026-12-06). Built: "Pick a day" month popup; past days show what was done and habits ticked, today and later show what's planned. → NEXT-19
 - **I-055** — On a future day, treat tasks due before it as done and show what's left to do by then (Ani, 2026-12-06). Built: the day shows only its own plan, plus "From today to then: N tasks due". → NEXT-19
 - **I-051** — Calmer, less cluttered header (Ani, 2026-12-06). Already done: header buttons moved into the profile circle (PR 47) and the date sits in one clock pill (PR 59).

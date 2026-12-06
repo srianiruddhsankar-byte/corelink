@@ -151,7 +151,7 @@
       if (!items.children.length) {
         const empty = document.createElement("p");
         empty.className = "week-day__empty";
-        empty.textContent = "Nothing planned.";
+        empty.textContent = "Free day.";
         items.appendChild(empty);
       }
       section.appendChild(items);
@@ -160,7 +160,7 @@
     if (!fragment.children.length) {
       const empty = document.createElement("p");
       empty.className = "week-day__empty";
-      empty.textContent = "Nothing in the next 31 days.";
+      empty.textContent = "Nothing in the next 31 days. Enjoy the space.";
       fragment.appendChild(empty);
     }
     list.replaceChildren(fragment);

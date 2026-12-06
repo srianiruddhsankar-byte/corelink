@@ -264,7 +264,7 @@
     if (!rows.length) {
       const empty = document.createElement("li");
       empty.className = "preview-empty";
-      empty.textContent = "Nothing scheduled today.";
+      empty.textContent = nextUp && nextUp.length ? "A clear day so far." : "A clear day. Tap + to add something.";
       rows.push(empty);
       if (nextUp && nextUp.length) {
         // An empty Today still says what is coming (Ani, 2026-12-06).
@@ -304,7 +304,7 @@
       row.appendChild(button);
       rows.push(row);
     }
-    show("today", rows, "Nothing due today.");
+    show("today", rows, "All caught up for today.");
   }
 
   // sections: CorelinkTasks.getSections() → { overdue, today, upcoming, noDueDate } by priority
@@ -346,8 +346,8 @@
     const repeating = entries.filter(function (entry) { return entry.task.recurrence; }).map(function (entry) {
       return createTaskRow(entry.task, entry.priority, chipFor(entry));
     });
-    show("todo", oneOff, "No tasks.");
-    show("todo-repeat", repeating, "No repeating tasks.");
+    show("todo", oneOff, "All caught up. Tap + to plan ahead.");
+    show("todo-repeat", repeating, "No repeating tasks yet.");
   }
 
   function renderHabits(habits, today) {
@@ -368,7 +368,7 @@
       else if (!status.scheduled) row.appendChild(createTag("Not today"));
       return row;
     });
-    show("habits", rows, "No habits yet.");
+    show("habits", rows, "Start a habit with +. Small and daily works best.");
   }
 
   // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with events, tasks and reminders.

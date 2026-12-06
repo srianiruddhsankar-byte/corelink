@@ -57,7 +57,7 @@ async function main() {
       await popup.locator("[data-week-range='31']").click();
       check(await page.textContent("#detail-week-heading") === "Month ahead", `${size}: switch shows Month ahead`);
       const monthText = await popup.locator("#week-list").textContent();
-      check(monthText.includes("Far away") && !monthText.includes("Nothing planned"), `${size}: month lists later tasks and skips empty days`);
+      check(monthText.includes("Far away") && !monthText.includes("Free day."), `${size}: month lists later tasks and skips empty days`);
       await popup.locator("[data-week-range='7']").click();
       check(await popup.locator(".week-day").count() === 7, `${size}: switch back to Week`);
       if (shots) await page.screenshot({ path: `${shots}/week-${viewport.width}.png` });
