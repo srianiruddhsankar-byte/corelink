@@ -3,9 +3,11 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Delete account (I-009, 2026-12-06): Profile → "Delete account" asks first, downloads a backup file, then deletes your account and everything saved online, and signs you out. Your data stays on this device. Needs `supabase/migrations/006_delete_account.sql` run once in the Supabase SQL editor; until then it says deleting isn't switched on and removes nothing. Tests: `tests/account.test.js`, `tests/delete-account-sql.test.sql`.
 - Connect Jarvis (NEXT-08, Ani, 2026-12-06): Jarvis is optional and has no button in the app, since most people won't use it (Ani, 2026-12-06). The owner makes a secret key in the Supabase SQL Editor with `select public.jarvis_key_new('email')` (shown once, only its hash is stored). With it Jarvis can read and update this account's tasks, habits and notes through two database functions (`supabase/migrations/005_jarvis.sql`), with the same version checks as sync and only ever on this account's rows. A new key or `jarvis_key_revoke('email')` stops the old key at once. Needs migration 005 run once in Supabase.
 
 ### Changed
+- Profile popup tidied (Ani, 2026-12-06): a round avatar with your email and a coloured sync dot, then soft tiles for Google Calendar, Backup file and Notifications in an orange accent; notification switches are real on/off toggles; sections settle in one by one (off with reduced motion); Sign out sits at the bottom.
 - Popups and buttons (NEXT-13 part 2, 2026-12-06): popups fade and rise in (on phones the bottom sheet slides up) and fade out when closed; buttons dip slightly when pressed. Off with reduced motion.
 - Tick animation (NEXT-13 part 1, 2026-12-06): ticking a task or habit gives the box a quick pop and the row fades softly for about 0.2 s before the list updates. Saving starts right away. Off when the device asks for reduced motion.
 - Week ahead days (Ani, 2026-12-06): every day on the card lists all its things and scrolls inside itself (down in the laptop columns, sideways in the phone rows), and tapping a day opens that day's plan alone, with Week / Month to go back.
