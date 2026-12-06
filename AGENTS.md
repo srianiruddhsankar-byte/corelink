@@ -33,7 +33,8 @@ Don't start later steps unless Ani asks.
 - Never insert user text as HTML (no `innerHTML` with user content).
 - Claude merges its own PRs once checks pass, without asking (Ani, 2026-12-03). Exception: PRs that only log ideas (`ideas/`) stay open until Ani says to merge. Other production changes (Supabase, Vercel settings) still need Ani's OK.
 - After 3 failed attempts at the same thing: stop and report.
-- New ideas go in `ideas/ideas.md`. Unfixed bugs go in `ideas/problems.md` (next free P- ID).
+- New ideas go in `ideas/ideas.md` (next free I- ID). Unfixed bugs and design issues go in `ideas/problems.md` (next free P- ID). Log them when Ani gives them, and rank each in `roadmap/now.md` (fixes) or `roadmap/next.md` (features) in the same PR, so nothing gets lost.
+- Every build PR also updates the tracking files in the same PR: the ideas or problems it finishes move to Built or `ideas/done.md`, and `roadmap/now.md` / `next.md` show the new state. No separate status-only PRs.
 
 ## Run and check
 - Run: serve the folder (for example `npx serve .`) and open it in a browser.

@@ -1,6 +1,5 @@
 # Problems
 
-Known bugs not fixed yet. Each one is scheduled in `roadmap/now.md`.
+Known bugs and design issues not fixed yet, each with a P- ID (never reused). Each one is ranked in `roadmap/now.md`. The PR that fixes one moves it to `ideas/done.md` in the same PR.
 
-- **P-005** — Data exists only in one browser, with no reminder to back up. → FIX-04, then NEXT-05
-- **P-006** — Habit popup calendar puts the habit's start date in the wrong weekday column (Fri Dec 4, 2026 shows under Tue). → NEXT-11 (Habits)
+- **P-007** — The cards look flat: no depth behind the tiles, so they don't stand off the page. Add a soft shadow or raised edge that fits the paper look (no gradients). → FIX-08
