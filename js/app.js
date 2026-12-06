@@ -805,7 +805,7 @@
     }
     const habitsLine = document.getElementById("today-habits-summary");
     if (habitsLine) {
-      habitsLine.textContent = habits.total ? `Habits: ${habits.done} of ${habits.total} done today` : "No habits scheduled today";
+      habitsLine.textContent = habits.total ? `Habits: ${habits.done} of ${habits.total} done today` : "No habits due today";
     }
 
     const todayReminders = window.CorelinkState.getActiveReminders(now).filter(function (reminder) {
@@ -825,7 +825,7 @@
     if (items.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = "No tasks due today.";
+      empty.textContent = "All caught up for today.";
       fragment.appendChild(empty);
     } else {
       let group = "";
@@ -1389,7 +1389,7 @@
     if (habits.length === 0) {
       const emptyState = document.createElement("p");
       emptyState.className = "empty-state";
-      emptyState.textContent = "No habits yet.";
+      emptyState.textContent = "Start a habit with +. Small and daily works best.";
       fragment.appendChild(emptyState);
     } else {
       for (const habit of habits) {

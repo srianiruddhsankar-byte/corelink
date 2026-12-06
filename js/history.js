@@ -115,7 +115,7 @@
     if (matches.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty-state";
-      empty.textContent = all.length ? "No finished tasks match." : "No completed tasks yet.";
+      empty.textContent = all.length ? "No finished tasks match." : "Finished tasks will show up here.";
       fragment.appendChild(empty);
     }
     const now = new Date();
