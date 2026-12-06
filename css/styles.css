@@ -2551,13 +2551,17 @@ textarea::placeholder {
   display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border-radius: 50%;
   background: var(--color-goal); color: #fff; font-size: 0.66rem;
 }
+/* Same rounded square as the cards' + buttons, filled a shade darker than the bar. */
 .focus-bar__add {
-  flex: 0 0 auto; min-width: 1.95rem; height: 1.95rem; padding: 0 0.7rem; border: 0; border-radius: 999px;
-  background: var(--color-goal); color: #fff; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
-  transition: background 150ms ease;
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 0.35rem;
+  min-width: 2rem; height: 2rem; padding: 0 0.65rem;
+  border: 1px solid var(--color-goal-edge); border-radius: var(--radius-control);
+  background: #cdd8e8; color: var(--color-goal); font: inherit; font-size: 0.85rem; font-weight: 650; cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
 }
-.focus-bar__add:hover { background: #24426f; }
-.focus-bar__add--icon { padding: 0; font-size: 1.25rem; font-weight: 500; line-height: 1; }
+.focus-bar__add:hover { border-color: var(--color-goal); background: #c3d0e3; }
+.focus-bar__add svg { display: block; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.focus-bar__add--icon { width: 2rem; padding: 0; }
 .focus-bar__add[hidden] { display: none; }
 .focus-bar__goals:empty { display: none; }
 .focus-bar__empty { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--color-muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }

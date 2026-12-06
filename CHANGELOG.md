@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Changed
+- Focus bar add button (Ani, 2026-12-06): same rounded square as the cards' + buttons, filled a shade darker than the blue bar, with a drawn plus that sits exactly in the centre.
 - Focus bar (Ani, 2026-12-06): "This week" is now a blue serif heading like the card titles, and the add button is a solid blue round "+" (or "+ Add goal" pill when empty).
 - Focus bar (Ani, 2026-12-06): back to rounded pills that fill with progress, now on a soft blue bar instead of white paper.
 - Focus bar polish (Ani, 2026-12-06): deeper blue, goals as crisp paper chips with a thin progress line along the bottom and a filled ✓ when done, and the heading reads "This week" with the week's dates instead of small capitals.
