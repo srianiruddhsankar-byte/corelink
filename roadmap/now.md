@@ -20,8 +20,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** NEXT-13 small animations (PRs 77, 79) and NEXT-17 Profile tidy-up + Delete account (2026-12-06). NEXT-19 Pick a day also done. NEXT-18 visual polish done too. Next: the later list in `roadmap/next.md` (I-004, I-005, I-008, I-001), when Ani picks one (NEXT-02 not needed, NEXT-07 finished 2026-12-06).
 
 ## Open fixes (Ani, 2026-12-07), highest first
-10b. **FIX-14 — Page scrolls again (P-014).** Top priority: the one-screen rule. Done when: no page scroll at laptop, iPad and phone sizes (smoke test checks it).
-11. **FIX-11 — Centre popups on phones (P-011).** Done when: popups open centred on phone widths, still fit without page scroll.
+10b. ✅ **FIX-14 — Page scrolls again (P-014).** Done 2026-12-07. Top priority: the one-screen rule. Done when: no page scroll at laptop, iPad and phone sizes (smoke test checks it).
+11. ✅ **FIX-11 — Centre popups on phones (P-011).** Done 2026-12-07. Done when: popups open centred on phone widths, still fit without page scroll.
 12. **FIX-10 — Clipped text and tiny labels (P-010).** Done when: no clipped labels at laptop, iPad and phone widths, and the smallest labels are readable.
 13. **FIX-13 — Calendar events vs tasks (P-013).** Done when: events show no tick box and a light calendar marker, tasks keep tick boxes, all in one time order.
 14. **FIX-12 — Stronger Now / Today / Later headings (P-012).** Done when: section headings clearly stand out from the card tint.

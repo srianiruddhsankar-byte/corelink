@@ -65,6 +65,12 @@
   box-sizing: border-box;
 }
 
+html {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* The dashboard always fits the screen: the header takes what it needs and
    the four cards share the rest. Long lists open in popups instead. */
 body {
@@ -73,8 +79,9 @@ body {
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
+  /* FIX-14: the page itself never scrolls; long lists scroll inside popups. */
+  overflow: hidden;
+  overscroll-behavior: none;
   margin: 0;
   padding: clamp(0.75rem, 2.5vw, 2rem);
   background: var(--color-background);
@@ -818,15 +825,11 @@ textarea::placeholder {
     min-height: 2.75rem;
   }
 
+  /* FIX-11: popups sit in the middle of the screen on phones too. */
   .create-dialog {
-    position: fixed;
-    inset: auto 0 0;
-    width: 100%;
-    max-width: none;
-    max-height: 92dvh;
-    margin: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    width: calc(100% - 1.5rem);
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100dvh - 2rem);
   }
 
   .create-dialog__panel {
@@ -1999,6 +2002,11 @@ textarea::placeholder {
 
 /* Short screens (phone held sideways): tighter cards so items still show. */
 @media (max-height: 500px) {
+  /* FIX-14: on short screens (phone turned sideways) cards shrink to fit. */
+  .dashboard {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
   :root {
     --card-padding: 0.6rem 0.8rem;
   }
@@ -2925,7 +2933,7 @@ a.week-item { text-decoration: none; }
   100% { transform: scale(1); }
 }
 
-/* NEXT-13 part 2: popups fade and rise in (bottom sheets slide up on phones),
+/* NEXT-13 part 2: popups fade and rise in,
    fade out on close where the browser supports it; buttons dip when pressed. */
 @media (prefers-reduced-motion: no-preference) {
   .create-dialog,
@@ -2966,10 +2974,6 @@ a.week-item { text-decoration: none; }
   button:not(.quick-add):not(:disabled):active {
     transform: scale(0.96);
   }
-}
-
-@media (prefers-reduced-motion: no-preference) and (max-width: 600px) {
-  .create-dialog { --enter-y: 1.5rem; }
 }
 
 /* NEXT-19: the date pill opens "Pick a day". */
