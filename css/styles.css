@@ -3046,3 +3046,53 @@ button.header-clock:hover { border-color: var(--color-today); box-shadow: var(--
 body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.17 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* FIX-09: twelve thin hour dashes, the quarter ones a touch longer. */
+.header-clock__ticks { stroke-width: 1.1; }
+
+/* FIX-10: no label smaller than 12px, and titles on phones get two lines instead of "Task t...". */
+.preview-group,
+.card .preview-item.preview-now,
+.focus-bar__dates,
+.when-chip,
+.focus-goal__percent { font-size: 0.75rem; }
+.focus-ring__value { font-size: 0.7rem; }
+.week-col__day { font-size: 0.78rem; }
+@media (max-width: 600px) {
+  .when-chip { font-size: 0.72rem; }
+  .when-chip__ampm { font-size: 0.8em; letter-spacing: -0.02em; }
+  /* Narrow cards: a time chip drops under the title, so the title gets the full width. */
+  .card .preview-item:has(> .preview-item__check + .preview-item__open + .when-chip) {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .card .preview-item:has(> .preview-item__check + .preview-item__open + .when-chip) > .preview-item__open {
+    flex-basis: calc(100% - 2rem);
+    padding-bottom: 0;
+  }
+  .card .preview-item > .preview-item__check + .preview-item__open + .when-chip {
+    margin: 0 0 0.25rem calc(1.2rem + var(--space-2));
+    min-width: 0;
+  }
+  .header-clock__time { font-size: 0.78rem; }
+  .card .preview-item__open {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* FIX-12: Late / Now / Today / Any time headings stand out from the card tint. */
+.card .preview-item.preview-group {
+  color: var(--card-accent);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+[data-card="today"] .preview-group--late,
+[data-card="todo"] .preview-group--late { color: var(--color-alert); }
+.card .preview-item.preview-now { font-weight: 800; }
+.card .preview-item.preview-now::after { opacity: 0.8; }
