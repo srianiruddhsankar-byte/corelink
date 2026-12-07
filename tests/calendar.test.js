@@ -75,6 +75,28 @@ async function main() {
       check(await page.getAttribute("#today-preview a.preview-item__event", "href") === EVENTS[0].link, `${size}: an event opens in Google Calendar`);
       check(await page.$$eval("#today-preview a", function (links) { return links.every(function (link) { return link.href.startsWith("https://"); }); }), `${size}: unsafe links are dropped`);
       check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
+      // FIX-13: events have no tick box, tasks keep theirs, in one time order.
+      check(await page.$$eval("#today-preview .preview-item--event", function (rows) { return rows.length > 0 && rows.every(function (row) { return !row.querySelector("input"); }); }), `${size}: events have no tick box`);
+      await page.evaluate(async function (dateKey) {
+        await window.CorelinkTasks.createTask({ title: "Pack bags", dueDate: dateKey, dueTime: "08:00" });
+        await window.CorelinkTasks.createTask({ title: "Hotel check-in", dueDate: dateKey, dueTime: "12:00" });
+      }, day(2));
+      await page.reload();
+      await waitReady(page);
+      await page.waitForFunction(function () { return document.getElementById("week-preview").textContent.includes("Pack bags"); });
+      await page.$eval('[data-card="week"] .card-heading-button', function (button) { button.click(); });
+      await page.waitForFunction(function () { return document.getElementById("week-list").textContent.includes("Hotel check-in"); });
+      const flightDay = await page.$$eval("#week-list .week-day", function (days) {
+        const found = days.find(function (d) { return d.textContent.includes("Flight"); });
+        return [...found.querySelectorAll(".week-row, .week-item--event")].map(function (row) {
+          return (row.querySelector("input") ? "[ ] " : "") + row.querySelector(".week-item__title").textContent;
+        }).join("|");
+      });
+      check(flightDay === "[ ] Pack bags|Flight|[ ] Hotel check-in", `${size}: schedule shows tasks with tick boxes and events without, in time order (${flightDay})`);
+      await page.click('#week-list input[aria-label="Complete task: Pack bags"]');
+      await page.waitForFunction(function () { return !document.getElementById("week-list").textContent.includes("Pack bags"); });
+      check(true, `${size}: ticking a task in the schedule completes it`);
+      await page.keyboard.press("Escape");
       check(!(await page.evaluate(function () {
         const el = document.scrollingElement;
         return el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;

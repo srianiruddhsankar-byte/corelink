@@ -101,6 +101,20 @@
     return item;
   }
 
+  // Tasks keep their tick box in the schedule; events never get one (FIX-13).
+  function createTaskItem(task) {
+    const row = document.createElement("div");
+    row.className = "week-row";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = "preview-item__check";
+    check.setAttribute("aria-label", `Complete task: ${task.title}`);
+    check.dataset.todayTaskComplete = "true";
+    check.dataset.taskId = task.id;
+    row.append(check, createItem("task", task.title, task.dueTime, { taskOpen: "true", taskId: task.id }));
+    return row;
+  }
+
   function createEventItem(event) {
     const item = document.createElement(event.link ? "a" : "div");
     item.className = "week-item week-item--event";
@@ -146,7 +160,7 @@
       for (const entry of dayItems(day)) {
         if (entry.kind === "event") items.appendChild(createEventItem(entry.item));
         else if (entry.kind === "reminder") items.appendChild(createItem("reminder", entry.item.title, entry.item.dueTime, { openQuadrant: "today" }));
-        else items.appendChild(createItem("task", entry.item.title, entry.item.dueTime, { taskOpen: "true", taskId: entry.item.id }));
+        else items.appendChild(createTaskItem(entry.item));
       }
       if (!items.children.length) {
         const empty = document.createElement("p");
