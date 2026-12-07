@@ -23,13 +23,13 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 10b. ✅ **FIX-14 — Page scrolls again (P-014).** Done 2026-12-07. Top priority: the one-screen rule. Done when: no page scroll at laptop, iPad and phone sizes (smoke test checks it).
 11. ✅ **FIX-11 — Centre popups on phones (P-011).** Done 2026-12-07. Done when: popups open centred on phone widths, still fit without page scroll.
 12. ✅ **FIX-10 — Clipped text and tiny labels (P-010).** Done 2026-12-07. Done when: no clipped labels at laptop, iPad and phone widths, and the smallest labels are readable.
-13. **FIX-13 — Calendar events vs tasks (P-013).** Done when: events show no tick box and a light calendar marker, tasks keep tick boxes, all in one time order.
+13. ✅ **FIX-13 — Calendar events vs tasks (P-013).** Done 2026-12-07. Done when: events show no tick box and a light calendar marker, tasks keep tick boxes, all in one time order.
 14. ✅ **FIX-12 — Stronger Now / Today / Later headings (P-012).** Done 2026-12-07. Done when: section headings clearly stand out from the card tint.
 15. ✅ **FIX-09 — Analog clock polish (P-008, P-009).** Done 2026-12-07. Done when: no jitter on the second tick, and 12 dashes with no numerals.
 
 16. **FIX-15 — Midnight test fails (P-015).** Done when: `tests/midnight.test.js` passes again (fix the app if it is a real bug, the test if it is date-dependent).
 
-FIX-12 and FIX-09 were grouped with FIX-10 in one PR. Next: FIX-13, then FIX-15.
+FIX-12 and FIX-09 were grouped with FIX-10 in one PR. Next: FIX-15.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)

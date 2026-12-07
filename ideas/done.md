@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-013** — Calendar events and tasks looked alike. Fixed by FIX-13: events have no tick box and no coloured edge, just a small calendar mark on a light blue wash; tasks keep tick boxes, now also in the Week ahead popup; everything stays in one time order.
 - **P-010** — Clipped text and tiny labels. Fixed by FIX-10: no label under 12px; on phones task titles get two lines and the time chip sits under the title, with a smaller AM/PM.
 - **P-012** — Late / Now / Today headings blended into the card. Fixed by FIX-12: they use the card's colour, heavier and slightly larger.
 - **P-008**, **P-009** — Analog clock jitter and missing hour marks. Fixed by FIX-09: the clock ticks on the real second, the minute hand steps once a minute, and the face has 12 dashes (no numerals).

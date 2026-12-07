@@ -1113,6 +1113,8 @@
     reminderList = document.getElementById("today-reminder-list");
     upcomingReminderList = document.getElementById("upcoming-reminder-list");
     if (todayList) todayList.addEventListener("change", handleTodayCompletion);
+    const weekList = document.getElementById("week-list");
+    if (weekList) weekList.addEventListener("change", handleTodayCompletion);
     const todoSections = document.querySelector(".todo-sections");
     if (todoSections) todoSections.addEventListener("change", handleTodayCompletion);
     syncReminderDateInput();
