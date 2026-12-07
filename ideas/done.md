@@ -2,6 +2,8 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-014** — The page scrolled again. Fixed by FIX-14: the page itself is locked (no scroll or overscroll at all), and on short screens such as a phone turned sideways the cards shrink to fit instead of pushing the page past the screen.
+- **P-011** — On phones, popups sat at the bottom of the screen. Fixed by FIX-11: they open in the middle of the screen at every size.
 - **P-007** — The cards looked flat, with no depth behind the tiles. Fixed by FIX-08: the four cards and the Focus bar sit on a soft, warm paper shadow, and cards lift slightly on hover (laptop).
 - **P-002** — Two open tabs overwrote each other's saved data. Fixed by FIX-01: every save reads the newest data in the same storage transaction, and other open tabs refresh on their own.
 - **P-003** — No way to untick a habit, delete a habit, or restore a task from History. Fixed by FIX-02: habits can be unticked and deleted (with a confirm), and History has a Restore button.

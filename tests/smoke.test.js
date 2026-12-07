@@ -8,7 +8,8 @@ const { serve, check, watchErrors, waitReady } = require("./helpers");
 const SIZES = [
   { name: "laptop", width: 1280, height: 800 },
   { name: "tablet", width: 820, height: 1180 },
-  { name: "phone", width: 390, height: 844 }
+  { name: "phone", width: 390, height: 844 },
+  { name: "phone sideways", width: 844, height: 390 }
 ];
 const TRICKY = '<img src=x onerror="window.__hacked=1">Buy milk';
 
@@ -103,6 +104,19 @@ async function main() {
       check(kept === "1,1,1", `${at}: task, habit and note survive a reload`);
       check(await page.evaluate(function () { return window.__hacked === undefined; }), `${at}: note markup does not run`);
       check(!(await pageScrolls(page)), `${at}: page does not scroll`);
+      await page.mouse.wheel(0, 600);
+      check(await page.evaluate(function () { return window.scrollY === 0 && document.body.scrollTop === 0; }), `${at}: the wheel does not move the page`);
+
+      // FIX-11: the Add popup opens in the middle of the screen.
+      await page.locator('[data-card="todo"] [data-create-dialog="task"]').click();
+      await page.waitForFunction(function () { return document.getElementById("create-dialog").open; });
+      await page.waitForTimeout(250);
+      const gap = await page.evaluate(function () {
+        const box = document.getElementById("create-dialog").getBoundingClientRect();
+        return Math.abs(box.top - (window.innerHeight - box.bottom));
+      });
+      check(gap <= 2, `${at}: Add popup is centred`);
+      await page.keyboard.press("Escape");
       await context.close();
     }
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
