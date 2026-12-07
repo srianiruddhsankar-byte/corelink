@@ -140,7 +140,15 @@
   function createWhenChip(text, kind) {
     const chip = document.createElement("span");
     chip.className = `when-chip when-chip--${kind}`;
-    chip.textContent = text;
+    // "10:00 AM": the AM/PM part gets its own span so phones can set it smaller (FIX-10).
+    const parts = /^(.*\d)\s+(AM|PM)$/i.exec(text);
+    chip.textContent = parts ? parts[1] : text;
+    if (parts) {
+      const ampm = document.createElement("span");
+      ampm.className = "when-chip__ampm";
+      ampm.textContent = ` ${parts[2]}`;
+      chip.appendChild(ampm);
+    }
     return chip;
   }
 

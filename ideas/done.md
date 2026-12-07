@@ -2,6 +2,9 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-010** — Clipped text and tiny labels. Fixed by FIX-10: no label under 12px; on phones task titles get two lines and the time chip sits under the title, with a smaller AM/PM.
+- **P-012** — Late / Now / Today headings blended into the card. Fixed by FIX-12: they use the card's colour, heavier and slightly larger.
+- **P-008**, **P-009** — Analog clock jitter and missing hour marks. Fixed by FIX-09: the clock ticks on the real second, the minute hand steps once a minute, and the face has 12 dashes (no numerals).
 - **P-014** — The page scrolled again. Fixed by FIX-14: the page itself is locked (no scroll or overscroll at all), and on short screens such as a phone turned sideways the cards shrink to fit instead of pushing the page past the screen.
 - **P-011** — On phones, popups sat at the bottom of the screen. Fixed by FIX-11: they open in the middle of the screen at every size.
 - **P-007** — The cards looked flat, with no depth behind the tiles. Fixed by FIX-08: the four cards and the Focus bar sit on a soft, warm paper shadow, and cards lift slightly on hover (laptop).

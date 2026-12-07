@@ -60,7 +60,7 @@
   let createDialogPanels = {};
   let createDialogMode = null;
   let createDialogTrigger = null;
-  let dashboardClockInterval = null;
+  let dashboardClockTicking = false;
   let dashboardClockDate;
   let dashboardDigitalTime;
   let quadrantDialog;
@@ -98,7 +98,8 @@
       dashboardDigitalTime.dateTime = now.toISOString();
     }
     setClockHand("clock-hour", (now.getHours() % 12) * 30 + now.getMinutes() / 2);
-    setClockHand("clock-minute", now.getMinutes() * 6 + now.getSeconds() / 10);
+    // Whole-minute steps: a sliver of movement every second made the hand shimmer (FIX-09).
+    setClockHand("clock-minute", now.getMinutes() * 6);
     setClockHand("clock-second", now.getSeconds() * 6);
   }
 
@@ -126,8 +127,14 @@
     dashboardClockDate = document.getElementById("header-date");
     dashboardDigitalTime = document.getElementById("header-digital-time");
     if (!dashboardClockDate || !dashboardDigitalTime) return;
-    updateDashboardClock();
-    if (!dashboardClockInterval) dashboardClockInterval = window.setInterval(updateDashboardClock, 1000);
+    // Tick just after each real second starts, so the hand moves at an even pace (FIX-09).
+    if (!dashboardClockTicking) {
+      dashboardClockTicking = true;
+      (function tick() {
+        updateDashboardClock();
+        window.setTimeout(tick, 1000 - (Date.now() % 1000) + 15);
+      })();
+    }
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) updateDashboardClock();
     });
