@@ -19,6 +19,15 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 - **Done:** FIX-08 card depth (P-007), 2026-12-06
 - **Done:** NEXT-13 small animations (PRs 77, 79) and NEXT-17 Profile tidy-up + Delete account (2026-12-06). NEXT-19 Pick a day also done. NEXT-18 visual polish done too. Next: the later list in `roadmap/next.md` (I-004, I-005, I-008, I-001), when Ani picks one (NEXT-02 not needed, NEXT-07 finished 2026-12-06).
 
+## Open fixes (Ani, 2026-12-07), highest first
+11. **FIX-11 — Centre popups on phones (P-011).** Done when: popups open centred on phone widths, still fit without page scroll.
+12. **FIX-10 — Clipped text and tiny labels (P-010).** Done when: no clipped labels at laptop, iPad and phone widths, and the smallest labels are readable.
+13. **FIX-13 — Calendar events vs tasks (P-013).** Done when: events show no tick box and a light calendar marker, tasks keep tick boxes, all in one time order.
+14. **FIX-12 — Stronger Now / Today / Later headings (P-012).** Done when: section headings clearly stand out from the card tint.
+15. **FIX-09 — Analog clock polish (P-008, P-009).** Done when: no jitter on the second tick, and 12 dashes with no numerals.
+
+FIX-12 and FIX-09 are small; group them with FIX-10 in one PR if it stays under about 300 lines.
+
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
 2. ✅ FIX-02 — Undo: untick habit, delete habit, restore finished task (done)
