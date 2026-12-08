@@ -89,12 +89,12 @@
       }));
     }
     if (dashboardDigitalTime) {
-      dashboardDigitalTime.textContent = now.toLocaleTimeString("en-US", {
+      renderDigitalTime(dashboardDigitalTime, now.toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "2-digit",
         second: "2-digit",
         hour12: true
-      });
+      }));
       dashboardDigitalTime.dateTime = now.toISOString();
     }
     setClockHand("clock-hour", (now.getHours() % 12) * 30 + now.getMinutes() / 2);
@@ -116,6 +116,21 @@
     const preview = document.getElementById("today-preview");
     if (document.documentElement.dataset.appState !== "ready" || !preview || preview.contains(document.activeElement)) return;
     renderToday();
+  }
+
+  // The clock font has no fixed-width digits, so each digit sits in its own
+  // equal-width cell. Otherwise "1:11" is narrower than "1:00" and AM/PM
+  // shifts a little on every tick (P-016).
+  function renderDigitalTime(el, text) {
+    el.setAttribute("aria-label", text);
+    el.replaceChildren();
+    for (const ch of text) {
+      const cell = document.createElement("span");
+      cell.setAttribute("aria-hidden", "true");
+      if (/[0-9]/.test(ch)) cell.className = "header-clock__digit";
+      cell.textContent = ch;
+      el.appendChild(cell);
+    }
   }
 
   function setClockHand(id, degrees) {

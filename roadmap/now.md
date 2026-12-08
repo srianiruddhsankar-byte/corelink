@@ -27,9 +27,11 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 14. ✅ **FIX-12 — Stronger Now / Today / Later headings (P-012).** Done 2026-12-07. Done when: section headings clearly stand out from the card tint.
 15. ✅ **FIX-09 — Analog clock polish (P-008, P-009).** Done 2026-12-07. Done when: no jitter on the second tick, and 12 dashes with no numerals.
 
-16. **FIX-15 — Midnight test fails (P-015).** Done when: `tests/midnight.test.js` passes again (fix the app if it is a real bug, the test if it is date-dependent).
+16. ✅ **FIX-15 — Midnight test fails (P-015).** Done 2026-12-08 (outdated test, app was fine). Done when: `tests/midnight.test.js` passes again (fix the app if it is a real bug, the test if it is date-dependent).
 
-FIX-12 and FIX-09 were grouped with FIX-10 in one PR. Next: FIX-15.
+17. ✅ **FIX-16 — AM/PM still jitters (P-016).** Done 2026-12-08. Done when: AM/PM stays at the same spot over many ticks at laptop, iPad and phone widths.
+
+FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR. All open fixes done.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
