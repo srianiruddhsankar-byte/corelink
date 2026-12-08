@@ -71,11 +71,15 @@ async function main() {
       await waitFor(page, function () { return document.documentElement.dataset.appState === "ready"; });
       await waitFor(page, function () { return document.getElementById("upcoming-tasks").textContent.includes("Tomorrow job"); });
       const before = await page.locator("#today-preview").textContent();
-      check(!before.includes("Tomorrow job"), `${size}: before midnight the task is not on Today`);
+      // A clear day may peek at the next item as "Next up ... Tmrw"; that is not a Today row.
+      check(!before.includes("Tomorrow job") || before.includes("Tmrw 10:00"), `${size}: before midnight the task is not on Today`);
 
       // Let the clock pass midnight without any focus or tab switch.
       await page.clock.runFor(30000);
-      await waitFor(page, function () { return document.getElementById("today-preview").textContent.includes("Tomorrow job"); });
+      await waitFor(page, function () {
+        const text = document.getElementById("today-preview").textContent;
+        return text.includes("Tomorrow job") && !text.includes("Tmrw");
+      });
       check(true, `${size}: after midnight Today shows the task on its own`);
       const inToday = await page.locator("#today-tasks").textContent();
       check(inToday.includes("Tomorrow job"), `${size}: To-do moved the task into its Today section`);

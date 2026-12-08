@@ -2,6 +2,8 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-016** — The AM/PM in the header clock still shifted a little on every tick (Ani, 2026-12-08). The clock font has no fixed-width digits, so `tabular-nums` did nothing. Fixed by FIX-16: each digit sits in an equal-width cell.
+- **P-015** — `tests/midnight.test.js` failed on main. Not an app bug: the test predated the "Next up ... Tmrw" peek on a clear day. Fixed by FIX-15: the test allows the peek and checks it turns into a real Today row after midnight.
 - **P-013** — Calendar events and tasks looked alike. Fixed by FIX-13: events have no tick box and no coloured edge, just a small calendar mark on a light blue wash; tasks keep tick boxes, now also in the Week ahead popup; everything stays in one time order.
 - **P-010** — Clipped text and tiny labels. Fixed by FIX-10: no label under 12px; on phones task titles get two lines and the time chip sits under the title, with a smaller AM/PM.
 - **P-012** — Late / Now / Today headings blended into the card. Fixed by FIX-12: they use the card's colour, heavier and slightly larger.

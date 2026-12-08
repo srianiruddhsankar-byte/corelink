@@ -3116,3 +3116,8 @@ body {
 [data-card="todo"] .preview-group--late { color: var(--color-alert); }
 .card .preview-item.preview-now { font-weight: 800; }
 .card .preview-item.preview-now::after { opacity: 0.8; }
+
+/* P-016: Outfit has no tabular digits, so give each digit an equal-width cell
+   and AM/PM stays still as the seconds tick. */
+.header-clock__time { white-space: nowrap; }
+.header-clock__digit { display: inline-block; width: 0.62em; text-align: center; }
