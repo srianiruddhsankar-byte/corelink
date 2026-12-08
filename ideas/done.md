@@ -2,6 +2,10 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **I-056** — Habits progress now sits in the Habits card header ("2 of 3" with a small bar; count only on phones), not in Today. Built by NEXT-21.
+- **I-057** — Week ahead days rise in one after another when the page opens (only once, off with reduced motion). Built by NEXT-21.
+- **I-058** — Week ahead shows its date range ("Dec 9 – 15") next to the title on laptop and iPad; the Focus bar keeps this week's dates. Built by NEXT-21.
+- **I-059** — Weeks start on Sunday: Focus bar goals and the Pick a day calendar. Goals made under Monday weeks still show. Built by NEXT-21.
 - **P-016** — The AM/PM in the header clock still shifted a little on every tick (Ani, 2026-12-08). The clock font has no fixed-width digits, so `tabular-nums` did nothing. Fixed by FIX-16: each digit sits in an equal-width cell.
 - **P-015** — `tests/midnight.test.js` failed on main. Not an app bug: the test predated the "Next up ... Tmrw" peek on a clear day. Fixed by FIX-15: the test allows the peek and checks it turns into a real Today row after midnight.
 - **P-013** — Calendar events and tasks looked alike. Fixed by FIX-13: events have no tick box and no coloured edge, just a small calendar mark on a light blue wash; tasks keep tick boxes, now also in the Week ahead popup; everything stays in one time order.

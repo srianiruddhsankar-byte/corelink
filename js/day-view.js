@@ -73,14 +73,14 @@
     const today = keyOf(new Date());
     monthLabel.textContent = shownMonth.toLocaleDateString([], { month: "long", year: "numeric" });
     const fragment = document.createDocumentFragment();
-    for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+    for (const name of ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]) {
       const head = document.createElement("span");
       head.className = "day-grid__weekday";
       head.textContent = name.charAt(0);
       head.setAttribute("aria-hidden", "true");
       fragment.appendChild(head);
     }
-    const lead = (shownMonth.getDay() + 6) % 7;
+    const lead = shownMonth.getDay(); // Sunday first (I-059)
     for (let index = 0; index < lead; index += 1) fragment.appendChild(document.createElement("span"));
     const date = new Date(shownMonth);
     while (date.getMonth() === shownMonth.getMonth()) {

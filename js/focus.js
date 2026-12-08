@@ -14,7 +14,7 @@
 
   function weekStart(now) {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+    date.setDate(date.getDate() - date.getDay()); // weeks start on Sunday (I-059)
     return date;
   }
 
@@ -28,9 +28,11 @@
   }
 
   function getGoals(now) {
-    const week = weekKeys(now || new Date())[0];
+    // Goals made before weeks started on Sunday are keyed by their Monday,
+    // which still falls inside the same Sunday-to-Saturday week.
+    const week = weekKeys(now || new Date());
     return state().getRecords("notes").filter(function (note) {
-      return note.kind === "goal" && note.week === week;
+      return note.kind === "goal" && week.includes(note.week);
     }).sort(function (left, right) { return left.createdAt.localeCompare(right.createdAt); });
   }
 

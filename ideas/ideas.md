@@ -6,10 +6,6 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 (none: every open idea is ranked under On the roadmap)
 
 ## On the roadmap
-- **I-056** — Show the habits "1/1 done" progress in the Habits card instead of Today (Ani, 2026-12-07). Note: reverses Ani's PR 61 choice to keep it in the Today footer. → NEXT-21
-- **I-057** — Subtle animation for the Week ahead card (Ani, 2026-12-07; asked twice, merged). → NEXT-21
-- **I-058** — Show each week's start and end dates clearly (Ani, 2026-12-07). → NEXT-21
-- **I-059** — Weeks start on Sunday instead of Monday (Focus bar goals, week views) (Ani, 2026-12-07). → NEXT-21
 - **I-060** — Better look for a sparse dashboard (few tasks or habits) without big empty space or filler (Ani, 2026-12-07). → NEXT-22
 - **I-061** — Define repeating tasks vs habits (purpose, behaviour, progress) before changing anything; docs only first (Ani, 2026-12-07). → NEXT-23
 - **I-062** — Mark Google Calendar events done or missed in Corelink without making a task (Ani, 2026-12-07). → NEXT-24
