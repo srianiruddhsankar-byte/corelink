@@ -44,7 +44,7 @@ async function main() {
       const order = await page.locator("#today-preview > li").evaluateAll(function (rows) { return rows.map(function (row) { return row.classList.contains("preview-now") ? "NOW" : row.textContent.trim(); }); });
       check(order.indexOf("NOW") > order.findIndex(function (text) { return text.includes("Old call"); }) && order.indexOf("NOW") < order.findIndex(function (text) { return text.includes("Take pills"); }), `${size}: Now line sits between late items and later ones`);
       check(!card.includes("Someday idea") && !card.includes("Dentist") && !card.includes("Stretch"), `${size}: card leaves out undated tasks, later reminders and habit rows`);
-      check(await page.getAttribute("#today-preview .preview-item--progress button", "aria-label") === "Habits: 0 of 2 done today" && card.includes("0 of 2"), `${size}: card footer shows habits progress`);
+      check(await page.getAttribute("#habits-progress", "aria-label") === "0 of 2 habits done today" && !card.includes("0 of 2"), `${size}: habits progress sits in the Habits card, not Today`);
       check(await page.locator("#todo-preview [data-today-task-complete]").count() > 0, `${size}: To-do card has tick boxes`);
       check(await page.locator("#today-preview .preview-item").filter({ hasText: "Late report" }).locator(".when-chip--late").count() === 1, `${size}: overdue task gets a red Late chip`);
       check(await page.locator("#todo-preview .when-chip--today").count() === 1, `${size}: To-do card marks today's task with a Today chip`);

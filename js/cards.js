@@ -290,28 +290,6 @@
         }
       }
     }
-    if (habits && habits.total) {
-      // Habits footer: always visible, "+N more" hides other rows first.
-      const row = createRow("preview-item--progress preview-item--pinned");
-      const button = createOpenButton("", { openQuadrant: "habits" });
-      button.removeAttribute("aria-haspopup");
-      button.setAttribute("aria-label", `Habits: ${habits.done} of ${habits.total} done today`);
-      const label = document.createElement("span");
-      label.className = "today-footer__label";
-      label.textContent = "Habits";
-      const track = document.createElement("span");
-      track.className = "today-footer__track";
-      const fill = document.createElement("span");
-      fill.className = "today-footer__fill";
-      fill.style.width = `${Math.round((habits.done / habits.total) * 100)}%`;
-      track.appendChild(fill);
-      const count = document.createElement("span");
-      count.className = "today-footer__count";
-      count.textContent = `${habits.done} of ${habits.total}`;
-      button.append(label, track, count);
-      row.appendChild(button);
-      rows.push(row);
-    }
     show("today", rows, "All caught up for today.");
   }
 
@@ -377,6 +355,24 @@
       return row;
     });
     show("habits", rows, "Start a habit with +. Small and daily works best.");
+    renderHabitsProgress(habits, today);
+  }
+
+  // "2 of 3" with a small bar in the Habits card header (I-056; it used to sit in Today).
+  function renderHabitsProgress(habits, today) {
+    const box = document.getElementById("habits-progress");
+    if (!box) return;
+    let done = 0;
+    let total = 0;
+    for (const habit of habits) {
+      const status = window.CorelinkHabits.getDayStatus(habit.id, today);
+      if (status.scheduled || status.completed) total += 1;
+      if (status.completed) done += 1;
+    }
+    box.hidden = total === 0;
+    box.setAttribute("aria-label", `${done} of ${total} habits done today`);
+    box.querySelector(".habits-progress__fill").style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
+    box.querySelector(".habits-progress__count").textContent = `${done} of ${total}`;
   }
 
   // days: CorelinkWeek.getWeek() → 7 days from tomorrow, each with events, tasks and reminders.
@@ -434,8 +430,21 @@
         : "nothing planned"}`);
       return column;
     });
+    columns.forEach(function (column, index) { column.style.setProperty("--i", index); });
     card.list.replaceChildren(...columns);
     card.list.classList.add("week-grid");
+    // Columns rise in one after another the first time only, not on each refresh (I-057).
+    if (!card.list.dataset.shown) {
+      card.list.dataset.shown = "true";
+      card.list.classList.add("week-grid--intro");
+      setTimeout(function () { card.list.classList.remove("week-grid--intro"); }, 1000);
+    }
+    const range = document.getElementById("week-dates");
+    if (range && days.length) {
+      const first = window.CorelinkState.dateFromLocalDateKey(days[0].dateKey);
+      const last = window.CorelinkState.dateFromLocalDateKey(days[days.length - 1].dateKey);
+      range.textContent = `${formatShortDate(days[0].dateKey)} – ${last.getMonth() === first.getMonth() ? last.getDate() : formatShortDate(days[days.length - 1].dateKey)}`;
+    }
     card.list.setAttribute("aria-busy", "false");
     card.more.hidden = true;
   }

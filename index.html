@@ -90,6 +90,7 @@
       <section class="card" data-card="habits" aria-labelledby="habits-heading">
         <div class="card__header">
           <h2 id="habits-heading"><button class="card-heading-button" type="button" data-open-quadrant="habits" aria-label="Open Habits details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21v-8m0 3C7 16 5 13 5 9c4 0 7 2 7 7Zm0-3c0-4 2-7 7-7 0 4-2 7-7 7Z"></path></svg><span>Habits</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
+          <span id="habits-progress" class="habits-progress" role="img" hidden><span class="habits-progress__track"><span class="habits-progress__fill"></span></span><span class="habits-progress__count" aria-hidden="true"></span></span>
           <button class="card-add" type="button" data-create-dialog="habit" aria-haspopup="dialog" aria-controls="create-dialog" aria-label="Add habit"><span aria-hidden="true">+</span><span>Add</span></button>
         </div>
         <ul id="habits-preview" class="card-preview" aria-label="Habits items" aria-busy="true"></ul>
@@ -98,6 +99,7 @@
       <section class="card" data-card="week" aria-labelledby="week-heading">
         <div class="card__header">
           <h2 id="week-heading"><button class="card-heading-button" type="button" data-open-quadrant="week" aria-label="Open Week ahead details"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 10h17M8 3v4m8-4v4"></path></svg><span>Week ahead</span><span class="card__open-indicator" aria-hidden="true">↗</span></button></h2>
+          <span id="week-dates" class="card__dates"></span>
         </div>
         <ul id="week-preview" class="card-preview" aria-label="Week ahead items" aria-busy="true"></ul>
         <button class="card-more" type="button" data-card-more="week" data-open-quadrant="week" hidden></button>
