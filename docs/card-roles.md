@@ -49,3 +49,40 @@ Ani asked what Notes offers over a normal notes app, compared similar apps (Tick
 - **Focus bar.** A thin bar under the header with this week's top 3 goals and small progress bars, each goal linked to tasks and habits. It is a bar, not a tile, so the phone keeps four tiles and no scrolling.
 - **Google Calendar:** today's events in Today, the next days' events in Week ahead.
 - **Existing notes** are never deleted: they stay in storage, sync and export, and Jarvis can still use them as memory later.
+
+## 2026-12-09: Repeating tasks vs habits (I-061, NEXT-23)
+Docs only. Nothing in the app changes until Ani decides.
+
+### How they work today
+| | Repeating task (in To-do) | Habit (in Habits) |
+|---|---|---|
+| Purpose | A chore that comes back and has to be done. | A routine you want to build into a streak. |
+| Schedule | Daily, set weekdays, or every N days. Fixed dates, or counted from when you finish it ("completion" mode). | Daily or set weekdays. |
+| Has a time | Yes (optional due time, shows in Today and Week ahead). | No. |
+| When done | That occurrence goes to History, the next one appears. | Ticked for the day; the tick can be undone. |
+| Missing a day | The task goes overdue (red) and waits for you. | Nothing is overdue; the streak simply breaks. |
+| Progress | Overdue count, History. | Streak (flame), week strip, month calendar. |
+| Today card | Shows it when due, in time order. | Only a count ("Habits 2 of 3"), no rows. |
+| Focus bar goals | Can link to it. | Can link to it. |
+
+### Why keep them separate
+- **Different promises.** A task says "this must get done, and it is late if not". A habit says "try to do this often", and being late would feel like nagging. Overdue red on a missed meditation is the wrong tone.
+- **Different views.** Tasks live on a timeline (due time, Late, Next up). Habits are a daily checklist plus a streak. One list cannot be both without compromises.
+- **Different success measures.** Tasks are judged by "done or not" and History. Habits are judged by consistency over weeks, which needs a streak and a calendar.
+- **Fewer surprises for existing data.** Merging means a migration of synced records on every device, which is the riskiest kind of change for "never lose data".
+- **Today stays calm.** Habit rows stay out of Today by design (one count line); merging would put them back.
+
+### Why merge them
+- **One idea to learn.** "Repeats" is one concept; two places to set it up is a small tax, and people already ask "should this be a task or a habit?"
+- **Less code.** Recurrence rules exist twice (js/tasks.js and js/habits.js).
+- **Habits with a time.** "Take pills at 9" fits both today; a merged item could have a time and a streak.
+- **Streaks for chores.** Some tasks (water plants every 3 days) would like a streak too.
+
+### Recommendation
+**Keep them separate, and share the ideas where it is cheap:**
+1. Keep two card types, with the one-line rule from above: *"Has to be finished → task. Repeats to build a streak → habit."* The Add popup could show that line under the Task/Habit switch (tiny change).
+2. If Ani wants a time on a habit, add an optional "remind me at" to habits (it creates a nudge, not an overdue task) instead of merging.
+3. If Ani wants streaks on chores, add a streak count to repeating tasks later, computed from their History. No data change.
+4. Revisit a real merge only if people keep picking the wrong one.
+
+**Decision for Ani:** keep separate (recommended), or ask for a merge plan (which would need its own migration design first).
