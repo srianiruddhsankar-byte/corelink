@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **I-060** — Sparse dashboard look. Ani picked "roomier rows" (2026-12-09) over a faint card icon: a card with 4 rows or fewer gets taller rows and bigger text on laptop and iPad. Built by NEXT-22.
 - **I-056** — Habits progress now sits in the Habits card header ("2 of 3" with a small bar; count only on phones), not in Today. Built by NEXT-21.
 - **I-057** — Week ahead days rise in one after another when the page opens (only once, off with reduced motion). Built by NEXT-21.
 - **I-058** — Week ahead shows its date range ("Dec 9 – 15") next to the title on laptop and iPad; the Focus bar keeps this week's dates. Built by NEXT-21.

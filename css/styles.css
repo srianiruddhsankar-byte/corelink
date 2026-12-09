@@ -3116,3 +3116,11 @@ body {
   .habits-progress { font-size: 0.75rem; }
   .card__header:has(.habits-progress) { flex-wrap: nowrap; }
 }
+
+/* NEXT-22 (I-060): a sparse card gets taller rows and bigger text instead of empty space.
+   Laptop and iPad only; phone cards are too small to spare the room. */
+@media (min-width: 601px) and (min-height: 600px) {
+  .card-preview--roomy > .preview-item:not(.preview-group):not(.preview-now) { min-height: 3.1rem; font-size: 1.1rem; }
+  .card-preview--roomy .preview-item__check { transform: scale(1.12); }
+  .card .preview-empty { font-size: 1.08rem; }
+}
