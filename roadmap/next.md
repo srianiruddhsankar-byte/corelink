@@ -31,7 +31,7 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 16. **NEXT-20 — Laptop clock in the centre.** Dropped (Ani, 2026-12-06): the centre holds the quick-add + button. I-052 and I-053 dropped.
 17. ✅ **NEXT-21 — Habits and Week ahead tweaks** (I-056, I-057, I-058, I-059). Done 2026-12-08: habits progress in the Habits card, Sunday week start, Week ahead date range, Week ahead intro animation.
 18. ✅ **NEXT-22 — Sparse dashboard look** (I-060). Done 2026-12-09: roomier rows when a card has 4 or fewer (Ani's pick). Next: NEXT-23.
-19. **NEXT-23 — Repeating tasks vs habits** (I-061): a short write-up in docs/card-roles.md; change code only if Ani agrees.
+19. ✅ **NEXT-23 — Repeating tasks vs habits** (I-061). Done 2026-12-09 (docs only, in docs/card-roles.md): recommendation is to keep them separate; waiting on Ani's call. Next: NEXT-24.
 20. **NEXT-24 — Mark calendar events done or missed** (I-062).
 21. **NEXT-25 — Two-way Google Calendar sync** (I-063). Big: needs calendar write scope and Ani's Google setup.
 22. **NEXT-26 — Smarter task notifications** (I-064, I-065). Big: actionable push, follow-ups and rescheduling; builds on NEXT-06c push.
