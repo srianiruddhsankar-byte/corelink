@@ -60,6 +60,9 @@
     if (!card) return;
     const items = [...card.list.querySelectorAll(":scope > .preview-item:not(.preview-item--pinned)")];
     items.forEach(function (item) { item.hidden = false; });
+    // A card with only a few rows gives them more room (NEXT-22, Ani picked "roomier rows").
+    const rowCount = items.filter(function (item) { return !item.classList.contains("preview-group") && !item.classList.contains("preview-now"); }).length;
+    card.list.classList.toggle("card-preview--roomy", rowCount > 0 && rowCount <= 4);
     card.more.hidden = true;
     if (card.list.clientHeight === 0 || card.list.scrollHeight <= card.list.clientHeight + 1) return;
 
