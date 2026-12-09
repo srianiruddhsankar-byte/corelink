@@ -85,4 +85,4 @@ Docs only. Nothing in the app changes until Ani decides.
 3. If Ani wants streaks on chores, add a streak count to repeating tasks later, computed from their History. No data change.
 4. Revisit a real merge only if people keep picking the wrong one.
 
-**Decision for Ani:** keep separate (recommended), or ask for a merge plan (which would need its own migration design first).
+**Decision (Ani, 2026-12-09):** keep them separate and change nothing.
