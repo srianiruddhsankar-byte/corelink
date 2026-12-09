@@ -146,8 +146,8 @@
   }
 
   function getNotes() {
-    // Focus bar goals share this collection (focus.js); they are not notes.
-    return window.CorelinkState.getRecords("notes").filter(function (note) { return note.kind !== "goal"; }).sort(function (left, right) {
+    // Focus bar goals and event marks share this collection; they are not notes.
+    return window.CorelinkState.getRecords("notes").filter(function (note) { return note.kind !== "goal" && note.kind !== "eventMark"; }).sort(function (left, right) {
       return Number(Boolean(right.pinned)) - Number(Boolean(left.pinned))
         || right.updatedAt.localeCompare(left.updatedAt);
     });

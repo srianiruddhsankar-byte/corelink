@@ -27,6 +27,14 @@
     return row;
   }
 
+  // Today's event rows by id, so a tap can open the mark popup (NEXT-24).
+  const eventRows = new Map();
+  document.addEventListener("click", function (click) {
+    const button = click.target.closest("[data-event-mark-open]");
+    const found = button && eventRows.get(button.dataset.eventMarkOpen);
+    if (found) window.CorelinkEventMarks.open(found.event, button.dataset.eventDate, found.chip);
+  });
+
   function createCheckbox(label, checked, disabled, data) {
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -137,6 +145,19 @@
     return new Date(2000, 0, 1, hour, minute).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
+  function createMarkableEventRow(event, chip, dateKey) {
+    const mark = window.CorelinkEventMarks.getMark(event.id, dateKey);
+    const row = createRow(`preview-item--event${mark ? ` preview-item--event-${mark}` : ""}`);
+    const name = createOpenButton(event.title, { eventMarkOpen: event.id, eventDate: dateKey });
+    name.classList.add("preview-item__event");
+    name.setAttribute("aria-label", `${event.title}${mark ? `, marked ${mark}` : ""}. Mark done or missed`);
+    row.append(name);
+    if (mark === "missed") row.appendChild(createTag("Missed", "preview-item__tag--alert preview-item__tag--missed"));
+    row.appendChild(chip);
+    eventRows.set(event.id, { event, chip: chip.textContent });
+    return row;
+  }
+
   // entries: [{ type: "task", task, status }] from app.js (overdue or due today)
   // reminders: today's active reminders; habits: { done, total } for one summary line
   // One chip on the right says when (Ani, 2026-12-04): Late, Today, Tmrw, a time or a date.
@@ -176,8 +197,10 @@
     return row;
   }
 
-  // A Google Calendar event (NEXT-07): read-only, opens in Google Calendar.
-  function createEventRow(event, chip) {
+  // A Google Calendar event (NEXT-07). With a dateKey (Today) it opens a small
+  // popup to mark it done or missed (NEXT-24); otherwise it opens in Google Calendar.
+  function createEventRow(event, chip, dateKey) {
+    if (dateKey && window.CorelinkEventMarks) return createMarkableEventRow(event, chip, dateKey);
     const row = createRow("preview-item--event");
     const name = document.createElement(event.link ? "a" : "span");
     name.className = "preview-item__open preview-item__event";
@@ -218,9 +241,11 @@
     const timed = [];
     const untimed = [];
     const allDay = [];
+    const todayKey = window.CorelinkState.localDateKey(now);
+    eventRows.clear();
     for (const event of events || []) {
-      if (!event.time) allDay.push(createEventRow(event, createWhenChip("All day", "event")));
-      else timed.push({ row: createEventRow(event, createWhenChip(formatTime(event.time), "event")), time: event.time });
+      if (!event.time) allDay.push(createEventRow(event, createWhenChip("All day", "event"), todayKey));
+      else timed.push({ row: createEventRow(event, createWhenChip(formatTime(event.time), "event"), todayKey), time: event.time });
     }
     for (const reminder of reminders) {
       const row = createRow("preview-item--reminder");

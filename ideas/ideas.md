@@ -6,7 +6,6 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 (none: every open idea is ranked under On the roadmap)
 
 ## On the roadmap
-- **I-062** — Mark Google Calendar events done or missed in Corelink without making a task (Ani, 2026-12-07). → NEXT-24
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). → NEXT-25
 - **I-064** — Proactive task nudges (Duolingo-style), follow-up after a deadline ("done, or still open?"), and help rescheduling unfinished tasks (Ani, 2026-12-07). → NEXT-26
 - **I-065** — Actionable notifications: about 30 minutes after a timed task or eligible calendar item, ask if it was done and allow ticking it from the notification (Ani, 2026-12-07). → NEXT-26

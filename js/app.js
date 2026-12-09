@@ -1674,6 +1674,7 @@
 
   window.addEventListener("pageshow", refreshTasksOnResume);
   document.addEventListener("corelink:sync-status", updateBackupReminder);
+  document.addEventListener("corelink:event-marked", renderToday);
   window.addEventListener("focus", updateDashboardClock);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
