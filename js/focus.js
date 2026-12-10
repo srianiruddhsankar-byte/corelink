@@ -12,9 +12,11 @@
   // goals with no period are weekly ones. Tapping the ring switches the bar Week → Month → Year.
   const MAX_GOALS = 3;
   const PERIOD_KEY = "corelink.focusPeriod";
-  const PERIODS = ["week", "month", "year"];
-  const NAMES = { week: "week", month: "month", year: "year" };
-  const ADJECTIVES = { week: "Weekly", month: "Monthly", year: "Yearly" };
+  // "day" (NEXT-28, I-005): up to 3 priorities for today only.
+  const PERIODS = ["week", "month", "year", "day"];
+  const NAMES = { week: "week", month: "month", year: "year", day: "day" };
+  const TITLES = { week: "This week", month: "This month", year: "This year", day: "Today" };
+  const ADJECTIVES = { week: "Weekly", month: "Monthly", year: "Yearly", day: "Today's" };
   let editingId = null;
   let period = PERIODS.includes(localStorage.getItem(PERIOD_KEY)) ? localStorage.getItem(PERIOD_KEY) : "week";
 
@@ -38,11 +40,13 @@
   function pad(number) { return String(number).padStart(2, "0"); }
 
   function periodKey(now, which) {
+    if (which === "day") return state().localDateKey(now);
     return which === "year" ? String(now.getFullYear()) : `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
   }
 
   // Every local day of the week, month or year that now falls in.
   function periodDays(now, which) {
+    if (which === "day") return [state().localDateKey(now)];
     if (which !== "month" && which !== "year") return weekKeys(now);
     const first = new Date(now.getFullYear(), which === "year" ? 0 : now.getMonth(), 1);
     const end = new Date(now.getFullYear() + (which === "year" ? 1 : 0), which === "year" ? 0 : now.getMonth() + 1, 1);
@@ -156,18 +160,20 @@
     }, 0) / goals.length) : null);
     bar.replaceChildren(...items);
     const title = document.getElementById("focus-title");
-    if (title) title.textContent = `This ${NAMES[period]}`;
+    if (title) title.textContent = TITLES[period];
     const next = PERIODS[(PERIODS.indexOf(period) + 1) % PERIODS.length];
     const switcher = document.getElementById("focus-period");
-    if (switcher) switcher.setAttribute("aria-label", `Showing this ${NAMES[period]}'s goals. Switch to this ${NAMES[next]}`);
+    if (switcher) switcher.setAttribute("aria-label", `Showing goals for ${TITLES[period].toLowerCase()}. Switch to ${TITLES[next].toLowerCase()}`);
     const ring = document.getElementById("focus-ring");
     if (ring) ring.dataset.period = period.charAt(0).toUpperCase();
     const bar2 = document.querySelector(".focus-bar");
-    if (bar2) bar2.setAttribute("aria-label", `This ${NAMES[period]}'s goals`);
+    if (bar2) bar2.setAttribute("aria-label", `Goals for ${TITLES[period].toLowerCase()}`);
     const dates = document.getElementById("focus-dates");
     if (dates && period !== "week") {
       const now = new Date();
-      dates.textContent = period === "year" ? String(now.getFullYear()) : now.toLocaleDateString([], { month: "long" });
+      dates.textContent = period === "year" ? String(now.getFullYear())
+        : period === "day" ? now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })
+          : now.toLocaleDateString([], { month: "long" });
     } else if (dates) {
       const start = weekStart(new Date());
       const end = new Date(start);
@@ -178,7 +184,7 @@
     const empty = document.getElementById("focus-empty");
     if (empty) {
       empty.hidden = goals.length > 0;
-      empty.textContent = `Up to 3 goals for the ${NAMES[period]}.`;
+      empty.textContent = period === "day" ? "Up to 3 priorities for today." : `Up to 3 goals for the ${NAMES[period]}.`;
     }
     const add = document.getElementById("focus-add");
     add.hidden = goals.length >= MAX_GOALS;
@@ -192,7 +198,7 @@
     add.replaceChildren(plus);
     if (!goals.length) add.append("Add goal");
     add.classList.toggle("focus-bar__add--icon", goals.length > 0);
-    add.setAttribute("aria-label", `Add a goal for this ${NAMES[period]}`);
+    add.setAttribute("aria-label", `Add a goal for ${TITLES[period].toLowerCase()}`);
     if (bar.parentElement) bar.parentElement.dataset.ready = "true";
   }
 
@@ -220,7 +226,7 @@
     label.className = "focus-ring__value";
     label.textContent = percent === null ? "–" : `${percent}`;
     holder.replaceChildren(svg, label);
-    const name = `This ${NAMES[period]}`;
+    const name = TITLES[period];
     holder.setAttribute("aria-label", percent === null ? `${name}: no goals yet` : `${name}: ${percent}% of goals done`);
   }
 
@@ -262,7 +268,10 @@
     });
     fillChoices("goal-habits", window.CorelinkHabits.getHabits(), goal ? goal.habitIds || [] : [], function (habit) { return habit.name; });
     const adjective = ADJECTIVES[goal ? goal.period || "week" : period];
-    document.getElementById("goal-dialog-title").textContent = goal ? `${adjective} goal` : `New ${adjective.toLowerCase()} goal`;
+    const which = goal ? goal.period || "week" : period;
+    document.getElementById("goal-dialog-title").textContent = which === "day"
+      ? (goal ? "Today's priority" : "New priority for today")
+      : goal ? `${adjective} goal` : `New ${adjective.toLowerCase()} goal`;
     document.getElementById("goal-title").value = goal ? goal.title : "";
     document.getElementById("goal-done").checked = Boolean(goal && goal.done);
     document.getElementById("goal-delete").hidden = !goal;

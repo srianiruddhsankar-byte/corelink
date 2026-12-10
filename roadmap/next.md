@@ -42,7 +42,8 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
     - **26b** ✅ code merged 2026-12-10: the same "Done?" for timed Google Calendar events, 30 min after they end, with a **Done** button that marks the event done (I-065 built). Shows while Corelink is open or in the background, since only the device sees calendar events.
     - **26c** ✅ code merged 2026-12-10: at 9 PM, "N tasks still open" lists one-off tasks due today or earlier, with a **Move to tomorrow** button (I-064 built). New Profile switch "Open tasks 9 PM", on by default. Closed-app delivery needs `send-push` redeployed.
 23. ✅ **NEXT-27 — Monthly and yearly goals** (I-004). Done 2026-12-10: tapping the Focus bar ring (or "This week") switches Week → Month → Year, each with up to 3 goals linked to tasks and habits; progress counts that month's or year's days. The choice is remembered on the device; phones show a W / M / Y badge on the ring.
-24. **Later, ranked:** I-005 daily focus widget, I-008 opening streak, I-001 Reminders as a fifth card (breaks the four-card rule, so ask Ani first).
+24. ✅ **NEXT-28 — Today's priorities** (I-005). Done 2026-12-10: the Focus bar switch now goes Week → Month → Year → Today; Today holds up to 3 priorities for that day only (D badge on phones).
+25. **Later, ranked:** I-008 opening streak, I-001 Reminders as a fifth card (breaks the four-card rule, so ask Ani first).
 
 ## Replaced (IDs kept, not reused)
 - **NEXT-01 — To-do: content first** → covered by FIX-07 and NEXT-10.

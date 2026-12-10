@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Today's priorities (NEXT-28, I-005, 2026-12-10): the Focus bar switch now has a fourth view, Today, after Week, Month and Year. Set up to 3 priorities for today, linked to tasks and habits; tomorrow starts fresh. Test: `tests/focus.test.js`.
 - Monthly and yearly goals (NEXT-27, I-004, 2026-12-10): tap the ring at the left of the Focus bar to switch between this week, this month and this year. Each has up to 3 goals, linked to tasks and habits like weekly goals. Weekly goals are unchanged. Test: `tests/focus.test.js`.
 - Evening nudge for open tasks (NEXT-26c, I-064, 2026-12-10): at 9 PM, if one-off tasks due today or earlier are still open, a notification lists them with a **Move to tomorrow** button that moves them all. New "Open tasks 9 PM" switch in Profile, on by default. Redeploy `send-push` to get it when Corelink is closed. Tests: `tests/notifications.test.js`, `tests/send-push.test.js`.
 - "Done?" for calendar events (NEXT-26b, I-065, 2026-12-10): about 30 minutes after a timed Google Calendar event ends, a notification asks if it's done, with a **Done** button that marks it done in Today. Uses the "Ask if done" switch. Calendar events are only on your devices, so this shows while Corelink is open (or in the background), not from the server. Test: `tests/notifications.test.js`.
