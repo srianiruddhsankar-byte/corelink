@@ -8,13 +8,13 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 ## On the roadmap
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). Built in NEXT-25a/b (per-task opt-in); later ideas are repeating tasks and Google deletes. → NEXT-25
 - **I-064** — Proactive task nudges (Duolingo-style), follow-up after a deadline ("done, or still open?"), and help rescheduling unfinished tasks (Ani, 2026-12-07). Part built in NEXT-26a: follow-up and "Tomorrow" button; proactive nudges are still open. → NEXT-26
-- **I-065** — Actionable notifications: about 30 minutes after a timed task or eligible calendar item, ask if it was done and allow ticking it from the notification (Ani, 2026-12-07). Built for tasks in NEXT-26a; calendar events still open. → NEXT-26
 - **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits. → later list in next.md
 - **I-005** — Daily focus widget showing only today's priorities. → later list in next.md
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 - **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). → later list in next.md (ask Ani first: breaks the four-card rule)
 
 ## Built
+- **I-065** — Actionable notifications: about 30 minutes after a timed task or eligible calendar item, ask if it was done and allow ticking it from the notification (Ani, 2026-12-07). Built: tasks in NEXT-26a (Done / Tomorrow), calendar events in NEXT-26b (Done marks the event, while Corelink is open). → NEXT-26
 - **I-047** — Consistent colour palette (Ani, 2026-12-06). Built: every colour now comes from named palette values (one blue family for the Focus bar and calendar, one soft red for late items). → NEXT-18
 - **I-048** — Kinder empty states (Ani, 2026-12-06). Built: "All caught up. Tap + to plan ahead.", "A clear day.", "Free day.", "Start a habit with +." and more. → NEXT-18
 - **I-049** — More padding inside cards (Ani, 2026-12-06). Built. → NEXT-18

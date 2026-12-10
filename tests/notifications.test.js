@@ -71,7 +71,12 @@ async function main() {
         followUp: n.collectAlerts(data, new Date(2026, 11, 5, 9, 40), n.DEFAULTS, {}, always),
         tooSoon: keys(n.collectAlerts(data, new Date(2026, 11, 5, 9, 30), n.DEFAULTS, {}, always)),
         repeating: n.collectAlerts({ tasks: [{ id: "t9", title: "Gym", dueDate: "2026-12-05", dueTime: "09:00", recurrence: { mode: "fixed" } }] },
-          new Date(2026, 11, 5, 9, 35), n.DEFAULTS, {}, always)
+          new Date(2026, 11, 5, 9, 35), n.DEFAULTS, {}, always),
+        events: n.collectAlerts({ events: [
+          { id: "e1", title: "Dentist", time: "09:00", endTime: "10:00" },
+          { id: "e2", title: "Standup", time: "09:00", endTime: "10:00", done: true },
+          { id: "e3", title: "Holiday", time: "", endTime: "" }
+        ] }, new Date(2026, 11, 5, 10, 35), n.DEFAULTS, {}, always)
       };
     });
     check(result.defaults === "reminder:r1:2026-12-05,task:t1:2026-12-05", `on-time reminder and due task fire, late and done ones don't (${result.defaults})`);
@@ -82,6 +87,9 @@ async function main() {
     check(followUp === "followup:t1:2026-12-05/done,tomorrow", `35 min after due: "Done?" with Done and Tomorrow (${followUp})`);
     check(result.tooSoon === "", "no follow-up before 30 minutes");
     check(result.repeating.length === 1 && result.repeating[0].actions.length === 1, "a repeating task's follow-up only offers Done");
+
+    const events = result.events.map(function (a) { return `${a.key}/${a.eventId}/${a.date}/${a.actions.length}`; }).join(",");
+    check(events === "eventdone:e1:2026-12-05/e1/2026-12-05/1", `35 min after an event ends: "Done?" with Done only, not for done or all-day events (${events})`);
 
     // A "Done" / "Tomorrow" button arrives as ?task=ID&do=ACTION when Corelink was closed.
     const ids = await page.evaluate(async function () {
@@ -102,6 +110,10 @@ async function main() {
       return task && task.dueDate === window.CorelinkState.localDateKey(tomorrow);
     }, ids[1]);
     check(true, "Tomorrow button moves the task to tomorrow");
+    await page.goto(`${url}?event=e7&date=2026-12-05&do=done`);
+    await waitReady(page);
+    await page.waitForFunction(function () { return window.CorelinkEventMarks.getMark("e7", "2026-12-05") === "done"; });
+    check(await page.evaluate(function () { return window.location.search === ""; }), "Done button on an event marks it done");
 
     const shownContext = await browser.newContext();
     await shownContext.addInitScript(function () {

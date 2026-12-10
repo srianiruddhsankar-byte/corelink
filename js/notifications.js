@@ -91,6 +91,22 @@
       });
     }
 
+    // Calendar events (NEXT-26b): "Done?" 30 min after the event ends (or starts, if it has no end that day).
+    // Only from this device: the server can't see calendar events, so these show while Corelink is open.
+    if (settings.followUps) {
+      (data.events || []).forEach(function (event) {
+        const ends = event.endTime || event.time;
+        if (!ends || event.done) return;
+        const late = (now.getTime() - at(today, ends).getTime()) / 60000;
+        if (late < FOLLOW_UP.after || late > FOLLOW_UP.until) return;
+        add(`eventdone:${event.id}:${today}`, event.title, `Ended at ${ends}. Done?`, {
+          eventId: event.id,
+          date: today,
+          actions: [{ action: "done", title: "Done" }]
+        });
+      });
+    }
+
     if (settings.morning && time >= MORNING.from && time < MORNING.until) {
       const reminders = (data.reminders || []).filter(function (reminder) {
         return reminder.dueDate === today && !reminder.completedAt && !reminder.dismissedAt;
@@ -120,6 +136,14 @@
     return actions;
   }
 
+  function todaysEvents(now) {
+    if (!window.CorelinkCalendar || !window.CorelinkEventMarks) return [];
+    const today = dateKey(now);
+    return window.CorelinkCalendar.eventsOn(today).map(function (event) {
+      return Object.assign({}, event, { done: window.CorelinkEventMarks.getMark(event.id, today) === "done" });
+    });
+  }
+
   function permission() {
     return "Notification" in window ? Notification.permission : "unsupported";
   }
@@ -131,7 +155,7 @@
       if (registration) {
         if (alert.actions) {
           options.actions = alert.actions;
-          options.data = { taskId: alert.taskId };
+          options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date } : { taskId: alert.taskId };
         }
         return registration.showNotification(alert.title, options);
       }
@@ -150,19 +174,21 @@
 
   async function check() {
     if (permission() !== "granted") return;
-    if (window.CorelinkPush && window.CorelinkPush.isActive()) return; // the server sends them instead
+    const pushed = window.CorelinkPush && window.CorelinkPush.isActive(); // the server sends all but event follow-ups
+    const now = new Date();
     let data;
     try {
       data = {
         reminders: window.CorelinkState.getRecords("reminders"),
         tasks: window.CorelinkState.getRecords("tasks"),
-        habits: window.CorelinkState.getRecords("habits")
+        habits: window.CorelinkState.getRecords("habits"),
+        events: todaysEvents(now)
       };
     } catch (error) {
       return; // data not loaded yet
     }
-    const now = new Date();
-    const alerts = collectAlerts(data, now, getSettings(), readJson(SENT_KEY, {}), window.CorelinkHabits.isScheduled);
+    const alerts = collectAlerts(data, now, getSettings(), readJson(SENT_KEY, {}), window.CorelinkHabits.isScheduled)
+      .filter(function (alert) { return !pushed || alert.eventId; });
     if (!alerts.length) return;
     markSent(alerts.map(function (alert) { return alert.key; }), now);
     for (const alert of alerts) {
