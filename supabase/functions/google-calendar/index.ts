@@ -4,6 +4,8 @@
 // Secrets (Supabase dashboard, never in code): GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
 // Deploy with "Verify JWT" OFF: the function checks the caller's session itself.
 // POST { action: "connect", refreshToken } | { action: "events", timeMin, timeMax } | { action: "disconnect" }
+//    | { action: "reconcile", timeMin, timeMax, tasks: [{ id, title, start, end, timeZone }] }  (NEXT-25: tasks the user chose to
+//      show in Google Calendar; creates/updates/removes Corelink-made events on the primary calendar and nothing else)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Rec = Record<string, any>;
@@ -40,6 +42,24 @@ async function google(path: string, token: string) {
   return res.json();
 }
 
+async function googleWrite(method: string, path: string, token: string, body?: Rec) {
+  const res = await fetch(`https://www.googleapis.com/calendar/v3/${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok && res.status !== 404 && res.status !== 410) throw Object.assign(new Error(`Google ${res.status}`), { status: res.status });
+  return res;
+}
+
+// The same task always maps to the same Google event id, so two devices never create two events.
+async function eventIdFor(userId: string, taskId: string) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${userId}:${taskId}`)));
+  return "cl" + [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+
+const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
+
 // Only what the dashboard shows. Cancelled and declined events are left out.
 function trim(event: Rec, calendarId: string) {
   if (event.status === "cancelled" || !event.start) return null;
@@ -53,6 +73,8 @@ function trim(event: Rec, calendarId: string) {
     start: event.start.dateTime || event.start.date,
     end: (event.end && (event.end.dateTime || event.end.date)) || event.start.dateTime || event.start.date,
     link,
+    // Events Corelink made for the user's tasks: the task already shows, so the app hides these.
+    fromCorelink: Boolean(event.extendedProperties && event.extendedProperties.private && event.extendedProperties.private.corelink === "1"),
   };
 }
 
@@ -85,7 +107,7 @@ Deno.serve(async (req) => {
     }
     return reply({ connected: false });
   }
-  if (body.action !== "events") return reply({ error: "bad_request" }, 400);
+  if (body.action !== "events" && body.action !== "reconcile") return reply({ error: "bad_request" }, 400);
   if (!row) return reply({ connected: false });
 
   const from = new Date(body.timeMin);
@@ -94,6 +116,51 @@ Deno.serve(async (req) => {
   if (!(span > 0 && span <= MAX_RANGE_MS)) return reply({ error: "bad_range" }, 400);
   const token = await accessToken(row.refresh_token);
   if (!token) return reply({ connected: false, expired: true });
+  if (body.action === "reconcile") {
+    const tasks = Array.isArray(body.tasks) ? body.tasks.slice(0, 100) : null;
+    if (!tasks) return reply({ error: "bad_request" }, 400);
+    try {
+      const query = new URLSearchParams({
+        timeMin: from.toISOString(), timeMax: to.toISOString(), singleEvents: "true", maxResults: "250",
+        privateExtendedProperty: "corelink=1",
+      });
+      const existing = new Map<string, Rec>(
+        ((await google(`calendars/primary/events?${query}`, token)).items || []).map((event: Rec) => [event.id, event]),
+      );
+      const wanted = new Set<string>();
+      for (const task of tasks) {
+        if (!task || typeof task.id !== "string" || !LOCAL_TIME.test(task.start) || !LOCAL_TIME.test(task.end) || typeof task.timeZone !== "string") continue;
+        const id = await eventIdFor(user.id, task.id);
+        wanted.add(id);
+        const event = {
+          summary: String(task.title || "(No title)").slice(0, 200),
+          description: "Made by Corelink from a task. Edit it in Corelink.",
+          start: { dateTime: task.start, timeZone: task.timeZone },
+          end: { dateTime: task.end, timeZone: task.timeZone },
+          extendedProperties: { private: { corelink: "1", corelinkTask: task.id } },
+          status: "confirmed",
+        };
+        const have = existing.get(id);
+        const same = have && have.status !== "cancelled" && have.summary === event.summary
+          && String(have.start && have.start.dateTime || "").startsWith(task.start.slice(0, 16)) === true
+          && String(have.end && have.end.dateTime || "").startsWith(task.end.slice(0, 16)) === true;
+        if (same) continue;
+        const res = have
+          ? await googleWrite("PUT", `calendars/primary/events/${id}`, token, event)
+          : await googleWrite("POST", "calendars/primary/events", token, { ...event, id });
+        // 409: an event with this id was deleted earlier and Google still remembers it. Bring it back.
+        if (res.status === 409) await googleWrite("PUT", `calendars/primary/events/${id}`, token, event);
+      }
+      for (const [id] of existing) {
+        if (!wanted.has(id)) await googleWrite("DELETE", `calendars/primary/events/${id}`, token);
+      }
+      return reply({ connected: true, synced: wanted.size });
+    } catch (error) {
+      const status = (error as Rec).status;
+      if (status === 401 || status === 403) return reply({ connected: true, needsReconnect: true });
+      return reply({ error: "google_failed" }, 502);
+    }
+  }
   try {
     const list = await google("users/me/calendarList?minAccessRole=reader", token);
     const calendars = (list.items || []).filter((cal: Rec) => cal.selected && !cal.hidden).slice(0, MAX_CALENDARS);

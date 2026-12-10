@@ -3134,3 +3134,7 @@ button.preview-item__event { text-align: start; }
 .event-dialog__mark { flex: 1 1 0; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: 0.6rem; background: var(--color-surface); font: inherit; font-weight: 600; cursor: pointer; }
 .event-dialog__mark[aria-pressed="true"] { border-color: var(--card-accent, var(--color-text)); background: var(--card-tint, var(--color-surface-raised)); color: var(--card-accent, var(--color-text)); }
 .event-dialog__link { align-self: center; font-weight: 600; }
+
+/* NEXT-25: "Add to Google Calendar" switch in the task popup. */
+.task-detail-calendar__hint { margin: 0.2rem 0 0; color: var(--color-muted); font-size: 0.8rem; }
+#detail-task-calendar-field[hidden] { display: none; }

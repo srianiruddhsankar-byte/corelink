@@ -12,7 +12,8 @@
     "dueDate",
     "dueTime",
     "completedAt",
-    "recurrence"
+    "recurrence",
+    "calendarSync"
   ]);
 
   function clone(value) {
@@ -255,6 +256,8 @@
       dueTime,
       completedAt,
       recurrence,
+      // Show this task in Google Calendar too (NEXT-25). Off unless chosen.
+      calendarSync: input.calendarSync === true,
       createdAt,
       updatedAt: now
     };

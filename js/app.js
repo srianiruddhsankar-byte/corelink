@@ -406,6 +406,8 @@
     document.getElementById("detail-task-priority").value = task.priority || "Normal";
     document.getElementById("detail-task-due-date").value = task.dueDate || "";
     document.getElementById("detail-task-due-time").value = task.dueTime || "";
+    document.getElementById("detail-task-calendar").checked = task.calendarSync === true;
+    updateCalendarSwitch();
     repeatType.value = task.recurrence ? task.recurrence.type : "none";
     repeatMode.value = task.recurrence ? task.recurrence.mode || "fixed" : "fixed";
     repeatInterval.value = task.recurrence && task.recurrence.intervalDays
@@ -644,6 +646,23 @@
     return recurrence;
   }
 
+  // "Add to Google Calendar" (NEXT-25): only for a connected calendar, and only a timed one-off task.
+  function updateCalendarSwitch() {
+    const field = document.getElementById("detail-task-calendar-field");
+    const calendar = window.CorelinkCalendar;
+    field.hidden = !calendar || calendar.getStatus() !== "connected";
+    if (field.hidden) return;
+    const timed = Boolean(document.getElementById("detail-task-due-date").value && document.getElementById("detail-task-due-time").value);
+    const repeats = repeatType.value !== "none";
+    const box = document.getElementById("detail-task-calendar");
+    box.disabled = !timed || repeats;
+    document.getElementById("detail-task-calendar-hint").textContent = repeats
+      ? "Repeating tasks stay in Corelink for now."
+      : !timed ? "Give the task a date and time to add it."
+      : calendar.needsWriteAccess() ? "Reconnect Google Calendar in Profile first, to allow adding events."
+      : "Makes a 30 minute event on your main calendar. It shows once here.";
+  }
+
   async function saveTaskDetails(event) {
     event.preventDefault();
     const title = taskDetailTitle.value.trim();
@@ -668,6 +687,7 @@
         priority: document.getElementById("detail-task-priority").value,
         dueDate,
         dueTime,
+        calendarSync: document.getElementById("detail-task-calendar").checked,
         recurrence: readRecurrence()
       });
       if (!updated) {
@@ -1675,6 +1695,10 @@
   window.addEventListener("pageshow", refreshTasksOnResume);
   document.addEventListener("corelink:sync-status", updateBackupReminder);
   document.addEventListener("corelink:event-marked", renderToday);
+  for (const id of ["detail-task-due-date", "detail-task-due-time", "detail-task-repeat"]) {
+    const control = document.getElementById(id);
+    if (control) control.addEventListener("input", updateCalendarSwitch);
+  }
   window.addEventListener("focus", updateDashboardClock);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return;
