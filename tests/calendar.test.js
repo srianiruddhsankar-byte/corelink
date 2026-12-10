@@ -46,6 +46,7 @@ async function main() {
       const calls = [];
       let connected = true;
       let needsReconnect = false;
+      let fromGoogle = [];
       await context.route(`${SUPABASE}/**`, function (route) {
         const path = new URL(route.request().url()).pathname;
         if (path === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
@@ -54,7 +55,7 @@ async function main() {
           calls.push(body);
           if (body.action === "disconnect") connected = false;
           if (body.action === "reconcile") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(needsReconnect ? { connected: true, needsReconnect: true } : { connected: true, synced: body.tasks.length }) });
-          const reply = connected ? { connected: true, events: EVENTS } : { connected: false };
+          const reply = connected ? { connected: true, events: EVENTS.concat(fromGoogle) } : { connected: false };
           return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
         }
         if (path.startsWith("/rest/v1/rpc/")) return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ applied: [], conflicts: [], changes: [], cursor: 0 }) });
@@ -120,6 +121,20 @@ async function main() {
       await page.click(".task-detail-actions__save");
       await page.waitForFunction(function () { return window.CorelinkState.getRecords("tasks").find(function (task) { return task.title === "Plain task"; }).calendarSync === true; });
       check(await page.waitForFunction(function () { return window.CorelinkState.getRecords("tasks").filter(function (task) { return task.calendarSync; }).length === 2; }).then(function () { return true; }), `${size}: choosing it is saved on the task`);
+      // NEXT-25b: an edit made in Google flows back to the task.
+      await page.waitForFunction(function () { return Boolean(localStorage.getItem("corelink.calendar.seen")) && Object.keys(JSON.parse(localStorage.getItem("corelink.calendar.seen"))).length === 2; }, null, { timeout: 15000 });
+      const sendId = await page.evaluate(function () { return window.CorelinkState.getRecords("tasks").find(function (task) { return task.title === "Send to Google"; }).id; });
+      fromGoogle = [{ id: "x", title: "Renamed in Google", allDay: false, start: at(1, 16, 0).toISOString(), end: at(1, 16, 30).toISOString(), link: "", fromCorelink: true, corelinkTask: sendId }];
+      await page.evaluate(function () { return window.CorelinkCalendar.refresh(true); });
+      await page.waitForFunction(function (id) { const task = window.CorelinkState.getRecord("tasks", id); return task.title === "Renamed in Google" && task.dueTime === "16:00"; }, sendId, { timeout: 15000 });
+      check(true, `${size}: a title and time changed in Google update the task`);
+      // If the task was also changed in Corelink, Corelink wins.
+      await page.evaluate(function (id) { return window.CorelinkTasks.updateTask(id, { title: "Mine" }); }, sendId);
+      fromGoogle = [{ id: "x", title: "Google again", allDay: false, start: at(1, 16, 0).toISOString(), end: at(1, 16, 30).toISOString(), link: "", fromCorelink: true, corelinkTask: sendId }];
+      await page.evaluate(function () { return window.CorelinkCalendar.refresh(true); });
+      await page.waitForTimeout(800);
+      check(await page.evaluate(function (id) { return window.CorelinkState.getRecord("tasks", id).title; }, sendId) === "Mine", `${size}: when both changed, the task keeps Corelink's version`);
+      fromGoogle = [];
       check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
       // FIX-13: events have no tick box, tasks keep theirs, in one time order.
       check(await page.$$eval("#today-preview .preview-item--event", function (rows) { return rows.length > 0 && rows.every(function (row) { return !row.querySelector("input"); }); }), `${size}: events have no tick box`);
