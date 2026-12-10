@@ -47,13 +47,14 @@
     if (!line || !window.CorelinkCalendar) return;
     const status = window.CorelinkCalendar.getStatus();
     line.textContent = {
-      connected: "Your calendar is connected (read-only).",
+      connected: window.CorelinkCalendar.needsWriteAccess() ? "Connected to read events. Reconnect to also add your chosen tasks." : "Your calendar is connected.",
       expired: "Your calendar needs connecting again.",
       off: "Show your events in Today and Week ahead.",
       unknown: "Google Calendar: checking…"
     }[status];
-    document.getElementById("calendar-connect").hidden = status === "connected";
-    document.getElementById("calendar-connect").textContent = status === "expired" ? "Reconnect Google Calendar" : "Connect Google Calendar";
+    const upgrade = window.CorelinkCalendar.needsWriteAccess();
+    document.getElementById("calendar-connect").hidden = status === "connected" && !upgrade;
+    document.getElementById("calendar-connect").textContent = status === "expired" || upgrade ? "Reconnect Google Calendar" : "Connect Google Calendar";
     document.getElementById("calendar-disconnect").hidden = status !== "connected";
   }
 

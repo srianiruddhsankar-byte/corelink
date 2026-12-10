@@ -11,7 +11,8 @@
   // Calendar" (NEXT-07). It is handed to js/calendar.js and not kept here.
   let googleRefreshToken = "";
   const tokenListeners = [];
-  const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.readonly";
+  // Read all calendars, and make/change/remove only the events Corelink creates for chosen tasks (NEXT-25).
+  const CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events";
 
   try {
     if (window.supabase && config.supabaseUrl && config.supabaseKey) {
@@ -66,7 +67,7 @@
     if (error) throw error;
   }
 
-  // Asks Google for read-only calendar access. A Google account signs in again;
+  // Asks Google for calendar access (read, plus events for chosen tasks). A Google account signs in again;
   // an email-link account links Google (needs "manual linking" on in Supabase).
   async function connectGoogleCalendar() {
     const auth = requireClient().auth;

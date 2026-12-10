@@ -30,6 +30,7 @@ const EVENTS = [
   { id: "a", title: "Team standup", allDay: false, start: at(0, 0, 30).toISOString(), end: at(0, 1, 0).toISOString(), link: "https://www.google.com/calendar/event?eid=a" },
   { id: "b", title: "Late dinner", allDay: false, start: at(0, 23, 0).toISOString(), end: at(0, 23, 30).toISOString(), link: "javascript:alert(1)" },
   { id: "c", title: "<b>Holiday</b>", allDay: true, start: day(0), end: day(1), link: "" },
+  { id: "e", title: "Dentist copy", allDay: false, start: at(0, 9, 0).toISOString(), end: at(0, 9, 30).toISOString(), link: "", fromCorelink: true },
   { id: "d", title: "Flight", allDay: false, start: at(2, 9, 0).toISOString(), end: at(2, 11, 0).toISOString(), link: "" }
 ];
 
@@ -44,6 +45,7 @@ async function main() {
       const context = await browser.newContext({ viewport });
       const calls = [];
       let connected = true;
+      let needsReconnect = false;
       await context.route(`${SUPABASE}/**`, function (route) {
         const path = new URL(route.request().url()).pathname;
         if (path === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
@@ -51,6 +53,7 @@ async function main() {
           const body = JSON.parse(route.request().postData());
           calls.push(body);
           if (body.action === "disconnect") connected = false;
+          if (body.action === "reconcile") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(needsReconnect ? { connected: true, needsReconnect: true } : { connected: true, synced: body.tasks.length }) });
           const reply = connected ? { connected: true, events: EVENTS } : { connected: false };
           return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
         }
@@ -91,6 +94,32 @@ async function main() {
       await page.click("#event-clear");
       await page.waitForFunction(function () { return document.querySelectorAll("#today-preview .preview-item--event-done").length === 1; });
       check(true, `${size}: a mark can be cleared`);
+      // NEXT-25: our own copy of a task is hidden, so it shows once.
+      check(!(await page.textContent("#today-preview")).includes("Dentist copy"), `${size}: Corelink-made events are not shown twice`);
+      // NEXT-25: a task the user chose goes to Google Calendar; others do not.
+      needsReconnect = true;
+      await page.evaluate(async function (dateKey) {
+        await window.CorelinkTasks.createTask({ title: "Plain task", dueDate: dateKey, dueTime: "14:00" });
+        await window.CorelinkTasks.createTask({ title: "Send to Google", dueDate: dateKey, dueTime: "15:00", calendarSync: true });
+      }, day(1));
+      await page.waitForFunction(function () { return window.CorelinkCalendar.needsWriteAccess(); }, null, { timeout: 15000 });
+      const push = calls.filter(function (call) { return call.action === "reconcile"; }).pop();
+      check(push.tasks.length === 1 && push.tasks[0].title === "Send to Google" && push.tasks[0].start === `${day(1)}T15:00:00` && push.tasks[0].end === `${day(1)}T15:30:00` && Boolean(push.tasks[0].timeZone), `${size}: only the chosen task is sent, as a 30 minute event`);
+      check(true, `${size}: old permission is noticed and asks to reconnect`);
+      needsReconnect = false;
+      await page.evaluate(function () { return window.CorelinkCalendar.refresh(true); }); // what reconnecting does
+      // The task popup offers "Add to Google Calendar" for a connected calendar.
+      await page.reload();
+      await waitReady(page);
+      await page.evaluate(function () {
+        const id = window.CorelinkState.getRecords("tasks").find(function (task) { return task.title === "Plain task"; }).id;
+        document.querySelector(`#todo-preview [data-task-id="${id}"][data-task-open]`).click();
+      });
+      check(await page.isVisible("#detail-task-calendar") && !(await page.isChecked("#detail-task-calendar")) && await page.isEnabled("#detail-task-calendar"), `${size}: the task popup offers Add to Google Calendar, off by default`);
+      await page.check("#detail-task-calendar");
+      await page.click(".task-detail-actions__save");
+      await page.waitForFunction(function () { return window.CorelinkState.getRecords("tasks").find(function (task) { return task.title === "Plain task"; }).calendarSync === true; });
+      check(await page.waitForFunction(function () { return window.CorelinkState.getRecords("tasks").filter(function (task) { return task.calendarSync; }).length === 2; }).then(function () { return true; }), `${size}: choosing it is saved on the task`);
       check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
       // FIX-13: events have no tick box, tasks keep theirs, in one time order.
       check(await page.$$eval("#today-preview .preview-item--event", function (rows) { return rows.length > 0 && rows.every(function (row) { return !row.querySelector("input"); }); }), `${size}: events have no tick box`);
