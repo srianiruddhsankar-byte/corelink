@@ -54,18 +54,21 @@ self.addEventListener("push", function (event) {
 });
 
 // Tapping a notification opens Corelink, or brings an open window to the front.
-// A "Done" or "Tomorrow" button also hands the task to the app (js/task-actions.js), which saves and syncs it.
+// A "Done" or "Tomorrow" button also hands the task (or calendar event) to the app (js/task-actions.js), which saves and syncs it.
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
   const data = event.notification.data || {};
-  const action = data.taskId && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
+  const action = (data.taskId || data.eventId) && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
       if (windows.length) {
-        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, action });
+        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, eventId: data.eventId, date: data.date, action });
         return windows[0].focus();
       }
-      const query = action ? `?task=${encodeURIComponent(data.taskId)}&do=${action}` : "";
+      const target = data.eventId
+        ? `event=${encodeURIComponent(data.eventId)}&date=${encodeURIComponent(data.date || "")}`
+        : `task=${encodeURIComponent(data.taskId)}`;
+      const query = action ? `?${target}&do=${action}` : "";
       return self.clients.openWindow(`./${query}`);
     })
   );

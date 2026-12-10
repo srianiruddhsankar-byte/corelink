@@ -39,7 +39,8 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
     - **Later, if wanted:** repeating tasks in Google, Google deletes switching the task off.
 22. **NEXT-26 — Smarter task notifications** (I-064, I-065). Big: actionable push, follow-ups and rescheduling; builds on NEXT-06c push.
     - **26a** ✅ code merged 2026-12-10: about 30 min after a timed task's due time, a "Done?" notification with **Done** and **Tomorrow** buttons (repeating tasks only get Done). New Profile switch "Ask if done", on by default. Works while Corelink is open now; when closed it needs the push setup (NEXT-06c) and the `send-push` function redeployed. Buttons show on Android and laptop; iPad shows the notification without buttons.
-    - **26b** next: the same "Done?" for calendar events (I-065), then gentle proactive nudges for tasks left open (I-064).
+    - **26b** ✅ code merged 2026-12-10: the same "Done?" for timed Google Calendar events, 30 min after they end, with a **Done** button that marks the event done (I-065 built). Shows while Corelink is open or in the background, since only the device sees calendar events.
+    - **26c** next: gentle proactive nudges for tasks left open (I-064), e.g. one evening note listing today's unfinished tasks with a "Move to tomorrow" button.
 23. **Later, ranked:** I-004 monthly and yearly goals, I-005 daily focus widget, I-008 opening streak, I-001 Reminders as a fifth card (breaks the four-card rule, so ask Ani first).
 
 ## Replaced (IDs kept, not reused)

@@ -277,6 +277,12 @@
     appStatus.hidden = !message;
   }
 
+  // A short confirmation that clears itself after a few seconds (unless something else replaced it).
+  function showBriefStatus(message) {
+    showStatus(message);
+    setTimeout(function () { if (appStatus && appStatus.textContent === message) showStatus(""); }, 4000);
+  }
+
   function setBackupControlsDisabled(disabled) {
     if (backupExportButton) backupExportButton.disabled = disabled;
     if (backupImportButton) backupImportButton.disabled = disabled;
@@ -1637,15 +1643,19 @@
     renderHabits();
   }
 
-  // "Done" / "Tomorrow" pressed on a follow-up notification (js/task-actions.js).
-  async function handleNotificationAction(taskId, action) {
+  // "Done" / "Tomorrow" pressed on a follow-up notification for a task or calendar event (js/task-actions.js).
+  async function handleNotificationAction(target, action) {
     try {
-      const result = await window.CorelinkTaskActions.apply(taskId, action);
+      const result = await window.CorelinkTaskActions.apply(target, action);
       if (!result) return;
+      if (result.event) {
+        showBriefStatus(`Marked done: ${result.event.title}`);
+        return;
+      }
       renderTodo();
       renderHistory();
       if (result.action === "tomorrow") {
-        showStatus(`Moved to tomorrow: ${result.task.title}`);
+        showBriefStatus(`Moved to tomorrow: ${result.task.title}`);
       } else if (result.outcome.type === "history") {
         showUndo(`Done: ${result.task.title}`, async function () {
           await window.CorelinkTasks.restoreTask(result.task.id);
