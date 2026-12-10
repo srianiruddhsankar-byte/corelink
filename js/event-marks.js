@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  // Done / Missed marks on Google Calendar events (NEXT-24, I-062). The event
+  // Done marks on Google Calendar events (NEXT-24, I-062; Missed was dropped, Ani 2026-12-10). The event
   // itself stays in Google; only the mark is ours. Marks live in the notes
   // collection as { kind: "eventMark" }, like Focus bar goals, so they sync and
   // export with no database change.
@@ -13,10 +13,10 @@
     return `eventmark-${dateKey}-${eventId}`;
   }
 
-  // "done", "missed" or "" for an event on a day.
+  // "done" or "" for an event on a day. (Older "missed" marks read as no mark.)
   function getMark(eventId, dateKey) {
     const mark = state().getRecord("notes", markId(eventId, dateKey));
-    return mark && mark.kind === "eventMark" ? mark.status : "";
+    return mark && mark.kind === "eventMark" && mark.status === "done" ? "done" : "";
   }
 
   // status "" clears the mark.
@@ -50,7 +50,6 @@
     document.getElementById("event-dialog-when").textContent = whenText || "";
     const mark = getMark(event.id, dateKey);
     document.getElementById("event-done").setAttribute("aria-pressed", String(mark === "done"));
-    document.getElementById("event-missed").setAttribute("aria-pressed", String(mark === "missed"));
     document.getElementById("event-clear").hidden = !mark;
     const link = document.getElementById("event-link");
     link.hidden = !event.link;
@@ -71,7 +70,6 @@
     const dialog = document.getElementById("event-dialog");
     if (!dialog) return;
     document.getElementById("event-done").addEventListener("click", function () { choose("done"); });
-    document.getElementById("event-missed").addEventListener("click", function () { choose("missed"); });
     document.getElementById("event-clear").addEventListener("click", function () { choose(""); });
     document.getElementById("event-close").addEventListener("click", function () { dialog.close(); });
     dialog.addEventListener("click", function (event) { if (event.target === dialog) dialog.close(); });

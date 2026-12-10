@@ -72,7 +72,7 @@ async function main() {
       check(rows[0].includes("<b>Holiday</b>") && rows[0].includes("All day"), `${size}: all-day event sits on top, as plain text`);
       const order = rows.join("|");
       check(order.indexOf("Team standup") < order.indexOf("Now") && order.indexOf("Now") < order.indexOf("Late dinner"), `${size}: timed events follow the Now line`);
-      // NEXT-24: tapping an event opens a popup to mark it done or missed, with a link to Google.
+      // NEXT-24: tapping an event opens a popup to mark it done, with a link to Google.
       await page.click('#today-preview [data-event-mark-open="a"]');
       check(await page.isVisible("#event-dialog") && await page.getAttribute("#event-link", "href") === EVENTS[0].link, `${size}: an event opens a popup that links to Google Calendar`);
       await page.click("#event-done");
@@ -80,16 +80,16 @@ async function main() {
       check((await page.getAttribute('#today-preview [data-event-mark-open="a"]', "aria-label")).includes("marked done"), `${size}: an event can be marked done`);
       await page.click('#today-preview [data-event-mark-open="b"]');
       check(await page.isHidden("#event-link"), `${size}: unsafe links are dropped`);
-      await page.click("#event-missed");
-      await page.waitForSelector("#today-preview .preview-item--event-missed .preview-item__tag--missed");
-      check(true, `${size}: an event can be marked missed`);
+      await page.click("#event-done");
+      await page.waitForFunction(function () { return document.querySelectorAll("#today-preview .preview-item--event-done").length === 2; });
+      check(await page.locator("#event-missed").count() === 0, `${size}: there is no Missed button`);
       await page.reload();
       await waitReady(page);
       await page.waitForSelector("#today-preview .preview-item--event-done");
       check(await page.evaluate(function () { return window.CorelinkState.getRecords("notes").filter(function (note) { return note.kind === "eventMark"; }).length; }) === 2, `${size}: marks are saved and survive a reload`);
       await page.click('#today-preview [data-event-mark-open="a"]');
       await page.click("#event-clear");
-      await page.waitForFunction(function () { return !document.querySelector("#today-preview .preview-item--event-done"); });
+      await page.waitForFunction(function () { return document.querySelectorAll("#today-preview .preview-item--event-done").length === 1; });
       check(true, `${size}: a mark can be cleared`);
       check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
       // FIX-13: events have no tick box, tasks keep theirs, in one time order.

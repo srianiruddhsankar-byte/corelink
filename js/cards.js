@@ -150,9 +150,8 @@
     const row = createRow(`preview-item--event${mark ? ` preview-item--event-${mark}` : ""}`);
     const name = createOpenButton(event.title, { eventMarkOpen: event.id, eventDate: dateKey });
     name.classList.add("preview-item__event");
-    name.setAttribute("aria-label", `${event.title}${mark ? `, marked ${mark}` : ""}. Mark done or missed`);
+    name.setAttribute("aria-label", `${event.title}${mark ? ", marked done" : ""}. Open event`);
     row.append(name);
-    if (mark === "missed") row.appendChild(createTag("Missed", "preview-item__tag--alert preview-item__tag--missed"));
     row.appendChild(chip);
     eventRows.set(event.id, { event, chip: chip.textContent });
     return row;
@@ -198,7 +197,7 @@
   }
 
   // A Google Calendar event (NEXT-07). With a dateKey (Today) it opens a small
-  // popup to mark it done or missed (NEXT-24); otherwise it opens in Google Calendar.
+  // popup to mark it done (NEXT-24); otherwise it opens in Google Calendar.
   function createEventRow(event, chip, dateKey) {
     if (dateKey && window.CorelinkEventMarks) return createMarkableEventRow(event, chip, dateKey);
     const row = createRow("preview-item--event");

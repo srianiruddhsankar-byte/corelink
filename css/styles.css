@@ -3125,10 +3125,9 @@ body {
   .card .preview-empty { font-size: 1.08rem; }
 }
 
-/* NEXT-24 (I-062): calendar events marked done or missed in Today. */
+/* NEXT-24 (I-062): calendar events marked done in Today. */
 .preview-item--event-done .preview-item__event { color: var(--color-muted); text-decoration: line-through; }
 .preview-item--event-done::after { content: "✓"; margin-inline-start: 0.35rem; color: var(--color-calendar, var(--color-muted)); font-weight: 700; }
-.preview-item--event-missed .preview-item__event { color: var(--color-muted); }
 button.preview-item__event { text-align: start; }
 .event-dialog__when { margin: 0 0 var(--space-3); color: var(--color-muted); }
 .event-dialog__marks { display: flex; gap: var(--space-2); }
