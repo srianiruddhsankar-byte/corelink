@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Rec = Record<string, any>;
 const LATE_LIMIT_MIN = 15;
-const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, morning: false, evening: false };
+const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, openTasks: true, morning: false, evening: false };
 const FOLLOW_UP = { after: 30, until: 45 }; // minutes after due: "Done?" with Done / Tomorrow buttons (NEXT-26a)
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -70,6 +70,13 @@ function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: 
       const actions = [{ action: "done", title: "Done" }];
       if (!t.recurrence) actions.push({ action: "tomorrow", title: "Tomorrow" });
       add(`followup:${t.id}:${today}`, t.title, `Was due at ${t.dueTime}. Done?`, { taskId: t.id, actions });
+    }
+  }
+  if (settings.openTasks && minutes >= 21 * 60) { // evening nudge for one-off tasks still open (NEXT-26c)
+    const open = data.tasks.filter((t: Rec) => !t.recurrence && !t.completedAt && t.dueDate && t.dueDate <= today);
+    if (open.length) {
+      add(`opentasks:${today}`, `${open.length} task${open.length === 1 ? "" : "s"} still open`,
+        open.map((t: Rec) => t.title).join(", "), { allOpen: true, actions: [{ action: "tomorrow", title: "Move to tomorrow" }] });
     }
   }
   if (settings.morning && minutes >= 8 * 60 && minutes < 12 * 60) {

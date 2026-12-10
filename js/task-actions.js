@@ -1,7 +1,7 @@
 // Buttons on "Done?" notifications (NEXT-26): "Done" ticks a task or marks a calendar event done,
-// "Tomorrow" moves a one-off task to tomorrow.
+// "Tomorrow" moves a one-off task (or, from the evening nudge, every open one-off task due by today) to tomorrow.
 // The service worker passes the button either as a message to an open window or in the address of a new one
-// (?task=ID&do=ACTION or ?event=ID&date=YYYY-MM-DD&do=done).
+// (?task=ID&do=ACTION, ?event=ID&date=YYYY-MM-DD&do=done or ?open=all&do=tomorrow).
 // Changes go through CorelinkTasks and CorelinkEventMarks, so they are saved and synced like a tap in the app.
 "use strict";
 
@@ -19,9 +19,26 @@
     return { action, event };
   }
 
-  // target = { taskId } or { eventId, date }.
+  function tomorrowKey(now) {
+    const tomorrow = new Date(now || new Date());
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return window.CorelinkState.localDateKey(tomorrow);
+  }
+
+  // Evening nudge: move every open one-off task due today or earlier to tomorrow.
+  async function moveAllOpen(now) {
+    const today = window.CorelinkState.localDateKey(now || new Date());
+    const open = window.CorelinkState.getRecords("tasks").filter(function (task) {
+      return !task.recurrence && !task.completedAt && task.dueDate && task.dueDate <= today;
+    });
+    for (const task of open) await window.CorelinkTasks.updateTask(task.id, { dueDate: tomorrowKey(now) });
+    return { action: "tomorrow", count: open.length };
+  }
+
+  // target = { taskId }, { eventId, date } or { allOpen: true }.
   async function apply(target, action, now) {
     if (!target || !ACTIONS.has(action)) return null;
+    if (target.allOpen) return action === "tomorrow" ? moveAllOpen(now) : null;
     if (target.eventId) return applyToEvent(target.eventId, target.date, action);
     const taskId = target.taskId;
     const task = window.CorelinkState.getRecords("tasks").find(function (record) { return record.id === taskId; });
@@ -31,14 +48,12 @@
       return outcome ? { action, task: outcome.task, outcome } : null;
     }
     if (task.recurrence) return null; // a repeating task keeps its own schedule
-    const tomorrow = new Date(now || new Date());
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const updated = await window.CorelinkTasks.updateTask(taskId, { dueDate: window.CorelinkState.localDateKey(tomorrow) });
+    const updated = await window.CorelinkTasks.updateTask(taskId, { dueDate: tomorrowKey(now) });
     return updated ? { action, task: updated } : null;
   }
 
   function receive(target, action) {
-    if (!(target.taskId || target.eventId) || !ACTIONS.has(action)) return;
+    if (!(target.taskId || target.eventId || target.allOpen) || !ACTIONS.has(action)) return;
     if (handler) handler(target, action);
     else queue.push([target, action]);
   }
@@ -51,13 +66,13 @@
 
   const params = new URLSearchParams(window.location.search);
   if (params.has("do")) {
-    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date") }, params.get("do"));
+    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date"), allOpen: params.get("open") === "all" }, params.get("do"));
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", function (event) {
       const data = event.data || {};
-      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date }, data.action);
+      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen === true }, data.action);
     });
   }
 

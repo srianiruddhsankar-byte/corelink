@@ -1648,6 +1648,12 @@
     try {
       const result = await window.CorelinkTaskActions.apply(target, action);
       if (!result) return;
+      if (result.count !== undefined) {
+        renderTodo();
+        renderHistory();
+        showBriefStatus(`Moved ${result.count} task${result.count === 1 ? "" : "s"} to tomorrow`);
+        return;
+      }
       if (result.event) {
         showBriefStatus(`Marked done: ${result.event.title}`);
         return;

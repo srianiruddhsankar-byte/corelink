@@ -5,9 +5,10 @@
 (function () {
   const SETTINGS_KEY = "corelink.notifications";
   const SENT_KEY = "corelink.notified";
-  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, morning: false, evening: false });
+  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, openTasks: true, morning: false, evening: false });
   const LATE_LIMIT_MS = 15 * 60 * 1000; // an alert more than 15 minutes late is skipped, not shown on open
   const FOLLOW_UP = { after: 30, until: 45 }; // minutes after a task's due time: "Done?" with Done / Tomorrow buttons
+  const OPEN_TASKS = { from: "21:00", until: "23:59" }; // evening nudge for one-off tasks still open (NEXT-26c)
   const MORNING = { from: "08:00", until: "12:00" };
   const EVENING = { from: "20:00", until: "23:59" };
 
@@ -107,6 +108,17 @@
       });
     }
 
+    if (settings.openTasks && time >= OPEN_TASKS.from && time <= OPEN_TASKS.until) {
+      const open = (data.tasks || []).filter(function (task) {
+        return !task.recurrence && !task.completedAt && task.dueDate && task.dueDate <= today;
+      });
+      if (open.length) {
+        add(`opentasks:${today}`, `${open.length} task${open.length === 1 ? "" : "s"} still open`,
+          open.map(function (task) { return task.title; }).join(", "),
+          { allOpen: true, actions: [{ action: "tomorrow", title: "Move to tomorrow" }] });
+      }
+    }
+
     if (settings.morning && time >= MORNING.from && time < MORNING.until) {
       const reminders = (data.reminders || []).filter(function (reminder) {
         return reminder.dueDate === today && !reminder.completedAt && !reminder.dismissedAt;
@@ -155,7 +167,8 @@
       if (registration) {
         if (alert.actions) {
           options.actions = alert.actions;
-          options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date } : { taskId: alert.taskId };
+          options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date }
+            : alert.allOpen ? { allOpen: true } : { taskId: alert.taskId };
         }
         return registration.showNotification(alert.title, options);
       }
