@@ -88,6 +88,19 @@ async function main() {
       check(await page.locator(".focus-goal", { hasText: "Read two books" }).count() === 1, `${size}: month view is kept after reload`);
       await page.click("#focus-period");
       check(await page.getAttribute("#focus-ring", "data-period") === "Y" && await page.locator(".focus-goal").count() === 0, `${size}: year view is empty`);
+      // Today's priorities (NEXT-28): after Year comes Today.
+      await page.click("#focus-period");
+      check(await page.getAttribute("#focus-ring", "data-period") === "D" && await page.locator(".focus-goal").count() === 0, `${size}: today view starts empty`);
+      await page.click("#focus-add");
+      await page.waitForFunction(function () { return document.getElementById("goal-dialog").open; });
+      check(await page.textContent("#goal-dialog-title") === "New priority for today", `${size}: popup says today`);
+      await page.fill("#goal-title", "Call the bank");
+      await page.click(".goal-dialog__save");
+      await page.waitForFunction(function () { return document.querySelectorAll(".focus-goal").length === 1; });
+      const daily = await page.evaluate(function () { return window.CorelinkFocus.getGoals(new Date(), "day")[0]; });
+      check(daily.period === "day" && daily.day === await page.evaluate(function () { return window.CorelinkState.localDateKey(new Date()); }), `${size}: saved for today only`);
+      const tomorrow = await page.evaluate(function () { const d = new Date(); d.setDate(d.getDate() + 1); return window.CorelinkFocus.getGoals(d, "day").length; });
+      check(tomorrow === 0, `${size}: gone tomorrow`);
       await page.click("#focus-period");
       check(await page.locator(".focus-goal").count() === 2, `${size}: back to the week's goals`);
       check(await page.evaluate(function () { return document.documentElement.scrollHeight <= window.innerHeight + 1; }), `${size}: still no page scrolling`);
