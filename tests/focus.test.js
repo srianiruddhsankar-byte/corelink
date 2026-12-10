@@ -69,6 +69,28 @@ async function main() {
       await page.click("#confirm-dialog-ok");
       await page.waitForFunction(function () { return document.querySelectorAll(".focus-goal").length === 2; });
       check(await page.locator("#focus-add").isVisible(), `${size}: deleting a goal frees a slot`);
+
+      // Monthly and yearly goals (NEXT-27): tapping the ring switches Week → Month → Year.
+      await page.click("#focus-period");
+      check(await page.locator(".focus-goal").count() === 0, `${size}: month view hides weekly goals`);
+      check(await page.getAttribute("#focus-ring", "data-period") === "M", `${size}: ring shows M for month`);
+      await page.click("#focus-add");
+      await page.waitForFunction(function () { return document.getElementById("goal-dialog").open; });
+      check(await page.textContent("#goal-dialog-title") === "New monthly goal", `${size}: popup says monthly`);
+      await page.fill("#goal-title", "Read two books");
+      await page.locator("#goal-habits .goal-choice", { hasText: "Write 30 min" }).locator("input").check();
+      await page.click(".goal-dialog__save");
+      await page.waitForFunction(function () { return document.querySelectorAll(".focus-goal").length === 1; });
+      const monthly = await page.evaluate(function () { return window.CorelinkFocus.getGoals(new Date(), "month")[0]; });
+      check(monthly.period === "month" && /^\d{4}-\d{2}$/.test(monthly.month), `${size}: saved as a goal for this month`);
+      await page.reload();
+      await waitReady(page);
+      check(await page.locator(".focus-goal", { hasText: "Read two books" }).count() === 1, `${size}: month view is kept after reload`);
+      await page.click("#focus-period");
+      check(await page.getAttribute("#focus-ring", "data-period") === "Y" && await page.locator(".focus-goal").count() === 0, `${size}: year view is empty`);
+      await page.click("#focus-period");
+      check(await page.locator(".focus-goal").count() === 2, `${size}: back to the week's goals`);
+      check(await page.evaluate(function () { return document.documentElement.scrollHeight <= window.innerHeight + 1; }), `${size}: still no page scrolling`);
       await page.close();
     }
     check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);

@@ -60,9 +60,11 @@
       <div id="undo-bar" class="undo-bar" role="status" aria-live="polite" hidden><span class="undo-bar__text"></span><button type="button">Undo</button></div>
     </header>
 
-    <nav class="focus-bar" aria-label="This week's goals">
-      <span id="focus-ring" class="focus-ring" role="img" aria-label="This week: no goals yet"></span>
-      <span class="focus-bar__label" aria-hidden="true"><span class="focus-bar__title">This week</span><span id="focus-dates" class="focus-bar__dates"></span></span>
+    <nav class="focus-bar" aria-label="Goals">
+      <button id="focus-period" class="focus-bar__period" type="button" aria-label="Showing this week's goals. Switch to this month">
+        <span id="focus-ring" class="focus-ring" role="img" aria-label="This week: no goals yet"></span>
+        <span class="focus-bar__label" aria-hidden="true"><span id="focus-title" class="focus-bar__title">This week</span><span id="focus-dates" class="focus-bar__dates"></span></span>
+      </button>
       <div id="focus-goals" class="focus-bar__goals"></div>
       <span id="focus-empty" class="focus-bar__empty">Up to 3 goals for the week.</span>
       <button id="focus-add" class="focus-bar__add" type="button" aria-haspopup="dialog" aria-controls="goal-dialog">+ Add goal</button>
