@@ -1637,6 +1637,27 @@
     renderHabits();
   }
 
+  // "Done" / "Tomorrow" pressed on a follow-up notification (js/task-actions.js).
+  async function handleNotificationAction(taskId, action) {
+    try {
+      const result = await window.CorelinkTaskActions.apply(taskId, action);
+      if (!result) return;
+      renderTodo();
+      renderHistory();
+      if (result.action === "tomorrow") {
+        showStatus(`Moved to tomorrow: ${result.task.title}`);
+      } else if (result.outcome.type === "history") {
+        showUndo(`Done: ${result.task.title}`, async function () {
+          await window.CorelinkTasks.restoreTask(result.task.id);
+          renderTodo();
+          renderHistory();
+        });
+      }
+    } catch (error) {
+      showStatus(operationFailure(error, "Corelink could not update this task.", "The task was not changed. Try again in the app."));
+    }
+  }
+
   async function startApp() {
     appStatus = document.getElementById("app-status");
     initializeDashboardNavigation();
@@ -1672,6 +1693,7 @@
     shownDateKey = window.CorelinkState.localDateKey(new Date());
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
+    if (window.CorelinkTaskActions) window.CorelinkTaskActions.start(handleNotificationAction);
     if (window.CorelinkCalendar) window.CorelinkCalendar.onChange(renderToday);
     setBackupControlsDisabled(false);
     updateBackupReminder();

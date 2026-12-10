@@ -5,8 +5,9 @@
 (function () {
   const SETTINGS_KEY = "corelink.notifications";
   const SENT_KEY = "corelink.notified";
-  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, morning: false, evening: false });
+  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, morning: false, evening: false });
   const LATE_LIMIT_MS = 15 * 60 * 1000; // an alert more than 15 minutes late is skipped, not shown on open
+  const FOLLOW_UP = { after: 30, until: 45 }; // minutes after a task's due time: "Done?" with Done / Tomorrow buttons
   const MORNING = { from: "08:00", until: "12:00" };
   const EVENING = { from: "20:00", until: "23:59" };
 
@@ -56,8 +57,8 @@
     const today = dateKey(now);
     const time = timeKey(now);
     const alerts = [];
-    function add(key, title, body) {
-      if (!sent[key]) alerts.push({ key, title, body });
+    function add(key, title, body, extra) {
+      if (!sent[key]) alerts.push(Object.assign({ key, title, body }, extra));
     }
 
     if (settings.reminders) {
@@ -75,6 +76,18 @@
     if (settings.dueTasks) {
       todaysTasks.forEach(function (task) {
         if (task.dueTime && isFresh(at(today, task.dueTime), now)) add(`task:${task.id}:${today}`, task.title, `Due now · ${task.dueTime}`);
+      });
+    }
+
+    if (settings.followUps) {
+      todaysTasks.forEach(function (task) {
+        if (!task.dueTime) return;
+        const late = (now.getTime() - at(today, task.dueTime).getTime()) / 60000;
+        if (late < FOLLOW_UP.after || late > FOLLOW_UP.until) return;
+        add(`followup:${task.id}:${today}`, task.title, `Was due at ${task.dueTime}. Done?`, {
+          taskId: task.id,
+          actions: followUpActions(task)
+        });
       });
     }
 
@@ -100,6 +113,13 @@
     return alerts;
   }
 
+  // Repeating tasks can't move to tomorrow on their own, so they only get "Done".
+  function followUpActions(task) {
+    const actions = [{ action: "done", title: "Done" }];
+    if (!task.recurrence) actions.push({ action: "tomorrow", title: "Tomorrow" });
+    return actions;
+  }
+
   function permission() {
     return "Notification" in window ? Notification.permission : "unsupported";
   }
@@ -108,7 +128,13 @@
     const options = { body: alert.body, tag: alert.key, icon: "icons/icon-192.png", badge: "icons/badge-96.png" };
     if ("serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
-      if (registration) return registration.showNotification(alert.title, options);
+      if (registration) {
+        if (alert.actions) {
+          options.actions = alert.actions;
+          options.data = { taskId: alert.taskId };
+        }
+        return registration.showNotification(alert.title, options);
+      }
     }
     return new Notification(alert.title, options);
   }

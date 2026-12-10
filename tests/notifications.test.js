@@ -27,7 +27,7 @@ async function main() {
       const boxes = await page.$$eval("#notify-panel input[data-notify]", function (inputs) {
         return inputs.map(function (input) { return `${input.dataset.notify}=${input.checked}`; }).join(",");
       });
-      check(boxes === "reminders=true,dueTasks=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
+      check(boxes === "reminders=true,dueTasks=true,followUps=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
       check(await page.isVisible("#notify-allow"), `${size}: asks to allow notifications`);
       await page.waitForTimeout(250); // let the popup finish sliding in
       const fits = await page.$eval("#account-dialog .create-dialog__panel", function (panel) {
@@ -67,13 +67,41 @@ async function main() {
         defaults: keys(n.collectAlerts(data, now, n.DEFAULTS, {}, always)),
         all: keys(n.collectAlerts(data, now, all, {}, always)),
         sent: keys(n.collectAlerts(data, now, n.DEFAULTS, { "reminder:r1:2026-12-05": true }, always)),
-        evening: keys(n.collectAlerts(data, new Date(2026, 11, 5, 20, 30), all, {}, always))
+        evening: keys(n.collectAlerts(data, new Date(2026, 11, 5, 20, 30), all, {}, always)),
+        followUp: n.collectAlerts(data, new Date(2026, 11, 5, 9, 40), n.DEFAULTS, {}, always),
+        tooSoon: keys(n.collectAlerts(data, new Date(2026, 11, 5, 9, 30), n.DEFAULTS, {}, always)),
+        repeating: n.collectAlerts({ tasks: [{ id: "t9", title: "Gym", dueDate: "2026-12-05", dueTime: "09:00", recurrence: { mode: "fixed" } }] },
+          new Date(2026, 11, 5, 9, 35), n.DEFAULTS, {}, always)
       };
     });
     check(result.defaults === "reminder:r1:2026-12-05,task:t1:2026-12-05", `on-time reminder and due task fire, late and done ones don't (${result.defaults})`);
     check(result.all.includes("morning:2026-12-05") && !result.all.includes("evening"), "morning summary fires at 9 AM when on");
     check(result.sent === "task:t1:2026-12-05", "an alert is not shown twice");
     check(result.evening === "evening:2026-12-05", "evening nudge fires at 8:30 PM for an open habit");
+    const followUp = result.followUp.map(function (a) { return `${a.key}/${a.actions.map(function (b) { return b.action; })}`; }).join(",");
+    check(followUp === "followup:t1:2026-12-05/done,tomorrow", `35 min after due: "Done?" with Done and Tomorrow (${followUp})`);
+    check(result.tooSoon === "", "no follow-up before 30 minutes");
+    check(result.repeating.length === 1 && result.repeating[0].actions.length === 1, "a repeating task's follow-up only offers Done");
+
+    // A "Done" / "Tomorrow" button arrives as ?task=ID&do=ACTION when Corelink was closed.
+    const ids = await page.evaluate(async function () {
+      const a = await window.CorelinkTasks.createTask({ title: "Send invoice", dueDate: window.CorelinkState.localDateKey(new Date()) });
+      const b = await window.CorelinkTasks.createTask({ title: "Water plants", dueDate: window.CorelinkState.localDateKey(new Date()) });
+      return [a.id, b.id];
+    });
+    await page.goto(`${url}?task=${ids[0]}&do=done`);
+    await waitReady(page);
+    await page.waitForFunction(function () { return document.getElementById("undo-bar") && !document.getElementById("undo-bar").hidden; });
+    check(await page.evaluate(function (id) { return window.CorelinkTasks.getHistory().some(function (t) { return t.id === id; }); }, ids[0]), "Done button ticks the task");
+    check(await page.evaluate(function () { return window.location.search === ""; }), "the address is cleaned after the action");
+    await page.goto(`${url}?task=${ids[1]}&do=tomorrow`);
+    await waitReady(page);
+    await page.waitForFunction(function (id) {
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const task = window.CorelinkState.getRecords("tasks").find(function (t) { return t.id === id; });
+      return task && task.dueDate === window.CorelinkState.localDateKey(tomorrow);
+    }, ids[1]);
+    check(true, "Tomorrow button moves the task to tomorrow");
 
     const shownContext = await browser.newContext();
     await shownContext.addInitScript(function () {

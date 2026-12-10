@@ -34,3 +34,6 @@ check(keys(collectAlerts(data, new Date("2026-12-05T04:00:00Z"), "Asia/Kolkata",
 const all = { reminders: false, dueTasks: false, morning: true, evening: true };
 check(keys(collectAlerts(data, new Date("2026-12-05T02:31:00Z"), "Asia/Kolkata", all, {})) === "morning:2026-12-05", "morning summary at 8:01 AM local");
 check(keys(collectAlerts(data, new Date("2026-12-05T14:45:00Z"), "Asia/Kolkata", all, {})) === "evening:2026-12-05", "evening nudge at 8:15 PM local for an open habit");
+const follow = collectAlerts(data, new Date("2026-12-05T04:12:00Z"), "Asia/Kolkata", { followUps: true }, {});
+check(keys(follow) === "followup:t1:2026-12-05" && follow.alerts[0].taskId === "t1" && follow.alerts[0].actions.length === 2,
+  `"Done?" follow-up 32 minutes after due, with Done and Tomorrow (${keys(follow)})`);

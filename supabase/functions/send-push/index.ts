@@ -7,7 +7,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Rec = Record<string, any>;
 const LATE_LIMIT_MIN = 15;
-const DEFAULTS: Rec = { reminders: true, dueTasks: true, morning: false, evening: false };
+const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, morning: false, evening: false };
+const FOLLOW_UP = { after: 30, until: 45 }; // minutes after due: "Done?" with Done / Tomorrow buttons (NEXT-26a)
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 webpush.setVapidDetails(
@@ -45,7 +46,7 @@ function isScheduled(habit: Rec, day: string) {
 function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: Rec) {
   const { day: today, minutes } = local(now, zone);
   const alerts: Rec[] = [];
-  const add = (key: string, title: string, body: string) => { if (!sent[key]) alerts.push({ key, title, body }); };
+  const add = (key: string, title: string, body: string, extra: Rec = {}) => { if (!sent[key]) alerts.push({ key, title, body, ...extra }); };
   const fresh = (time: string) => { const late = minutes - toMinutes(time); return late >= 0 && late <= LATE_LIMIT_MIN; };
 
   if (settings.reminders) {
@@ -60,6 +61,16 @@ function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: 
   });
   if (settings.dueTasks) {
     for (const t of todaysTasks) if (t.dueTime && fresh(t.dueTime)) add(`task:${t.id}:${today}`, t.title, `Due now · ${t.dueTime}`);
+  }
+  if (settings.followUps) {
+    for (const t of todaysTasks) {
+      if (!t.dueTime) continue;
+      const late = minutes - toMinutes(t.dueTime);
+      if (late < FOLLOW_UP.after || late > FOLLOW_UP.until) continue;
+      const actions = [{ action: "done", title: "Done" }];
+      if (!t.recurrence) actions.push({ action: "tomorrow", title: "Tomorrow" });
+      add(`followup:${t.id}:${today}`, t.title, `Was due at ${t.dueTime}. Done?`, { taskId: t.id, actions });
+    }
   }
   if (settings.morning && minutes >= 8 * 60 && minutes < 12 * 60) {
     const reminders = data.reminders.filter((r: Rec) => r.dueDate === today && !r.completedAt && !r.dismissedAt).length;
