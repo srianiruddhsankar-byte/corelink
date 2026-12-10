@@ -27,7 +27,7 @@ async function main() {
       const boxes = await page.$$eval("#notify-panel input[data-notify]", function (inputs) {
         return inputs.map(function (input) { return `${input.dataset.notify}=${input.checked}`; }).join(",");
       });
-      check(boxes === "reminders=true,dueTasks=true,followUps=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
+      check(boxes === "reminders=true,dueTasks=true,followUps=true,openTasks=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
       check(await page.isVisible("#notify-allow"), `${size}: asks to allow notifications`);
       await page.waitForTimeout(250); // let the popup finish sliding in
       const fits = await page.$eval("#account-dialog .create-dialog__panel", function (panel) {
@@ -76,7 +76,13 @@ async function main() {
           { id: "e1", title: "Dentist", time: "09:00", endTime: "10:00" },
           { id: "e2", title: "Standup", time: "09:00", endTime: "10:00", done: true },
           { id: "e3", title: "Holiday", time: "", endTime: "" }
-        ] }, new Date(2026, 11, 5, 10, 35), n.DEFAULTS, {}, always)
+        ] }, new Date(2026, 11, 5, 10, 35), n.DEFAULTS, {}, always),
+        night: n.collectAlerts({ tasks: [
+          { id: "a", title: "Pay rent", dueDate: "2026-12-05" },
+          { id: "b", title: "Old one", dueDate: "2026-12-03" },
+          { id: "c", title: "Gym", dueDate: "2026-12-05", recurrence: { mode: "fixed" } },
+          { id: "d", title: "Next week", dueDate: "2026-12-09" }
+        ] }, new Date(2026, 11, 5, 21, 10), n.DEFAULTS, {}, always)
       };
     });
     check(result.defaults === "reminder:r1:2026-12-05,task:t1:2026-12-05", `on-time reminder and due task fire, late and done ones don't (${result.defaults})`);
@@ -90,6 +96,9 @@ async function main() {
 
     const events = result.events.map(function (a) { return `${a.key}/${a.eventId}/${a.date}/${a.actions.length}`; }).join(",");
     check(events === "eventdone:e1:2026-12-05/e1/2026-12-05/1", `35 min after an event ends: "Done?" with Done only, not for done or all-day events (${events})`);
+
+    const night = result.night.map(function (a) { return `${a.key}|${a.title}|${a.body}|${a.allOpen}`; }).join(",");
+    check(night === "opentasks:2026-12-05|2 tasks still open|Pay rent, Old one|true", `9 PM nudge lists open one-off tasks (${night})`);
 
     // A "Done" / "Tomorrow" button arrives as ?task=ID&do=ACTION when Corelink was closed.
     const ids = await page.evaluate(async function () {
@@ -110,6 +119,18 @@ async function main() {
       return task && task.dueDate === window.CorelinkState.localDateKey(tomorrow);
     }, ids[1]);
     check(true, "Tomorrow button moves the task to tomorrow");
+    const late = await page.evaluate(async function () {
+      const a = await window.CorelinkTasks.createTask({ title: "Left open", dueDate: window.CorelinkState.localDateKey(new Date()) });
+      return a.id;
+    });
+    await page.goto(`${url}?open=all&do=tomorrow`);
+    await waitReady(page);
+    await page.waitForFunction(function (id) {
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const task = window.CorelinkState.getRecords("tasks").find(function (t) { return t.id === id; });
+      return task && task.dueDate === window.CorelinkState.localDateKey(tomorrow);
+    }, late);
+    check(true, "Move to tomorrow on the 9 PM nudge moves open tasks");
     await page.goto(`${url}?event=e7&date=2026-12-05&do=done`);
     await waitReady(page);
     await page.waitForFunction(function () { return window.CorelinkEventMarks.getMark("e7", "2026-12-05") === "done"; });

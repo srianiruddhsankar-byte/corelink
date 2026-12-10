@@ -39,7 +39,7 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
-// Push from the send-push function (NEXT-06c): { key, title, body }, plus { taskId, actions } for "Done?" follow-ups (NEXT-26a).
+// Push from the send-push function (NEXT-06c): { key, title, body }, plus { taskId, actions } for "Done?" follow-ups (NEXT-26a), { allOpen, actions } for the evening nudge (NEXT-26c).
 self.addEventListener("push", function (event) {
   let alert = {};
   try { alert = event.data ? event.data.json() : {}; } catch (error) { alert = {}; }
@@ -49,7 +49,7 @@ self.addEventListener("push", function (event) {
     icon: "icons/icon-192.png",
     badge: "icons/badge-96.png",
     actions: Array.isArray(alert.actions) ? alert.actions : [],
-    data: alert.taskId ? { taskId: alert.taskId } : null
+    data: alert.taskId ? { taskId: alert.taskId } : alert.allOpen ? { allOpen: true } : null
   }));
 });
 
@@ -58,14 +58,14 @@ self.addEventListener("push", function (event) {
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
   const data = event.notification.data || {};
-  const action = (data.taskId || data.eventId) && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
+  const action = (data.taskId || data.eventId || data.allOpen) && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
       if (windows.length) {
-        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, eventId: data.eventId, date: data.date, action });
+        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen, action });
         return windows[0].focus();
       }
-      const target = data.eventId
+      const target = data.allOpen ? "open=all" : data.eventId
         ? `event=${encodeURIComponent(data.eventId)}&date=${encodeURIComponent(data.date || "")}`
         : `task=${encodeURIComponent(data.taskId)}`;
       const query = action ? `?${target}&do=${action}` : "";
