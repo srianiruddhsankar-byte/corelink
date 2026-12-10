@@ -9,6 +9,7 @@
   const CACHE_KEY = "corelink.calendar";
   const CONNECTING_KEY = "corelink.calendar.connecting";
   const PUSHED_KEY = "corelink.calendar.pushed";
+  const SEEN_KEY = "corelink.calendar.seen";
   const REFRESH_MS = 15 * 60000;
   const RANGE_DAYS = 32;
   const listeners = [];
@@ -85,6 +86,7 @@
           expired: Boolean(data.expired),
           events: Array.isArray(data.events) ? data.events : []
         });
+        if (localStorage.getItem(PUSHED_KEY) === user.id && !reconciling) pullEdits();
       })
       .catch(function (error) { console.warn("Calendar could not refresh.", error); })
       .finally(function () { loading = null; });
@@ -179,8 +181,52 @@
     });
   }
 
+  let reconciling = false;
   let reconcileTimer = null;
   let lastReconciled = "";
+
+  // What Google last held for each chosen task, as { title, start } per task id, on this
+  // device. A change Google shows that this does not explain was made in Google.
+  function readSeen() {
+    try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch (error) { return {}; }
+  }
+
+  function writeSeen(seen) {
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (error) { /* full: skip */ }
+  }
+
+  // Edits made in Google flow back (NEXT-25b): if the event's title or time changed in Google
+  // and the task itself is untouched since the last sync, the task takes Google's values.
+  // If both changed, Corelink wins and the next push puts the task's values back.
+  async function pullEdits() {
+    const current = mine();
+    if (!current || !window.CorelinkTasks) return;
+    const seen = readSeen();
+    for (const event of current.events) {
+      if (!event || !event.fromCorelink || !event.corelinkTask || event.allDay) continue;
+      const task = window.CorelinkState.getRecord("tasks", event.corelinkTask);
+      const before = seen[event.corelinkTask];
+      const start = new Date(event.start);
+      if (!task || !before || task.calendarSync !== true || task.completedAt || Number.isNaN(start.getTime())) continue;
+      const googleStart = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
+      const googleTitle = String(event.title || "").trim();
+      const taskStart = `${task.dueDate}T${task.dueTime}`;
+      const googleChanged = googleTitle !== before.title || googleStart !== before.start;
+      const taskUntouched = task.title === before.title && taskStart === before.start;
+      if (!googleChanged || !taskUntouched || !googleTitle) continue;
+      try {
+        await window.CorelinkTasks.updateTask(task.id, {
+          title: googleTitle,
+          dueDate: googleStart.slice(0, 10),
+          dueTime: googleStart.slice(11)
+        });
+        seen[task.id] = { title: googleTitle, start: googleStart };
+      } catch (error) {
+        console.warn("A change from Google could not be applied.", error);
+      }
+    }
+    writeSeen(seen);
+  }
 
   // Makes Google match the chosen tasks. Runs a moment after a change, only
   // once the account has finished syncing, and skips if nothing changed.
@@ -194,22 +240,46 @@
     const current = mine();
     if (!user || !navigator.onLine || !current || !current.connected) return;
     if (window.CorelinkSync && window.CorelinkSync.getStatus().state !== "synced") return;
-    const tasks = wantedTasks();
     const now = new Date();
     const timeMin = startOfDay(now).toISOString();
     const timeMax = startOfDay(now, 62).toISOString();
-    const fingerprint = JSON.stringify([user.id, startOfDay(now).getTime(), tasks]);
+    const fingerprintOf = function (list) { return JSON.stringify([user.id, startOfDay(now).getTime(), list]); };
+    let tasks = wantedTasks();
+    if (fingerprintOf(tasks) === lastReconciled) return;
+    if (reconciling) return;
+    reconciling = true;
+    try {
+      // Look at Google first, so an edit made there is taken in before anything is pushed over it.
+      if (localStorage.getItem(PUSHED_KEY) === user.id) {
+        await refresh(true);
+        await pullEdits();
+        tasks = wantedTasks();
+      }
+      await push(user, current, tasks, timeMin, timeMax, fingerprintOf(tasks));
+    } finally {
+      reconciling = false;
+    }
+  }
+
+  async function push(user, current, tasks, timeMin, timeMax, fingerprint) {
     if (fingerprint === lastReconciled) return;
     // Nothing chosen and nothing ever pushed from this device: no need to ask Google at all.
     if (!tasks.length && localStorage.getItem(PUSHED_KEY) !== user.id) return;
     try {
       const data = await call({ action: "reconcile", timeMin, timeMax, tasks });
       lastReconciled = fingerprint;
+      if (!data.needsReconnect) {
+        const seen = {};
+        for (const task of tasks) seen[task.id] = { title: task.title, start: task.start.slice(0, 16) };
+        writeSeen(seen);
+      }
       if (data.needsReconnect) {
-        if (!current.writeNeeded) save(Object.assign({}, current, { writeNeeded: true }));
+        const latest = mine() || current;
+        if (!latest.writeNeeded) save(Object.assign({}, latest, { writeNeeded: true }));
         return;
       }
-      if (current.writeNeeded) save(Object.assign({}, current, { writeNeeded: false }));
+      const latest = mine() || current;
+      if (latest.writeNeeded) save(Object.assign({}, latest, { writeNeeded: false }));
       if (tasks.length) localStorage.setItem(PUSHED_KEY, user.id);
     } catch (error) {
       console.warn("Calendar could not be updated.", error);

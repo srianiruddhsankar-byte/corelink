@@ -75,6 +75,8 @@ function trim(event: Rec, calendarId: string) {
     link,
     // Events Corelink made for the user's tasks: the task already shows, so the app hides these.
     fromCorelink: Boolean(event.extendedProperties && event.extendedProperties.private && event.extendedProperties.private.corelink === "1"),
+    // Which Corelink task made it, so edits made in Google can flow back to that task.
+    corelinkTask: String((event.extendedProperties && event.extendedProperties.private && event.extendedProperties.private.corelinkTask) || ""),
   };
 }
 

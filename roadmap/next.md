@@ -35,7 +35,8 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 20. ✅ **NEXT-24 — Mark calendar events done or missed** (I-062). Done 2026-12-09: tap an event in Today to mark it. Next: NEXT-25.
 21. **NEXT-25 — Two-way Google Calendar sync** (I-063). Ani chose per-task opt-in, off by default (2026-12-10).
     - **25a** ✅ code merged 2026-12-10: "Add to Google Calendar" switch on timed one-off tasks makes a 30 min event on the primary calendar (one fixed Google event id per task, so devices never duplicate it; the app hides our own copies so it shows once). Needs Ani's setup: add the `calendar.events` scope in Google Cloud, redeploy the `google-calendar` function, then Reconnect Google Calendar in Profile.
-    - **25b** next: edits made in Google (time or title of such an event) flow back to the task, with conflict copies not overwrites; then repeating tasks and tick-to-delete decisions.
+    - **25b** ✅ code merged 2026-12-10: a title or time changed in Google flows back to the task (only when the task itself was untouched; if both changed, Corelink wins). Deleting the event in Google does not switch the task off: it is made again, so turn the switch off in Corelink instead. Needs the function redeployed (it now returns which task made an event).
+    - **Later, if wanted:** repeating tasks in Google, Google deletes switching the task off.
 22. **NEXT-26 — Smarter task notifications** (I-064, I-065). Big: actionable push, follow-ups and rescheduling; builds on NEXT-06c push.
 23. **Later, ranked:** I-004 monthly and yearly goals, I-005 daily focus widget, I-008 opening streak, I-001 Reminders as a fifth card (breaks the four-card rule, so ask Ani first).
 
