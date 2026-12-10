@@ -39,7 +39,7 @@ self.addEventListener("fetch", function (event) {
   );
 });
 
-// Push from the send-push function (NEXT-06c): { key, title, body }.
+// Push from the send-push function (NEXT-06c): { key, title, body }, plus { taskId, actions } for "Done?" follow-ups (NEXT-26a).
 self.addEventListener("push", function (event) {
   let alert = {};
   try { alert = event.data ? event.data.json() : {}; } catch (error) { alert = {}; }
@@ -47,17 +47,26 @@ self.addEventListener("push", function (event) {
     body: alert.body || "",
     tag: alert.key,
     icon: "icons/icon-192.png",
-    badge: "icons/badge-96.png"
+    badge: "icons/badge-96.png",
+    actions: Array.isArray(alert.actions) ? alert.actions : [],
+    data: alert.taskId ? { taskId: alert.taskId } : null
   }));
 });
 
 // Tapping a notification opens Corelink, or brings an open window to the front.
+// A "Done" or "Tomorrow" button also hands the task to the app (js/task-actions.js), which saves and syncs it.
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
+  const data = event.notification.data || {};
+  const action = data.taskId && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
-      if (windows.length) return windows[0].focus();
-      return self.clients.openWindow("./");
+      if (windows.length) {
+        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, action });
+        return windows[0].focus();
+      }
+      const query = action ? `?task=${encodeURIComponent(data.taskId)}&do=${action}` : "";
+      return self.clients.openWindow(`./${query}`);
     })
   );
 });
