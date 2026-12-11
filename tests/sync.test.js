@@ -194,6 +194,42 @@ async function main() {
     check((await titles(phone, "tasks")).length === 0, "delete syncs");
     check(Array.from(server.rows.values()).some(function (r) { return r.deleted && r.data.title === "Made before sign-in"; }), "server keeps a tombstone with the data");
 
+    // P-015: a task saved elsewhere (Jarvis) with "normal" or no priority is
+    // fixed on sync, opens with "Normal" in its popup, saves and syncs.
+    const jarvisId = await laptop.evaluate(async function () {
+      return (await window.CorelinkTasks.createTask({ title: "From Jarvis" })).id;
+    });
+    await syncNow(laptop);
+    const jarvisKey = `${USERS.ani.id}/tasks/${jarvisId}`;
+    const jarvisRow = server.rows.get(jarvisKey);
+    server.rows.set(jarvisKey, Object.assign({}, jarvisRow, {
+      data: Object.assign({}, jarvisRow.data, { priority: "normal" }),
+      version: jarvisRow.version + 1, updated_at: new Date(Date.now() + 60000).toISOString()
+    }));
+    check(await syncNow(laptop) === "synced", "lowercase priority syncs without an error");
+    check(await laptop.evaluate(function (id) { return window.CorelinkState.getRecord("tasks", id).priority; }, jarvisId) === "Normal", "sync fixes \"normal\" to \"Normal\"");
+    await syncNow(laptop);
+    check(server.rows.get(jarvisKey).data.priority === "Normal", "the fix is saved back to the cloud");
+    await laptop.reload();
+    await waitReady(laptop);
+    await laptop.evaluate(function (id) {
+      document.querySelector(`#todo-preview [data-task-id="${id}"][data-task-open]`).click();
+    }, jarvisId);
+    check(await laptop.inputValue("#detail-task-priority") === "Normal", "task popup shows Normal");
+    await laptop.fill("#detail-task-title", "From Jarvis, saved");
+    await laptop.click(".task-detail-actions__save");
+    await laptop.waitForFunction(function (id) { return window.CorelinkState.getRecord("tasks", id).title === "From Jarvis, saved"; }, jarvisId);
+    check(await syncNow(laptop) === "synced", "task with fixed priority saves and syncs");
+    // Saved on this device with a missing priority: fixed on load.
+    await laptop.evaluate(function (id) {
+      return window.CorelinkStorage.update(function (data) {
+        delete data.tasks.find(function (task) { return task.id === id; }).priority;
+      });
+    }, jarvisId);
+    await laptop.reload();
+    await waitReady(laptop);
+    check(await laptop.evaluate(function (id) { return window.CorelinkState.getRecord("tasks", id).priority; }, jarvisId) === "Normal", "missing priority becomes Normal on load");
+
     // A second account never sees Ani's data.
     const friend = await device(browser, url, server, USERS.friend, errors);
     await waitForSynced(friend);

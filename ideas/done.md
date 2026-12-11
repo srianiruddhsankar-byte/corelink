@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-018** — A task saved with priority "normal" in lower case (Jarvis used to do this), or with no priority, showed a blank priority in its popup and could not be saved (Ani, 2026-12-11). Fixed by FIX-18: on load and on sync Corelink changes it to High, Normal or Low (missing becomes Normal) and saves the fix, and the popup shows Normal. Reminders unchanged.
 - **I-062** — Mark Google Calendar events done or missed. Tap an event in Today → popup with Done / Missed (and Open in Google Calendar). Done events are struck through with a ✓, missed ones get a red "Missed". Marks sync; the event in Google is untouched. Built by NEXT-24. Missed was removed 2026-12-10 (Ani: no purpose); only Done remains.
 - **I-061** — Repeating tasks vs habits defined (docs only): written up in `docs/card-roles.md` (2026-12-09) with reasons to keep them separate vs merge. Recommendation: keep separate. Built by NEXT-23. Ani decided 2026-12-09: keep them separate, change nothing.
 - **I-060** — Sparse dashboard look. Ani picked "roomier rows" (2026-12-09) over a faint card icon: a card with 4 rows or fewer gets taller rows and bigger text on laptop and iPad. Built by NEXT-22.

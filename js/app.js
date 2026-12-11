@@ -409,7 +409,9 @@
     detailText.hidden = true;
     taskDetailTitle.value = task.title;
     document.getElementById("detail-task-details").value = task.details || "";
-    document.getElementById("detail-task-priority").value = task.priority || "Normal";
+    document.getElementById("detail-task-priority").value = PRIORITIES.find(function (name) {
+      return name.toLowerCase() === String(task.priority || "").trim().toLowerCase();
+    }) || "Normal";
     document.getElementById("detail-task-due-date").value = task.dueDate || "";
     document.getElementById("detail-task-due-time").value = task.dueTime || "";
     document.getElementById("detail-task-calendar").checked = task.calendarSync === true;

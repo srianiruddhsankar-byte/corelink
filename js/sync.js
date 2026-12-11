@@ -86,7 +86,8 @@
     const rows = await pullSince(meta.cursor);
     let pushes = [];
     const outcome = await window.CorelinkStorage.update(function (data) {
-      const changed = Merge.applyPulled(data, meta, rows, window.CorelinkState.createId);
+      const changed = Merge.applyPulled(data, meta, rows, window.CorelinkState.createId)
+        + window.CorelinkStorage.fixTaskPriorities(data);
       pushes = Merge.collectPushes(data, meta);
       return changed > 0 ? changed : false;
     });

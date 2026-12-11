@@ -21,6 +21,27 @@
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
+  // Tasks saved by other tools (for example Jarvis) may carry "normal" or no
+  // priority. Fix them to High, Normal or Low (missing or unknown becomes
+  // Normal) and return how many records changed.
+  const PRIORITY_NAMES = { high: "High", normal: "Normal", low: "Low" };
+
+  function fixTaskPriorities(data) {
+    let fixed = 0;
+    for (const collection of ["tasks", "taskHistory"]) {
+      for (const task of (data && data[collection]) || []) {
+        if (!isRecord(task)) continue;
+        const key = String(task.priority == null ? "" : task.priority).trim().toLowerCase();
+        const priority = PRIORITY_NAMES[key] || "Normal";
+        if (task.priority !== priority) {
+          task.priority = priority;
+          fixed += 1;
+        }
+      }
+    }
+    return fixed;
+  }
+
   function createEmptyEnvelope() {
     return {
       version: CURRENT_VERSION,
@@ -211,7 +232,8 @@
             ? createEmptyEnvelope()
             : request.result;
           const validatedEnvelope = validateEnvelope(storedEnvelope);
-          if (needsInitialization) store.put(validatedEnvelope, ENVELOPE_KEY);
+          const fixed = fixTaskPriorities(validatedEnvelope.data);
+          if (needsInitialization || fixed > 0) store.put(validatedEnvelope, ENVELOPE_KEY);
           setResult(validatedEnvelope);
         } catch (error) {
           setError(error);
@@ -262,6 +284,7 @@
     version: CURRENT_VERSION,
     createEmptyEnvelope,
     validateEnvelope,
+    fixTaskPriorities,
     load,
     update,
     replace,
