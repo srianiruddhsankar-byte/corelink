@@ -12,6 +12,7 @@
   const SEEN_KEY = "corelink.calendar.seen";
   const REFRESH_MS = 15 * 60000;
   const RANGE_DAYS = 32;
+  const RECONCILE_DAYS = 30;
   const listeners = [];
   let cache = readCache();
   let loading = null;
@@ -165,8 +166,11 @@
   // Tasks that should have an event in Google: chosen, timed, not done, not repeating.
   function wantedTasks() {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const today = window.CorelinkState.localDateKey(new Date());
+    const last = window.CorelinkState.localDateKey(startOfDay(new Date(), RECONCILE_DAYS));
     return window.CorelinkState.getRecords("tasks").filter(function (task) {
-      return task.calendarSync === true && task.dueDate && task.dueTime && !task.completedAt && !task.recurrence;
+      return task.calendarSync === true && task.dueDate && task.dueTime && !task.completedAt && !task.recurrence
+        && task.dueDate >= today && task.dueDate <= last; // only what the 31-day window covers
     }).map(function (task) {
       const [hour, minute] = task.dueTime.split(":").map(Number);
       const end = new Date(2000, 0, 1, hour, minute + 30);
@@ -242,7 +246,8 @@
     if (window.CorelinkSync && window.CorelinkSync.getStatus().state !== "synced") return;
     const now = new Date();
     const timeMin = startOfDay(now).toISOString();
-    const timeMax = startOfDay(now, 62).toISOString();
+    // The function accepts at most 33 days at a time, so look at today and the next 30 (P-017).
+    const timeMax = startOfDay(now, RECONCILE_DAYS + 1).toISOString();
     const fingerprintOf = function (list) { return JSON.stringify([user.id, startOfDay(now).getTime(), list]); };
     let tasks = wantedTasks();
     if (fingerprintOf(tasks) === lastReconciled) return;

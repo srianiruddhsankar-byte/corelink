@@ -55,6 +55,8 @@ async function main() {
           const body = JSON.parse(route.request().postData());
           calls.push(body);
           if (body.action === "disconnect") connected = false;
+          // Like the real function: it refuses a range of more than 33 days.
+          if (body.action === "reconcile" && new Date(body.timeMax) - new Date(body.timeMin) > 33 * 86400000) return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "bad_range" }) });
           if (body.action === "reconcile" && failReconcile) return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "bad_request" }) });
           if (body.action === "reconcile") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(needsReconnect ? { connected: true, needsReconnect: true } : { connected: true, synced: body.tasks.length }) });
           const reply = connected ? { connected: true, events: EVENTS.concat(fromGoogle) } : { connected: false };
