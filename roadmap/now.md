@@ -35,6 +35,14 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 19. ✅ **FIX-18 — Lowercase task priority (P-018).** Done 2026-12-11. Done when: a task with priority "normal" or none opens with Normal, saves and syncs without an error, and the fix is saved (test in `tests/sync.test.js`).
 
+## Open fixes (Ani, 2026-12-11), highest first
+20. **FIX-20 — To-do card shows today's tasks (P-020).** Done when: the card lists all of today's tasks that fit, no extra click needed.
+21. **FIX-19 — Phone overlaps and cramped buttons (P-019).** Done when: nothing overlaps at phone widths, buttons have even spacing.
+22. **FIX-21 — Late reminders (P-021).** Done when: reminders arrive within a minute of their time.
+23. **FIX-22 — Stop repeated reconnecting (P-022).** Done when: Google Calendar stays connected across reloads and days.
+24. **FIX-23 — Blank priority saves as Normal (P-023).** Done when: a task with no priority saves as Normal.
+25. **FIX-24 — Small polish (P-024, P-025, P-026):** solid + button on hover, no stray dots on task rows, Week ahead day highlight. One PR.
+
 FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR.
 
 ## Order at a glance

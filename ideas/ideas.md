@@ -6,6 +6,12 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 (none: every open idea is ranked under On the roadmap)
 
 ## On the roadmap
+- **I-066** — Weekly focus holds at least 10 goals (not 3); daily focus stays at 3 (Ani, 2026-12-11). → NEXT-28
+- **I-067** — Remove yearly goals for now; keep daily, weekly and monthly. Revisit yearly later (Ani, 2026-12-11; undoes part of NEXT-27). → NEXT-28
+- **I-068** — Polish pass 2: buttons with more depth, smoother animations, a more professional, cohesive look (Ani, 2026-12-11). → NEXT-29
+- **I-069** — Task reminders one hour before the due time, with a Mark as done button in the notification (Ani, 2026-12-11). → NEXT-30
+- **I-070** — When a change affects calendar events or notifications, update them automatically and tell the user what changed (Ani, 2026-12-11). → NEXT-31
+- **I-071** — Show or hide repeating tasks in To-do (Ani, 2026-12-11). → NEXT-28
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). Built in NEXT-25a/b (per-task opt-in); later ideas are repeating tasks and Google deletes. → NEXT-25
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 
