@@ -8,7 +8,6 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 ## On the roadmap
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). Built in NEXT-25a/b (per-task opt-in); later ideas are repeating tasks and Google deletes. → NEXT-25
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
-- **I-001** — Reminders as a fifth card (Today on the left; To-do, Habits, Week ahead and Reminders on the right). → later list in next.md (ask Ani first: breaks the four-card rule)
 
 ## Built
 - **I-005** — Daily focus widget showing only today's priorities. Built 2026-12-10 as a "Today" view in the Focus bar (after Week, Month, Year): up to 3 priorities for today, linked to tasks and habits, gone the next day. A phone home-screen widget is not possible for a web app. → NEXT-28

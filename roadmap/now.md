@@ -31,7 +31,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 17. ✅ **FIX-16 — AM/PM still jitters (P-016).** Done 2026-12-08. Done when: AM/PM stays at the same spot over many ticks at laptop, iPad and phone widths.
 
-18. **FIX-17 — Add to Google Calendar did nothing (P-017).** Code part done 2026-12-11 (failures are visible, Reconnect always shown, tidier switch). Done when: Ani sees a test task appear in Google Calendar (needs the Supabase function redeployed and a reconnect).
+18. ✅ **FIX-17 — Add to Google Calendar did nothing (P-017).** Done 2026-12-11: window size bug fixed, failures are visible, Reconnect and Try again in Profile; Ani saw the task reach Google Calendar.
 
 19. ✅ **FIX-18 — Lowercase task priority (P-018).** Done 2026-12-11. Done when: a task with priority "normal" or none opens with Normal, saves and syncs without an error, and the fix is saved (test in `tests/sync.test.js`).
 
