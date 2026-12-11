@@ -47,6 +47,7 @@ async function main() {
       let connected = true;
       let needsReconnect = false;
       let fromGoogle = [];
+      let failReconcile = false;
       await context.route(`${SUPABASE}/**`, function (route) {
         const path = new URL(route.request().url()).pathname;
         if (path === "/auth/v1/user") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(USER) });
@@ -54,6 +55,7 @@ async function main() {
           const body = JSON.parse(route.request().postData());
           calls.push(body);
           if (body.action === "disconnect") connected = false;
+          if (body.action === "reconcile" && failReconcile) return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "bad_request" }) });
           if (body.action === "reconcile") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(needsReconnect ? { connected: true, needsReconnect: true } : { connected: true, synced: body.tasks.length }) });
           const reply = connected ? { connected: true, events: EVENTS.concat(fromGoogle) } : { connected: false };
           return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(reply) });
@@ -135,6 +137,15 @@ async function main() {
       await page.waitForTimeout(800);
       check(await page.evaluate(function (id) { return window.CorelinkState.getRecord("tasks", id).title; }, sendId) === "Mine", `${size}: when both changed, the task keeps Corelink's version`);
       fromGoogle = [];
+      // An out-of-date function must be visible, not silent.
+      failReconcile = true;
+      await page.evaluate(function () { return window.CorelinkTasks.createTask({ title: "Third", dueDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), dueTime: "10:00", calendarSync: true }); });
+      await page.waitForFunction(function () { return window.CorelinkCalendar.pushProblem() === "400"; }, null, { timeout: 15000 });
+      check(true, `${size}: a failing calendar update is shown instead of staying silent`);
+      failReconcile = false;
+      // The browser logs the deliberate 400; that is not an app error.
+      for (let index = errors.length - 1; index >= 0; index -= 1) if (/status of 400/.test(errors[index])) errors.splice(index, 1);
+      await page.evaluate(function () { return window.CorelinkCalendar.refresh(true); });
       check((await page.textContent("#week-preview")).includes("Flight"), `${size}: Week ahead shows events of the next days`);
       // FIX-13: events have no tick box, tasks keep theirs, in one time order.
       check(await page.$$eval("#today-preview .preview-item--event", function (rows) { return rows.length > 0 && rows.every(function (row) { return !row.querySelector("input"); }); }), `${size}: events have no tick box`);

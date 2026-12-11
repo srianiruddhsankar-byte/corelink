@@ -31,7 +31,9 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 17. ✅ **FIX-16 — AM/PM still jitters (P-016).** Done 2026-12-08. Done when: AM/PM stays at the same spot over many ticks at laptop, iPad and phone widths.
 
-FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR. All open fixes done.
+18. **FIX-17 — Add to Google Calendar did nothing (P-017).** Code part done 2026-12-11 (failures are visible, Reconnect always shown, tidier switch). Done when: Ani sees a test task appear in Google Calendar (needs the Supabase function redeployed and a reconnect).
+
+FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR.
 
 ## Order at a glance
 1. ✅ FIX-07 — No-scroll cards with popups (done, PR #5)
