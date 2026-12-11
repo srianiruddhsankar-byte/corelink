@@ -269,7 +269,12 @@
   async function push(user, current, tasks, timeMin, timeMax, fingerprint) {
     if (fingerprint === lastReconciled) return;
     // Nothing chosen and nothing ever pushed from this device: no need to ask Google at all.
-    if (!tasks.length && localStorage.getItem(PUSHED_KEY) !== user.id) return;
+    if (!tasks.length && localStorage.getItem(PUSHED_KEY) !== user.id) {
+      // Nothing to send, so an older failure no longer applies.
+      const idle = mine();
+      if (idle && idle.pushError) save(Object.assign({}, idle, { pushError: "" }));
+      return;
+    }
     try {
       const data = await call({ action: "reconcile", timeMin, timeMax, tasks });
       lastReconciled = fingerprint;
@@ -290,9 +295,23 @@
       console.warn("Calendar could not be updated.", error);
       // Make it visible instead of failing silently: most often the Supabase function is the old version.
       const latest = mine() || current;
-      const code = String(error && error.context && error.context.status || "failed");
+      let code = String(error && error.context && error.context.status || "failed");
+      try {
+        // The function says why, for example { "error": "bad_range" }.
+        const reply = await error.context.clone().json();
+        if (reply && typeof reply.error === "string") code += ` ${reply.error.slice(0, 40)}`;
+      } catch (ignored) { /* no readable reply */ }
       if (latest.pushError !== code) save(Object.assign({}, latest, { pushError: code }));
     }
+  }
+
+  // "Try again" in Profile: forget the old failure and send the chosen tasks again now.
+  function retry() {
+    lastReconciled = "";
+    const current = mine();
+    if (current && current.pushError) save(Object.assign({}, current, { pushError: "" }));
+    clearTimeout(reconcileTimer);
+    return reconcile();
   }
 
   // Set when adding tasks to Google failed, for example because the Supabase function is out of date.
@@ -348,6 +367,7 @@
     refresh,
     needsWriteAccess,
     pushProblem,
+    retry,
     onChange: function (listener) { if (typeof listener === "function") listeners.push(listener); }
   });
 

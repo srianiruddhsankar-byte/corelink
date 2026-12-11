@@ -142,9 +142,12 @@ async function main() {
       // An out-of-date function must be visible, not silent.
       failReconcile = true;
       await page.evaluate(function () { return window.CorelinkTasks.createTask({ title: "Third", dueDate: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), dueTime: "10:00", calendarSync: true }); });
-      await page.waitForFunction(function () { return window.CorelinkCalendar.pushProblem() === "400"; }, null, { timeout: 15000 });
-      check(true, `${size}: a failing calendar update is shown instead of staying silent`);
+      await page.waitForFunction(function () { return window.CorelinkCalendar.pushProblem() === "400 bad_request"; }, null, { timeout: 15000 });
+      check(true, `${size}: a failing calendar update is shown, with the function's reason`);
       failReconcile = false;
+      await page.evaluate(function () { return window.CorelinkCalendar.retry(); });
+      await page.waitForFunction(function () { return window.CorelinkCalendar.pushProblem() === ""; }, null, { timeout: 15000 });
+      check(true, `${size}: Try again clears the failure once Google accepts the update`);
       // The browser logs the deliberate 400; that is not an app error.
       for (let index = errors.length - 1; index >= 0; index -= 1) if (/status of 400/.test(errors[index])) errors.splice(index, 1);
       await page.evaluate(function () { return window.CorelinkCalendar.refresh(true); });
