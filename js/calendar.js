@@ -279,11 +279,21 @@
         return;
       }
       const latest = mine() || current;
-      if (latest.writeNeeded) save(Object.assign({}, latest, { writeNeeded: false }));
+      if (latest.writeNeeded || latest.pushError) save(Object.assign({}, latest, { writeNeeded: false, pushError: "" }));
       if (tasks.length) localStorage.setItem(PUSHED_KEY, user.id);
     } catch (error) {
       console.warn("Calendar could not be updated.", error);
+      // Make it visible instead of failing silently: most often the Supabase function is the old version.
+      const latest = mine() || current;
+      const code = String(error && error.context && error.context.status || "failed");
+      if (latest.pushError !== code) save(Object.assign({}, latest, { pushError: code }));
     }
+  }
+
+  // Set when adding tasks to Google failed, for example because the Supabase function is out of date.
+  function pushProblem() {
+    const current = mine();
+    return current && current.connected && current.pushError ? current.pushError : "";
   }
 
   // True when Google has been connected without permission to add events.
@@ -332,6 +342,7 @@
     disconnect,
     refresh,
     needsWriteAccess,
+    pushProblem,
     onChange: function (listener) { if (typeof listener === "function") listeners.push(listener); }
   });
 

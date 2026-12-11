@@ -666,6 +666,7 @@
       ? "Repeating tasks stay in Corelink for now."
       : !timed ? "Give the task a date and time to add it."
       : calendar.needsWriteAccess() ? "Reconnect Google Calendar in Profile first, to allow adding events."
+      : calendar.pushProblem() ? "Adding to Google failed. Check the Google Calendar line in Profile."
       : "Makes a 30 minute event on your main calendar. It shows once here.";
   }
 
