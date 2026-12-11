@@ -59,6 +59,7 @@
     document.getElementById("calendar-connect").hidden = false;
     document.getElementById("calendar-connect").textContent = status === "connected" || status === "expired" ? "Reconnect Google Calendar" : "Connect Google Calendar";
     document.getElementById("calendar-disconnect").hidden = status !== "connected";
+    document.getElementById("calendar-retry").hidden = !window.CorelinkCalendar.pushProblem();
   }
 
   function renderSync() {
@@ -163,6 +164,7 @@
       run(function () { return window.CorelinkCalendar.connect(); },
         "Google Calendar could not connect. Try again.");
     });
+    document.getElementById("calendar-retry").addEventListener("click", function () { window.CorelinkCalendar.retry(); });
     document.getElementById("calendar-disconnect").addEventListener("click", function () {
       run(function () { return window.CorelinkCalendar.disconnect(); },
         "Could not disconnect. Try again.", "Google Calendar disconnected.");
