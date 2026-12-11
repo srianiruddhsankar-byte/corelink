@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Fixed
+- Task priority in the wrong case (FIX-18, P-018, 2026-12-11): a task saved elsewhere (for example by Jarvis) with priority "normal", or with none, is changed to High, Normal or Low (missing becomes Normal) when Corelink loads or syncs, and the fix is saved and synced. Its popup now shows Normal instead of a blank, so it saves again. Reminders are unchanged. Test: `tests/sync.test.js`.
+
 ### Added
 - Today's priorities (NEXT-28, I-005, 2026-12-10): the Focus bar switch now has a fourth view, Today, after Week, Month and Year. Set up to 3 priorities for today, linked to tasks and habits; tomorrow starts fresh. Test: `tests/focus.test.js`.
 - Monthly and yearly goals (NEXT-27, I-004, 2026-12-10): tap the ring at the left of the Focus bar to switch between this week, this month and this year. Each has up to 3 goals, linked to tasks and habits like weekly goals. Weekly goals are unchanged. Test: `tests/focus.test.js`.

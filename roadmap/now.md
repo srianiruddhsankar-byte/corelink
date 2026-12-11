@@ -33,6 +33,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 18. **FIX-17 — Add to Google Calendar did nothing (P-017).** Code part done 2026-12-11 (failures are visible, Reconnect always shown, tidier switch). Done when: Ani sees a test task appear in Google Calendar (needs the Supabase function redeployed and a reconnect).
 
+19. ✅ **FIX-18 — Lowercase task priority (P-018).** Done 2026-12-11. Done when: a task with priority "normal" or none opens with Normal, saves and syncs without an error, and the fix is saved (test in `tests/sync.test.js`).
+
 FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR.
 
 ## Order at a glance
