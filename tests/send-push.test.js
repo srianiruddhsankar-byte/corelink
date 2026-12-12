@@ -39,3 +39,18 @@ check(keys(follow) === "followup:t1:2026-12-05" && follow.alerts[0].taskId === "
   `"Done?" follow-up 32 minutes after due, with Done and Tomorrow (${keys(follow)})`);
 const night = collectAlerts(data, new Date("2026-12-05T15:40:00Z"), "Asia/Kolkata", { openTasks: true }, {});
 check(keys(night) === "opentasks:2026-12-05" && night.alerts[0].allOpen === true, `9:10 PM local: open tasks nudge (${keys(night)})`);
+
+// Task reminders (NEXT-32): 9 AM local by default, 7:30 AM with wake-up 6:30; grouped; no time-due or done tasks.
+const nudgeData = { reminders: [], habits: [], tasks: [
+  { id: "n1", title: "Pay rent", dueDate: "2026-12-05" },
+  { id: "n2", title: "Someday" },
+  { id: "n3", title: "Timed", dueDate: "2026-12-05", dueTime: "11:00" },
+  { id: "n4", title: "Finished", dueDate: "2026-12-05", completedAt: "2026-12-04T10:00:00Z" }
+] };
+const nine = collectAlerts(nudgeData, new Date("2026-12-05T03:32:00Z"), "Asia/Kolkata", { taskNudges: true }, {});
+check(keys(nine) === "nudge:0:2026-12-05" && nine.alerts[0].title === "2 tasks to do" && nine.alerts[0].todo === true,
+  `9:02 AM local: one grouped task reminder (${keys(nine)})`);
+const wake = collectAlerts(nudgeData, new Date("2026-12-05T02:02:00Z"), "Asia/Kolkata", { taskNudges: true, wakeTime: "06:30" }, {});
+check(keys(wake) === "nudge:0:2026-12-05", `wake-up 6:30: first reminder at 7:30 AM (${keys(wake)})`);
+const eight = collectAlerts(nudgeData, new Date("2026-12-05T14:32:00Z"), "Asia/Kolkata", { taskNudges: true }, {});
+check(keys(eight) === "nudge:2:2026-12-05" && eight.alerts[0].taskId === "n1", `8:02 PM: only the dated task, tap opens it (${keys(eight)})`);

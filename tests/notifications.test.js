@@ -27,7 +27,7 @@ async function main() {
       const boxes = await page.$$eval("#notify-panel input[data-notify]", function (inputs) {
         return inputs.map(function (input) { return `${input.dataset.notify}=${input.checked}`; }).join(",");
       });
-      check(boxes === "reminders=true,dueTasks=true,followUps=true,openTasks=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
+      check(boxes === "reminders=true,dueTasks=true,followUps=true,openTasks=true,taskNudges=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
       check(await page.isVisible("#notify-allow"), `${size}: asks to allow notifications`);
       await page.waitForTimeout(250); // let the popup finish sliding in
       const fits = await page.$eval("#account-dialog .create-dialog__panel", function (panel) {
@@ -99,6 +99,51 @@ async function main() {
 
     const night = result.night.map(function (a) { return `${a.key}|${a.title}|${a.body}|${a.allOpen}`; }).join(",");
     check(night === "opentasks:2026-12-05|2 tasks still open|Pay rent, Old one|true", `9 PM nudge lists open one-off tasks (${night})`);
+
+    // Task reminders (NEXT-32): 9 AM, 3 PM, 8 PM by default; no-date tasks only at 9 AM and 3 PM; grouped.
+    const nudges = await page.evaluate(function () {
+      const n = window.CorelinkNotifications;
+      const always = function () { return true; };
+      const tasks = [
+        { id: "a", title: "Pay rent", dueDate: "2026-12-05" },
+        { id: "b", title: "Old one", dueDate: "2026-12-03" },
+        { id: "c", title: "Someday", dueDate: null },
+        { id: "d", title: "Timed", dueDate: "2026-12-05", dueTime: "11:00" },
+        { id: "e", title: "Next week", dueDate: "2026-12-09" },
+        { id: "f", title: "Finished", dueDate: "2026-12-05", completedAt: "2026-12-04T10:00:00" }
+      ];
+      const at = function (h, m, settings, list) {
+        return n.collectAlerts({ tasks: list || tasks }, new Date(2026, 11, 5, h, m), Object.assign({}, n.DEFAULTS, settings), {}, always)
+          .filter(function (a) { return a.key.startsWith("nudge"); })
+          .map(function (a) { return `${a.key}|${a.title}|${a.body}|${a.todo || a.taskId}`; }).join(",");
+      };
+      return {
+        slots: n.nudgeSlots("08:00").join(",") + "/" + n.nudgeSlots(undefined).join(",") + "/" + n.nudgeSlots("06:30").join(","),
+        morning: at(9, 3), afternoon: at(15, 0), evening: at(20, 10), between: at(12, 0),
+        off: at(9, 3, { taskNudges: false }), early: at(7, 35, { wakeTime: "06:30" }),
+        single: at(20, 0, {}, [tasks[0], tasks[2]]), none: at(9, 0, {}, [tasks[3], tasks[4], tasks[5]])
+      };
+    });
+    check(nudges.slots === "540,900,1200/540,900,1200/450,810,1110", `reminder times follow the wake-up time (${nudges.slots})`);
+    check(nudges.morning === "nudge:0:2026-12-05|3 tasks to do|Pay rent, Old one, Someday|true", `9 AM groups due, late and no-date tasks (${nudges.morning})`);
+    check(nudges.afternoon.startsWith("nudge:1:2026-12-05|3 tasks"), `3 PM reminder (${nudges.afternoon})`);
+    check(nudges.evening === "nudge:2:2026-12-05|2 tasks to do|Pay rent, Old one|true", `8 PM skips no-date tasks (${nudges.evening})`);
+    check(nudges.between === "" && nudges.off === "" && nudges.none === "", "nothing between times, when switched off, or for timed, future and done tasks");
+    check(nudges.early.startsWith("nudge:0:"), "wake-up 6:30 moves the first reminder to 7:30");
+    check(nudges.single === "nudge:2:2026-12-05|Pay rent|Due today|a", `one task: its own title, tap opens it (${nudges.single})`);
+
+    // A plain tap opens the task, or the To-do list for a grouped reminder.
+    const openId = await page.evaluate(async function () {
+      return (await window.CorelinkTasks.createTask({ title: "Tap me", dueDate: window.CorelinkState.localDateKey(new Date()) })).id;
+    });
+    await page.goto(`${url}?task=${openId}&do=open`);
+    await waitReady(page);
+    await page.waitForFunction(function () { return document.getElementById("detail-task-title") && document.getElementById("detail-task-title").value === "Tap me"; });
+    check(true, "tapping a task reminder opens the task");
+    await page.goto(`${url}?open=todo&do=open`);
+    await waitReady(page);
+    await page.waitForFunction(function () { const d = document.querySelector('[data-detail-page="todo"]'); return d && !d.hidden && d.closest("dialog").open; });
+    check(true, "tapping a grouped reminder opens the To-do list");
 
     // A "Done" / "Tomorrow" button arrives as ?task=ID&do=ACTION when Corelink was closed.
     const ids = await page.evaluate(async function () {

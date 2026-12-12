@@ -6,7 +6,7 @@
 "use strict";
 
 (function () {
-  const ACTIONS = new Set(["done", "tomorrow"]);
+  const ACTIONS = new Set(["done", "tomorrow", "open"]); // "open": a plain tap shows the task or the To-do list
   const queue = [];
   let handler = null;
 
@@ -38,6 +38,7 @@
   // target = { taskId }, { eventId, date } or { allOpen: true }.
   async function apply(target, action, now) {
     if (!target || !ACTIONS.has(action)) return null;
+    if (action === "open") return target.todo || target.taskId ? { action, taskId: target.todo ? null : target.taskId } : null;
     if (target.allOpen) return action === "tomorrow" ? moveAllOpen(now) : null;
     if (target.eventId) return applyToEvent(target.eventId, target.date, action);
     const taskId = target.taskId;
@@ -53,7 +54,7 @@
   }
 
   function receive(target, action) {
-    if (!(target.taskId || target.eventId || target.allOpen) || !ACTIONS.has(action)) return;
+    if (!(target.taskId || target.eventId || target.allOpen || target.todo) || !ACTIONS.has(action)) return;
     if (handler) handler(target, action);
     else queue.push([target, action]);
   }
@@ -66,13 +67,13 @@
 
   const params = new URLSearchParams(window.location.search);
   if (params.has("do")) {
-    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date"), allOpen: params.get("open") === "all" }, params.get("do"));
+    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date"), allOpen: params.get("open") === "all", todo: params.get("open") === "todo" }, params.get("do"));
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", function (event) {
       const data = event.data || {};
-      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen === true }, data.action);
+      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen === true, todo: data.todo === true }, data.action);
     });
   }
 
