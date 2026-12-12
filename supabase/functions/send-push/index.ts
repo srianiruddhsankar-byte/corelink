@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Rec = Record<string, any>;
 const LATE_LIMIT_MIN = 15;
-const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, openTasks: true, morning: false, evening: false };
+const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, morning: false, evening: false, wakeTime: "08:00" };
 const FOLLOW_UP = { after: 30, until: 45 }; // minutes after due: "Done?" with Done / Tomorrow buttons (NEXT-26a)
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -43,6 +43,27 @@ function isScheduled(habit: Rec, day: string) {
   return (dayNumber(day) - dayNumber(habit.startDate)) % habit.schedule.intervalDays === 0;
 }
 
+// Task reminders (NEXT-32), same rules as js/notifications.js: working hours start an hour after the
+// wake-up time; reminders at the start, 6 hours in and 11 hours in. Tasks due by today with no time get all three,
+// tasks with no due date the first two. Several tasks share one notification.
+function nudgeSlots(wakeTime: string) {
+  const wake = /^([01]\d|2[0-3]):[0-5]\d$/.test(wakeTime || "") ? toMinutes(wakeTime) : 8 * 60;
+  return [wake + 60, wake + 420, wake + 720].map((slot) => Math.min(slot, 23 * 60 + 30));
+}
+
+function nudgeAlert(tasks: Rec[], today: string, slot: number) {
+  const list = tasks.filter((t) => !t.dueTime && (t.dueDate ? t.dueDate <= today : slot < 2 && !t.completedAt));
+  if (!list.length) return null;
+  if (list.length === 1) {
+    const t = list[0];
+    const when = !t.dueDate ? "No due date" : t.dueDate === today ? "Due today" : `Late, due ${t.dueDate}`;
+    return { title: t.title, body: when, extra: { taskId: t.id } };
+  }
+  const names = list.slice(0, 5).map((t) => t.title);
+  if (list.length > 5) names.push(`and ${list.length - 5} more`);
+  return { title: `${list.length} tasks to do`, body: names.join(", "), extra: { todo: true } };
+}
+
 function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: Rec) {
   const { day: today, minutes } = local(now, zone);
   const alerts: Rec[] = [];
@@ -60,7 +81,19 @@ function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: 
     return t.dueDate === today && !doneToday && (t.recurrence || !t.completedAt);
   });
   if (settings.dueTasks) {
-    for (const t of todaysTasks) if (t.dueTime && fresh(t.dueTime)) add(`task:${t.id}:${today}`, t.title, `Due now · ${t.dueTime}`);
+    for (const t of todaysTasks) if (t.dueTime && fresh(t.dueTime)) add(`task:${t.id}:${today}`, t.title, `Due now · ${t.dueTime}`, { taskId: t.id });
+  }
+  if (settings.taskNudges) {
+    const open = data.tasks.filter((t: Rec) => {
+      const doneToday = t.completedAt && local(new Date(t.completedAt), zone).day === today;
+      return !doneToday && (t.recurrence || !t.completedAt);
+    });
+    nudgeSlots(settings.wakeTime).forEach((slot, index) => {
+      const late = minutes - slot;
+      if (late < 0 || late > LATE_LIMIT_MIN) return;
+      const nudge = nudgeAlert(open, today, index);
+      if (nudge) add(`nudge:${index}:${today}`, nudge.title, nudge.body, nudge.extra);
+    });
   }
   if (settings.followUps) {
     for (const t of todaysTasks) {

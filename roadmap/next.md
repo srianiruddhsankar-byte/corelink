@@ -21,7 +21,7 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 10. **NEXT-06 — Install to home screen and notifications.** ✅ Done (PRs 50-53, 55; push tested 2026-12-05). Installable app; per-type switches (reminder at its time and due-task alerts on; 8 AM summary and evening habit nudge off).
    - ✅ **06a — Install to home screen:** manifest, icons, offline service worker (`sw.js`, `js/pwa.js`).
    - ✅ **06b — Notification switches** in the profile popup, with alerts while the app is open (`js/notifications.js`).
-   - ✅ **06c — Push when the app is closed:** code merged (`js/push.js`, `supabase/functions/send-push`, migrations 002 and 003). Waiting on Ani's setup: VAPID keys, run 002, deploy send-push, run 003, then the public key goes in `js/config.js`.
+   - ✅ **06c — Push when the app is closed:** code merged (`js/push.js`, `supabase/functions/send-push`, migrations 002 and 003). Set up by Ani and tested on the installed app (2026-12-11).
 11. **NEXT-07 — Google Calendar.** ✅ Done (2026-12-06): Profile → Connect Google Calendar (read-only); events show in Today (all-day on top, timed ones in the timeline) and Week ahead, cached for offline. The Google token stays on the server (`supabase/functions/google-calendar`, migration 004). Live since 2026-12-06. Finished (PR 73): an empty Today shows "Next up" (the next 3 things this week), Week ahead groups rows by day with times, and the popup shows event end times. The popup has a Week / Month switch (PR 74): Month ahead lists the next 31 days that have something on them; it always opens on Week. The card is a week layout (PR 75): seven day columns when wide, seven day rows on phones; an empty Today shows only the one next thing. Each day scrolls inside itself and a tapped day opens alone (PR 76). Still to decide after a week of use: Reminders as their own card. Show today's events in Today and the next days' events in Week ahead, which becomes the calendar view (Ani 2026-12-05, 2026-12-06), following the Today rules from NEXT-14. Revisit Reminders as their own card here, since calendar adds many more (Ani, 2026-12-04).
 12. **NEXT-08 — Connect Jarvis (optional).** ✅ Built (2026-12-06): no button in the app (Ani: not everyone has Jarvis); the owner makes a per-account secret key in the Supabase SQL Editor; Jarvis reads and saves records through `jarvis_read` / `jarvis_push` (migration 005). Jarvis adds, edits and ticks tasks, ticks habits, saves notes and keeps his memory as notes tagged "jarvis-memory". Waiting on Ani: run migration 005, then make the key.
 
@@ -47,7 +47,8 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 26. **NEXT-29 — Polish pass 2** (I-068): button depth, smoother animations, a more refined look.
 27. **NEXT-30 — Reminders an hour before, with Mark as done** (I-069).
 28. **NEXT-31 — Automatic calendar and notification updates** (I-070). Big.
-29. **Later, ranked:** I-008 opening streak. (I-001, a fifth Reminders card, was dropped: Ani keeps four cards, 2026-12-11.)
+29. ✅ **NEXT-32 — Task reminders** (I-072). Done 2026-12-12: tasks due today or late with no time get a reminder at 9 AM, 3 PM and 8 PM, tasks with no due date at 9 AM and 3 PM, all in one notification; times follow the Wake-up time in Profile (working hours start an hour after it). Tasks with a time keep their due-time alert. Tap opens the task, or the To-do list when several are grouped. New switch "Task reminders", on by default. Closed-app delivery needs `send-push` redeployed.
+30. **Later, ranked:** I-008 opening streak. (I-001, a fifth Reminders card, was dropped: Ani keeps four cards, 2026-12-11.)
 
 ## Replaced (IDs kept, not reused)
 - **NEXT-01 — To-do: content first** → covered by FIX-07 and NEXT-10.

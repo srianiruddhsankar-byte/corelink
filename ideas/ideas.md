@@ -16,6 +16,7 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 
 ## Built
+- **I-072** — Task reminders as phone notifications, never email: tasks with no due date twice a day, tasks due with no time 3 times across working hours, tasks with a time at the due time; working hours follow a wake-up time in Settings (default 8 AM, so 9 AM to 9 PM); none for done tasks; several tasks share one notification and tapping opens the task (Ani, 2026-12-12). Built 2026-12-12. → NEXT-32
 - **I-005** — Daily focus widget showing only today's priorities. Built 2026-12-10 as a "Today" view in the Focus bar (after Week, Month, Year): up to 3 priorities for today, linked to tasks and habits, gone the next day. A phone home-screen widget is not possible for a web app. → NEXT-28
 - **I-004** — Monthly and yearly goals beyond the weekly Focus bar, linked to Today, To-do and Habits. Built 2026-12-10: tap the Focus bar ring to switch Week → Month → Year; each has up to 3 goals linked to tasks and habits. → NEXT-27
 - **I-064** — Proactive task nudges (Duolingo-style), follow-up after a deadline ("done, or still open?"), and help rescheduling unfinished tasks (Ani, 2026-12-07). Built: follow-up and "Tomorrow" button (NEXT-26a), 9 PM "tasks still open" nudge with "Move to tomorrow" (NEXT-26c). → NEXT-26

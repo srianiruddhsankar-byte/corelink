@@ -1651,6 +1651,11 @@
     try {
       const result = await window.CorelinkTaskActions.apply(target, action);
       if (!result) return;
+      if (result.action === "open") {
+        if (result.taskId && window.CorelinkTasks.getTask(result.taskId)) openTaskDetails(result.taskId);
+        else showQuadrantDetail("todo");
+        return;
+      }
       if (result.count !== undefined) {
         renderTodo();
         renderHistory();

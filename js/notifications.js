@@ -5,7 +5,8 @@
 (function () {
   const SETTINGS_KEY = "corelink.notifications";
   const SENT_KEY = "corelink.notified";
-  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, openTasks: true, morning: false, evening: false });
+  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, morning: false, evening: false });
+  const WAKE_DEFAULT = "08:00"; // working hours start an hour after waking: 8 AM → 9 AM to 9 PM
   const LATE_LIMIT_MS = 15 * 60 * 1000; // an alert more than 15 minutes late is skipped, not shown on open
   const FOLLOW_UP = { after: 30, until: 45 }; // minutes after a task's due time: "Done?" with Done / Tomorrow buttons
   const OPEN_TASKS = { from: "21:00", until: "23:59" }; // evening nudge for one-off tasks still open (NEXT-26c)
@@ -27,10 +28,19 @@
     Object.keys(DEFAULTS).forEach(function (type) {
       settings[type] = typeof saved[type] === "boolean" ? saved[type] : DEFAULTS[type];
     });
+    settings.wakeTime = isTime(saved.wakeTime) ? saved.wakeTime : WAKE_DEFAULT;
     return settings;
   }
 
+  function isTime(value) { return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value); }
+
   function setSetting(type, on) {
+    if (type === "wakeTime") {
+      const settings = getSettings();
+      settings.wakeTime = isTime(on) ? on : WAKE_DEFAULT;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      return settings;
+    }
     if (!(type in DEFAULTS)) throw new TypeError(`Unknown notification type: ${type}`);
     const settings = getSettings();
     settings[type] = Boolean(on);
@@ -51,6 +61,32 @@
   function isFresh(when, now) {
     const late = now.getTime() - when.getTime();
     return late >= 0 && late <= LATE_LIMIT_MS;
+  }
+
+  // Task reminders (NEXT-32): three times a day across working hours (start, middle, an hour before the end)
+  // for tasks due today or late with no time; the first two also cover tasks with no due date.
+  function nudgeSlots(wakeTime) {
+    const [hour, minute] = (isTime(wakeTime) ? wakeTime : WAKE_DEFAULT).split(":").map(Number);
+    const start = hour * 60 + minute + 60;
+    return [start, start + 360, start + 660].map(function (slot) { return Math.min(slot, 23 * 60 + 30); });
+  }
+
+  // tasks: open tasks; slot: 0-2. Returns one grouped alert body or null.
+  function nudgeAlert(tasks, today, slot) {
+    const list = tasks.filter(function (task) {
+      if (task.dueTime) return false;
+      if (!task.dueDate) return slot < 2 && !task.completedAt;
+      return task.dueDate <= today;
+    });
+    if (!list.length) return null;
+    const names = list.slice(0, 5).map(function (task) { return task.title; });
+    if (list.length > 5) names.push(`and ${list.length - 5} more`);
+    if (list.length === 1) {
+      const task = list[0];
+      const when = !task.dueDate ? "No due date" : task.dueDate === today ? "Due today" : `Late, due ${task.dueDate}`;
+      return { title: task.title, body: when, extra: { taskId: task.id } };
+    }
+    return { title: `${list.length} tasks to do`, body: names.join(", "), extra: { todo: true } };
   }
 
   // Pure: which alerts are due now. data = { reminders, tasks, habits }, sent = { key: true }.
@@ -74,9 +110,23 @@
       return task.dueDate === today && !doneToday && (task.recurrence || !task.completedAt);
     });
 
+    if (settings.taskNudges) {
+      const minutes = now.getHours() * 60 + now.getMinutes();
+      const open = (data.tasks || []).filter(function (task) {
+        const doneToday = task.completedAt && dateKey(new Date(task.completedAt)) === today;
+        return !doneToday && (task.recurrence || !task.completedAt);
+      });
+      nudgeSlots(settings.wakeTime).forEach(function (slot, index) {
+        const late = minutes - slot;
+        if (late < 0 || late > LATE_LIMIT_MS / 60000) return;
+        const nudge = nudgeAlert(open, today, index);
+        if (nudge) add(`nudge:${index}:${today}`, nudge.title, nudge.body, nudge.extra);
+      });
+    }
+
     if (settings.dueTasks) {
       todaysTasks.forEach(function (task) {
-        if (task.dueTime && isFresh(at(today, task.dueTime), now)) add(`task:${task.id}:${today}`, task.title, `Due now · ${task.dueTime}`);
+        if (task.dueTime && isFresh(at(today, task.dueTime), now)) add(`task:${task.id}:${today}`, task.title, `Due now · ${task.dueTime}`, { taskId: task.id });
       });
     }
 
@@ -165,11 +215,9 @@
     if ("serviceWorker" in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
       if (registration) {
-        if (alert.actions) {
-          options.actions = alert.actions;
-          options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date }
-            : alert.allOpen ? { allOpen: true } : { taskId: alert.taskId };
-        }
+        if (alert.actions) options.actions = alert.actions;
+        options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date }
+          : alert.allOpen ? { allOpen: true } : alert.todo ? { todo: true } : alert.taskId ? { taskId: alert.taskId } : null;
         return registration.showNotification(alert.title, options);
       }
     }
@@ -226,7 +274,9 @@
       input.checked = settings[input.dataset.notify];
     });
     const state = permission();
-    const anyOn = Object.values(settings).some(Boolean);
+    const anyOn = Object.keys(DEFAULTS).some(function (type) { return settings[type]; });
+    const wake = document.getElementById("notify-wake");
+    if (wake) wake.value = settings.wakeTime;
     const allow = document.getElementById("notify-allow");
     const hint = document.getElementById("notify-hint");
     allow.hidden = !(state === "default" && anyOn);
@@ -242,9 +292,10 @@
     const panel = document.getElementById("notify-panel");
     if (!panel) return;
     panel.addEventListener("change", function (event) {
-      const input = event.target.closest("input[data-notify]");
+      const input = event.target.closest("input[data-notify], #notify-wake");
       if (!input) return;
-      setSetting(input.dataset.notify, input.checked);
+      if (input.id === "notify-wake") setSetting("wakeTime", input.value);
+      else setSetting(input.dataset.notify, input.checked);
       renderPanel();
       document.dispatchEvent(new CustomEvent("corelink:notify-changed"));
     });
@@ -259,7 +310,7 @@
     renderPanel();
   }
 
-  window.CorelinkNotifications = Object.freeze({ getSettings, setSetting, collectAlerts, check, DEFAULTS });
+  window.CorelinkNotifications = Object.freeze({ getSettings, setSetting, collectAlerts, nudgeSlots, check, DEFAULTS });
 
   document.addEventListener("DOMContentLoaded", function () {
     wirePanel();

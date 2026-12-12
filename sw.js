@@ -49,23 +49,25 @@ self.addEventListener("push", function (event) {
     icon: "icons/icon-192.png",
     badge: "icons/badge-96.png",
     actions: Array.isArray(alert.actions) ? alert.actions : [],
-    data: alert.taskId ? { taskId: alert.taskId } : alert.allOpen ? { allOpen: true } : null
+    data: alert.taskId ? { taskId: alert.taskId } : alert.allOpen ? { allOpen: true } : alert.todo ? { todo: true } : null
   }));
 });
 
 // Tapping a notification opens Corelink, or brings an open window to the front.
+// Tapping a task's notification opens that task; a grouped task reminder opens the To-do list (NEXT-32).
 // A "Done" or "Tomorrow" button also hands the task (or calendar event) to the app (js/task-actions.js), which saves and syncs it.
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
   const data = event.notification.data || {};
-  const action = (data.taskId || data.eventId || data.allOpen) && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
+  const button = (data.taskId || data.eventId || data.allOpen) && (event.action === "done" || event.action === "tomorrow") ? event.action : "";
+  const action = button || (!event.action && (data.taskId || data.todo) ? "open" : "");
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
       if (windows.length) {
-        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen, action });
+        if (action) windows[0].postMessage({ type: "corelink:task-action", taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen, todo: data.todo, action });
         return windows[0].focus();
       }
-      const target = data.allOpen ? "open=all" : data.eventId
+      const target = data.allOpen ? "open=all" : data.todo ? "open=todo" : data.eventId
         ? `event=${encodeURIComponent(data.eventId)}&date=${encodeURIComponent(data.date || "")}`
         : `task=${encodeURIComponent(data.taskId)}`;
       const query = action ? `?${target}&do=${action}` : "";
