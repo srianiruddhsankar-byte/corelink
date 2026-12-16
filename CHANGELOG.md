@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Added
+- Corelink Android app (NEXT-34b, 2026-12-16): a small app in `android/` that opens Corelink full screen and adds a "Corelink today" home screen widget (today's reminders and open tasks, late ones in red, refreshed about every 30 minutes, tap to open). GitHub Actions builds the APK. The website is unchanged and still works in any browser.
 - Android widget key (NEXT-34a, 2026-12-16): Profile has an "Android widget" section that makes a key for the Corelink Android widget. The key is shown once, stored hashed, and can be turned off. With it the widget can only read today's open tasks and reminders. Run `supabase/migrations/007_widget.sql`. Test: `tests/widget-sql.test.sql`.
 
 ### Fixed
