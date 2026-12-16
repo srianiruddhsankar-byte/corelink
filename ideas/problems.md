@@ -4,7 +4,5 @@ Known bugs and design issues not fixed yet, each with a P- ID (never reused). Ea
 
 
 ## Open
-- **P-024** — The centre + button goes see-through on hover (Ani, 2026-12-11). → FIX-24
-- **P-025** — Stray dots on To-do rows make tasks look half-filled (Ani, 2026-12-11). → FIX-24
-- **P-026** — Week ahead day-by-day highlighting is missing (Ani, 2026-12-11). → FIX-24
 None right now.
+
