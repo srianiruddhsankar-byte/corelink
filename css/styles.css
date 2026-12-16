@@ -3195,3 +3195,7 @@ button.preview-item__event { text-align: start; }
 .open-streak { display: inline-flex; align-items: center; }
 .open-streak[hidden] { display: none; }
 .open-streak .habit-flame { width: 2.1rem; height: 2.1rem; }
+
+/* NEXT-34: Android widget key in Profile. */
+.account-widget__key { display: grid; gap: 0.4rem; margin-top: 0.5rem; }
+.account-widget__key input { font: inherit; font-size: 0.8rem; width: 100%; }

@@ -40,6 +40,7 @@
     <script defer src="js/notifications.js"></script>
     <script defer src="js/push.js"></script>
     <script defer src="js/pwa.js"></script>
+    <script defer src="js/widget-key.js"></script>
   </head>
   <body>
     <header class="app-header">
@@ -325,6 +326,17 @@
             <button id="calendar-connect" type="button">Connect Google Calendar</button>
             <button id="calendar-retry" type="button" hidden>Try again</button>
             <button id="calendar-disconnect" type="button" hidden>Disconnect</button>
+          </div>
+          <div class="account-widget account-backup">
+            <h3>Android widget</h3>
+            <p id="widget-status" class="account-tile__text">Show today's tasks on your Android home screen with the Corelink app.</p>
+            <button id="widget-make" type="button">Make widget key</button>
+            <button id="widget-off" type="button" hidden>Turn off</button>
+            <div id="widget-key-shown" class="account-widget__key" hidden>
+              <p class="account-notify__hint">Shown once. Tap the link on your phone, or copy the key into the widget.</p>
+              <input id="widget-key" type="text" readonly aria-label="Widget key">
+              <a id="widget-open" href="#">Open in Corelink app</a>
+            </div>
           </div>
         </div>
         <section class="account-backup account-section" aria-labelledby="account-backup-title">

@@ -2,6 +2,9 @@
 
 ## Unreleased — Release 1 (in progress)
 
+### Added
+- Android widget key (NEXT-34a, 2026-12-16): Profile has an "Android widget" section that makes a key for the Corelink Android widget. The key is shown once, stored hashed, and can be turned off. With it the widget can only read today's open tasks and reminders. Run `supabase/migrations/007_widget.sql`. Test: `tests/widget-sql.test.sql`.
+
 ### Fixed
 - Week ahead hover (FIX-24 follow-up, P-026, 2026-12-16): each day now lights up on its own when you hover over it, like a button (outline, lighter fill, soft shadow). The tomorrow outline and weekend tint from the first try are gone.
 - Small polish (FIX-24, P-024, P-025, P-026, 2026-12-16): the centre + stays solid on hover, no more dots before the To-do popup's section titles, and Week ahead outlines tomorrow, tints weekends and highlights the day you point at.
