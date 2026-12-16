@@ -31,7 +31,7 @@
   --color-alert: #a8322b;
 
   --color-quick: #c8643b;
-  --color-quick-strong: var(--color-quick-strong);
+  --color-quick-strong: #a9512e;
   --color-alert-soft: #f5dfdb;
   --color-alert-edge: #e0b4ad;
 
@@ -999,13 +999,6 @@ textarea::placeholder {
   letter-spacing: -0.01em;
 }
 
-.todo-section__title::before {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: var(--section-accent);
-  content: "";
-}
 
 .task-priority-group + .task-priority-group {
   margin-top: var(--space-3);
@@ -3188,3 +3181,12 @@ button.preview-item__event { text-align: start; }
   .header-clock__analog { display: none; }
   .header-clock { padding-left: 0.6rem; }
 }
+
+/* Week ahead days stand apart (FIX-24, P-026): tomorrow is outlined, weekends are tinted,
+   and the day under your finger or pointer lights up. */
+.week-col { transition: background-color 120ms ease, box-shadow 120ms ease; }
+.week-col--weekend { background: rgb(255 255 255 / 28%); }
+.week-col--weekend:not(.week-col--free) { background: rgb(255 255 255 / 55%); }
+.week-col--next { box-shadow: inset 0 0 0 1.5px var(--card-accent); }
+.week-col:hover, .week-col:focus-within { background: rgb(255 255 255 / 70%); }
+@media (prefers-reduced-motion: reduce) { .week-col { transition: none; } }

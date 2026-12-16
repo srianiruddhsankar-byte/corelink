@@ -41,7 +41,7 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 22. ✅ **FIX-21 — Late reminders (P-021).** Done 2026-12-16: pushes are sent with high urgency, so Android delivers them at once instead of holding them while saving battery. Takes effect once `send-push` is redeployed.
 23. ✅ **FIX-22 — Stop repeated reconnecting (P-022).** Done 2026-12-16: the `google-calendar` function only asks you to reconnect when Google has really dropped access (invalid_grant, 401, or a 403 for missing permission). A busy Google or a rate limit is now a temporary error that keeps you connected. Takes effect once `google-calendar` is redeployed.
 24. ✅ **FIX-23 — Blank priority saves as Normal (P-023).** Done 2026-12-16: a blank priority (for example from Jarvis) now saves as Normal instead of failing.
-25. **FIX-24 — Small polish (P-024, P-025, P-026):** solid + button on hover, no stray dots on task rows, Week ahead day highlight. One PR.
+25. ✅ **FIX-24 — Small polish (P-024, P-025, P-026).** Done 2026-12-16: the centre + stays solid on hover (its hover colour pointed at itself), the dots before the To-do popup's section titles are gone, and Week ahead outlines tomorrow, tints weekends and lights up the day under your pointer.
 
 FIX-12 and FIX-09 were grouped with FIX-10 in one PR; FIX-15 and FIX-16 in one PR.
 
