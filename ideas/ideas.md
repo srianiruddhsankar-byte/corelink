@@ -14,7 +14,6 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-071** — Show or hide repeating tasks in To-do (Ani, 2026-12-11). → NEXT-28
 - **I-074** — Corelink home screen widget (Ani, 2026-12-16). → NEXT-34
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). Built in NEXT-25a/b (per-task opt-in); later ideas are repeating tasks and Google deletes. → NEXT-25
-- **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
 
 ## Built
 - **I-072** — Task reminders as phone notifications, never email: tasks with no due date twice a day, tasks due with no time 3 times across working hours, tasks with a time at the due time; working hours follow a wake-up time in Settings (default 8 AM, so 9 AM to 9 PM); none for done tasks; several tasks share one notification and tapping opens the task (Ani, 2026-12-12). Built 2026-12-12. → NEXT-32

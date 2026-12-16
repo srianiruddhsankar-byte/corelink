@@ -110,7 +110,8 @@ function syncNow(page) {
 
 function titles(page, collection) {
   return page.evaluate(function (name) {
-    return window.CorelinkState.getRecords(name).map(function (r) { return r.title || r.name; }).sort();
+    // Opening-streak days (NEXT-35) are bookkeeping, not user items.
+    return window.CorelinkState.getRecords(name).filter(function (r) { return r.kind !== "opened"; }).map(function (r) { return r.title || r.name; }).sort();
   }, collection);
 }
 

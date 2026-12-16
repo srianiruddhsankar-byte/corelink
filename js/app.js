@@ -1722,6 +1722,7 @@
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
     if (window.CorelinkTaskActions) window.CorelinkTaskActions.start(handleNotificationAction);
+    if (window.CorelinkStreak) window.CorelinkStreak.start();
     if (window.CorelinkCheckIn) window.CorelinkCheckIn.start(function () { renderTodo(); renderHistory(); });
     if (window.CorelinkCalendar) window.CorelinkCalendar.onChange(renderToday);
     setBackupControlsDisabled(false);
