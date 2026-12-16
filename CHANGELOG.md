@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Fixed
+- Google Calendar reconnecting (FIX-22, P-022, 2026-12-16): Corelink only asks you to reconnect when Google has really taken access away. A busy Google or a rate limit no longer shows "needs connecting again". Redeploy `google-calendar`. Test: `tests/google-reconnect.test.js`.
 - Phone layout (FIX-19, P-019, 2026-12-16): on narrow phones the profile button stays on the header row, the centre + is smaller, and Profile notification labels wrap instead of being cut off. Test: `tests/phone.test.js`.
 - Late reminders (FIX-21, P-021, 2026-12-16): notifications are sent with high urgency, so Android shows them on time instead of holding them to save battery. Redeploy `send-push`. Test: `tests/send-push.test.js`.
 - To-do card shows today's tasks (FIX-20, P-020, 2026-12-16): today's tasks come first (then Late, then Later), and on laptop and iPad "+N more" sits beside the column title with slightly tighter rows, so more tasks fit. Test: `tests/todo-card.test.js`.
