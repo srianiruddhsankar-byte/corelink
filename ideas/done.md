@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **I-073** — Daily check-in: Corelink asks "What's on today?" once a day (Ani, 2026-12-16). A notification at the wake-up time, or the first time you open Corelink after waking, opens a popup listing today's tasks with a box to add more (due today, Normal). Switch "Daily check-in" in Profile, on by default. Built by NEXT-33.
 - **P-017** — "Add to Google Calendar" did nothing. Causes: the update asked for a 62 day window but the function allows 33 (PR 103), and failures were silent (PR 102/104: shown in Profile with the function's reason, plus Reconnect and Try again). Fixed by FIX-17; Ani confirmed tasks reach Google Calendar (2026-12-11).
 - **I-001** — Reminders as a fifth card. Dropped: Ani decided 2026-12-11 to keep exactly four cards.
 - **P-018** — A task saved with priority "normal" in lower case (Jarvis used to do this), or with no priority, showed a blank priority in its popup and could not be saved (Ani, 2026-12-11). Fixed by FIX-18: on load and on sync Corelink changes it to High, Normal or Low (missing becomes Normal) and saves the fix, and the popup shows Normal. Reminders unchanged.

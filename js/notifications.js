@@ -5,7 +5,7 @@
 (function () {
   const SETTINGS_KEY = "corelink.notifications";
   const SENT_KEY = "corelink.notified";
-  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, morning: false, evening: false });
+  const DEFAULTS = Object.freeze({ reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, checkIn: true, morning: false, evening: false });
   const WAKE_DEFAULT = "08:00"; // working hours start an hour after waking: 8 AM → 9 AM to 9 PM
   const LATE_LIMIT_MS = 15 * 60 * 1000; // an alert more than 15 minutes late is skipped, not shown on open
   const FOLLOW_UP = { after: 30, until: 45 }; // minutes after a task's due time: "Done?" with Done / Tomorrow buttons
@@ -124,6 +124,11 @@
       });
     }
 
+    // Daily check-in (NEXT-33): at the wake-up time, ask what's on today.
+    if (settings.checkIn && isFresh(at(today, settings.wakeTime || WAKE_DEFAULT), now)) {
+      add(`checkin:${today}`, "What's on today?", "Add today's tasks so your list stays up to date.", { checkIn: true });
+    }
+
     if (settings.dueTasks) {
       todaysTasks.forEach(function (task) {
         if (task.dueTime && isFresh(at(today, task.dueTime), now)) add(`task:${task.id}:${today}`, task.title, `Due now · ${task.dueTime}`, { taskId: task.id });
@@ -217,7 +222,7 @@
       if (registration) {
         if (alert.actions) options.actions = alert.actions;
         options.data = alert.eventId ? { eventId: alert.eventId, date: alert.date }
-          : alert.allOpen ? { allOpen: true } : alert.todo ? { todo: true } : alert.taskId ? { taskId: alert.taskId } : null;
+          : alert.checkIn ? { checkIn: true } : alert.allOpen ? { allOpen: true } : alert.todo ? { todo: true } : alert.taskId ? { taskId: alert.taskId } : null;
         return registration.showNotification(alert.title, options);
       }
     }

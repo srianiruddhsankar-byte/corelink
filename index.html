@@ -34,6 +34,7 @@
     <script defer src="js/sync.js"></script>
     <script defer src="js/account.js"></script>
     <script defer src="js/task-actions.js"></script>
+    <script defer src="js/check-in.js"></script>
     <script defer src="js/app.js"></script>
     <script defer src="js/notifications.js"></script>
     <script defer src="js/push.js"></script>
@@ -206,6 +207,27 @@
       </section>
     </dialog>
 
+    <dialog id="checkin-dialog" class="create-dialog checkin-dialog" data-kind="todo" aria-labelledby="checkin-dialog-title">
+      <div class="create-dialog__panel">
+        <header class="create-dialog__header">
+          <h2 id="checkin-dialog-title">What's on today?</h2>
+          <button id="checkin-close" class="create-dialog__close" type="button">Close</button>
+        </header>
+        <p class="checkin-dialog__hint">Already on your list:</p>
+        <ul id="checkin-list" class="checkin-list" aria-label="Today's tasks"></ul>
+        <p id="checkin-empty" class="checkin-dialog__hint">Nothing yet.</p>
+        <form id="checkin-form" class="checkin-form">
+          <label for="checkin-title" class="visually-hidden">New task for today</label>
+          <input id="checkin-title" type="text" placeholder="Add a task for today" autocomplete="off" required>
+          <button class="confirm-dialog__ok" type="submit">Add</button>
+        </form>
+        <p id="checkin-status" class="checkin-dialog__status" role="status" aria-live="polite"></p>
+        <div class="confirm-dialog__actions">
+          <button id="checkin-done" class="confirm-dialog__ok" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
+
     <dialog id="confirm-dialog" class="create-dialog confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
       <div class="create-dialog__panel">
         <header class="create-dialog__header">
@@ -319,6 +341,7 @@
             <label><input type="checkbox" class="switch" data-notify="followUps"> Ask if done</label>
             <label><input type="checkbox" class="switch" data-notify="openTasks"> Open tasks 9 PM</label>
             <label><input type="checkbox" class="switch" data-notify="taskNudges"> Task reminders</label>
+            <label><input type="checkbox" class="switch" data-notify="checkIn"> Daily check-in</label>
             <label>Wake <input type="time" aria-label="Wake-up time" id="notify-wake" class="account-notify__time" value="08:00"></label>
             <label><input type="checkbox" class="switch" data-notify="morning"> Morning 8 AM</label>
             <label><input type="checkbox" class="switch" data-notify="evening"> Habits 8 PM</label>

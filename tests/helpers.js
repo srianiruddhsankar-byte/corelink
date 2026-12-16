@@ -8,6 +8,8 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2" };
 
+const SKIP_CHECKIN = 'var d = new Date(); localStorage.setItem("corelink.checkin", d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"));';
+
 function serve() {
   const server = http.createServer(function (request, response) {
     const urlPath = decodeURIComponent(request.url.split("?")[0]);
@@ -18,6 +20,11 @@ function serve() {
       return;
     }
     response.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    if (file.endsWith("index.html") && !request.url.includes("checkin=ask")) {
+      // The daily check-in (NEXT-33) opens by itself on the first visit of the day; most tests skip it.
+      response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head><script>${SKIP_CHECKIN}</script>`));
+      return;
+    }
     fs.createReadStream(file).pipe(response);
   });
   return new Promise(function (resolve) {

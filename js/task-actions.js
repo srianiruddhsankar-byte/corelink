@@ -1,7 +1,7 @@
 // Buttons on "Done?" notifications (NEXT-26): "Done" ticks a task or marks a calendar event done,
 // "Tomorrow" moves a one-off task (or, from the evening nudge, every open one-off task due by today) to tomorrow.
 // The service worker passes the button either as a message to an open window or in the address of a new one
-// (?task=ID&do=ACTION, ?event=ID&date=YYYY-MM-DD&do=done or ?open=all&do=tomorrow).
+// (?task=ID&do=ACTION, ?open=checkin&do=open for the daily check-in, ?event=ID&date=YYYY-MM-DD&do=done or ?open=all&do=tomorrow).
 // Changes go through CorelinkTasks and CorelinkEventMarks, so they are saved and synced like a tap in the app.
 "use strict";
 
@@ -38,6 +38,7 @@
   // target = { taskId }, { eventId, date } or { allOpen: true }.
   async function apply(target, action, now) {
     if (!target || !ACTIONS.has(action)) return null;
+    if (action === "open" && target.checkIn) return { action, checkIn: true };
     if (action === "open") return target.todo || target.taskId ? { action, taskId: target.todo ? null : target.taskId } : null;
     if (target.allOpen) return action === "tomorrow" ? moveAllOpen(now) : null;
     if (target.eventId) return applyToEvent(target.eventId, target.date, action);
@@ -54,7 +55,7 @@
   }
 
   function receive(target, action) {
-    if (!(target.taskId || target.eventId || target.allOpen || target.todo) || !ACTIONS.has(action)) return;
+    if (!(target.taskId || target.eventId || target.allOpen || target.todo || target.checkIn) || !ACTIONS.has(action)) return;
     if (handler) handler(target, action);
     else queue.push([target, action]);
   }
@@ -67,13 +68,13 @@
 
   const params = new URLSearchParams(window.location.search);
   if (params.has("do")) {
-    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date"), allOpen: params.get("open") === "all", todo: params.get("open") === "todo" }, params.get("do"));
+    receive({ taskId: params.get("task"), eventId: params.get("event"), date: params.get("date"), allOpen: params.get("open") === "all", todo: params.get("open") === "todo", checkIn: params.get("open") === "checkin" }, params.get("do"));
     window.history.replaceState(null, "", window.location.pathname + window.location.hash);
   }
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.addEventListener("message", function (event) {
       const data = event.data || {};
-      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen === true, todo: data.todo === true }, data.action);
+      if (data.type === "corelink:task-action") receive({ taskId: data.taskId, eventId: data.eventId, date: data.date, allOpen: data.allOpen === true, todo: data.todo === true, checkIn: data.checkIn === true }, data.action);
     });
   }
 

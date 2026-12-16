@@ -27,7 +27,7 @@ async function main() {
       const boxes = await page.$$eval("#notify-panel input[data-notify]", function (inputs) {
         return inputs.map(function (input) { return `${input.dataset.notify}=${input.checked}`; }).join(",");
       });
-      check(boxes === "reminders=true,dueTasks=true,followUps=true,openTasks=true,taskNudges=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
+      check(boxes === "reminders=true,dueTasks=true,followUps=true,openTasks=true,taskNudges=true,checkIn=true,morning=false,evening=false", `${size}: default switches (${boxes})`);
       check(await page.isVisible("#notify-allow"), `${size}: asks to allow notifications`);
       await page.waitForTimeout(250); // let the popup finish sliding in
       const fits = await page.$eval("#account-dialog .create-dialog__panel", function (panel) {
