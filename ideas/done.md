@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-022** — Google Calendar asked to reconnect again and again (Ani, 2026-12-11). Fixed by FIX-22: a temporary Google error or rate limit no longer counts as lost access. Needs `google-calendar` redeployed.
 - **P-019** — On phones, elements overlapped and buttons were cramped (Ani, 2026-12-11). Fixed by FIX-19: header stays on one row at 360px, smaller centre +, Profile switch labels wrap.
 - **P-021** — Task reminders arrived about 10 minutes late (Ani, 2026-12-11). Fixed by FIX-21: pushes go out with high urgency so Android doesn't hold them. Needs `send-push` redeployed.
 - **P-020** — The To-do card showed only 2 of 4 today tasks on a laptop and left space unused (Ani, 2026-12-11). Fixed by FIX-20: today's tasks come first, "+N more" moved beside the column title, tighter rows on wide screens.

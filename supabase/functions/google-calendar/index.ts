@@ -22,7 +22,8 @@ function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 
-// A fresh access token, or null when Google no longer accepts the refresh token.
+// A fresh access token, or null when Google no longer accepts the refresh token (invalid_grant).
+// Any other failure (Google busy, network) throws, so a hiccup never asks you to reconnect (FIX-22, P-022).
 async function accessToken(refreshToken: string) {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -33,12 +34,24 @@ async function accessToken(refreshToken: string) {
       grant_type: "refresh_token",
     }),
   });
-  return res.ok ? String((await res.json()).access_token) : null;
+  if (res.ok) return String((await res.json()).access_token);
+  const reason = await res.json().then((body: Rec) => String(body.error || "")).catch(() => "");
+  if (reason === "invalid_grant") return null;
+  throw Object.assign(new Error(`Google token ${res.status} ${reason}`), { status: 502 });
+}
+
+// 401, or 403 for missing permission, means access is gone. A 403 for rate limits is only "try later".
+function accessGone(error: unknown) {
+  const { status, reason } = error as Rec;
+  return status === 401 || (status === 403 && !/rateLimit|quota/i.test(String(reason || "")));
 }
 
 async function google(path: string, token: string) {
   const res = await fetch(`https://www.googleapis.com/calendar/v3/${path}`, { headers: { Authorization: `Bearer ${token}` } });
-  if (!res.ok) throw Object.assign(new Error(`Google ${res.status}`), { status: res.status });
+  if (!res.ok) {
+    const reason = await res.json().then((body: Rec) => String(body.error?.errors?.[0]?.reason || "")).catch(() => "");
+    throw Object.assign(new Error(`Google ${res.status} ${reason}`), { status: res.status, reason });
+  }
   return res.json();
 }
 
@@ -48,7 +61,10 @@ async function googleWrite(method: string, path: string, token: string, body?: R
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok && res.status !== 404 && res.status !== 410) throw Object.assign(new Error(`Google ${res.status}`), { status: res.status });
+  if (!res.ok && res.status !== 404 && res.status !== 410) {
+    const reason = await res.clone().json().then((body: Rec) => String(body.error?.errors?.[0]?.reason || "")).catch(() => "");
+    throw Object.assign(new Error(`Google ${res.status} ${reason}`), { status: res.status, reason });
+  }
   return res;
 }
 
@@ -116,7 +132,12 @@ Deno.serve(async (req) => {
   const to = new Date(body.timeMax);
   const span = to.getTime() - from.getTime();
   if (!(span > 0 && span <= MAX_RANGE_MS)) return reply({ error: "bad_range" }, 400);
-  const token = await accessToken(row.refresh_token);
+  let token: string | null;
+  try {
+    token = await accessToken(row.refresh_token);
+  } catch {
+    return reply({ error: "google_failed" }, 502);
+  }
   if (!token) return reply({ connected: false, expired: true });
   if (body.action === "reconcile") {
     const tasks = Array.isArray(body.tasks) ? body.tasks.slice(0, 100) : null;
@@ -158,8 +179,7 @@ Deno.serve(async (req) => {
       }
       return reply({ connected: true, synced: wanted.size });
     } catch (error) {
-      const status = (error as Rec).status;
-      if (status === 401 || status === 403) return reply({ connected: true, needsReconnect: true });
+      if (accessGone(error)) return reply({ connected: true, needsReconnect: true });
       return reply({ error: "google_failed" }, 502);
     }
   }
@@ -177,8 +197,7 @@ Deno.serve(async (req) => {
     return reply({ connected: true, events: lists.flat().filter(Boolean) });
   } catch (error) {
     // 401/403: calendar access was not given (or was taken back) in Google.
-    const status = (error as Rec).status;
-    if (status === 401 || status === 403) return reply({ connected: false, expired: true });
+    if (accessGone(error)) return reply({ connected: false, expired: true });
     return reply({ error: "google_failed" }, 502);
   }
 });
