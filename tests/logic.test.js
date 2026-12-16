@@ -42,8 +42,11 @@ async function main() {
       // A one-off task goes to History when done.
       const once = await T.createTask({ title: "g" });
       out.oneOff = (await T.completeTask(once.id)).type;
+      // FIX-23 (P-023): a blank priority saves as Normal instead of failing.
+      out.blank = (await T.createTask({ title: "f", priority: "  " })).priority;
       return out;
     });
+    check(r.blank === "Normal", "a blank priority saves as Normal");
     check(r.daily === "2026-12-02", "daily task is due today");
     check(r.weekdays === "2026-12-04", "Mon/Wed/Fri task set on a Thursday moves to Friday");
     check(r.interval === "2026-12-05", "every-3-days task keeps its start date");
