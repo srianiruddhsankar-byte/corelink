@@ -2,6 +2,8 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-019** — On phones, elements overlapped and buttons were cramped (Ani, 2026-12-11). Fixed by FIX-19: header stays on one row at 360px, smaller centre +, Profile switch labels wrap.
+- **P-021** — Task reminders arrived about 10 minutes late (Ani, 2026-12-11). Fixed by FIX-21: pushes go out with high urgency so Android doesn't hold them. Needs `send-push` redeployed.
 - **P-020** — The To-do card showed only 2 of 4 today tasks on a laptop and left space unused (Ani, 2026-12-11). Fixed by FIX-20: today's tasks come first, "+N more" moved beside the column title, tighter rows on wide screens.
 - **P-023** — Saving a task with a blank priority could fail (Ani, 2026-12-11). Fixed by FIX-23: blank saves as Normal.
 - **I-073** — Daily check-in: Corelink asks "What's on today?" once a day (Ani, 2026-12-16). A notification at the wake-up time, or the first time you open Corelink after waking, opens a popup listing today's tasks with a box to add more (due today, Normal). Switch "Daily check-in" in Profile, on by default. Built by NEXT-33.

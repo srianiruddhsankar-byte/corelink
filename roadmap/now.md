@@ -37,8 +37,8 @@ New features wait in `roadmap/next.md` until this whole list is done. Their full
 
 ## Open fixes (Ani, 2026-12-11), highest first
 20. ✅ **FIX-20 — To-do card shows today's tasks (P-020).** Done 2026-12-16: today's tasks come first in the card (then Late, then Later), "+N more" sits beside the column title on laptop and iPad, and rows are a little tighter there, so four today tasks show at 1280×800.
-21. **FIX-19 — Phone overlaps and cramped buttons (P-019).** Done when: nothing overlaps at phone widths, buttons have even spacing.
-22. **FIX-21 — Late reminders (P-021).** Done when: reminders arrive within a minute of their time.
+21. ✅ **FIX-19 — Phone overlaps and cramped buttons (P-019).** Done 2026-12-16: on narrow phones the profile button stays on the header row (smaller wordmark, no clock face under 380px), the centre + is smaller so it covers less of the cards, and Profile notification labels wrap instead of being cut off.
+22. ✅ **FIX-21 — Late reminders (P-021).** Done 2026-12-16: pushes are sent with high urgency, so Android delivers them at once instead of holding them while saving battery. Takes effect once `send-push` is redeployed.
 23. **FIX-22 — Stop repeated reconnecting (P-022).** Done when: Google Calendar stays connected across reloads and days.
 24. ✅ **FIX-23 — Blank priority saves as Normal (P-023).** Done 2026-12-16: a blank priority (for example from Jarvis) now saves as Normal instead of failing.
 25. **FIX-24 — Small polish (P-024, P-025, P-026):** solid + button on hover, no stray dots on task rows, Week ahead day highlight. One PR.

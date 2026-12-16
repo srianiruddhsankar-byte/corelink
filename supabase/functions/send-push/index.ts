@@ -160,7 +160,8 @@ Deno.serve(async (request) => {
       let gone = false;
       for (const alert of alerts) {
         try {
-          await webpush.sendNotification(subscription, JSON.stringify(alert), { TTL: 3600 });
+          // High urgency: Android delivers at once instead of batching it during battery saving (FIX-21, P-021).
+          await webpush.sendNotification(subscription, JSON.stringify(alert), { TTL: 3600, urgency: "high" });
           sentCount += 1;
         } catch (err) {
           if (err.statusCode === 404 || err.statusCode === 410) { gone = true; break; }

@@ -54,3 +54,8 @@ const wake = collectAlerts(nudgeData, new Date("2026-12-05T02:02:00Z"), "Asia/Ko
 check(keys(wake) === "nudge:0:2026-12-05", `wake-up 6:30: first reminder at 7:30 AM (${keys(wake)})`);
 const eight = collectAlerts(nudgeData, new Date("2026-12-05T14:32:00Z"), "Asia/Kolkata", { taskNudges: true }, {});
 check(keys(eight) === "nudge:2:2026-12-05" && eight.alerts[0].taskId === "n1", `8:02 PM: only the dated task, tap opens it (${keys(eight)})`);
+
+// Daily check-in (NEXT-33) at the wake-up time; pushes go out with high urgency so Android doesn't hold them (FIX-21).
+const checkin = collectAlerts({ reminders: [], habits: [], tasks: [] }, new Date("2026-12-05T02:35:00Z"), "Asia/Kolkata", { checkIn: true, wakeTime: "08:00" }, {});
+check(keys(checkin) === "checkin:2026-12-05" && checkin.alerts[0].checkIn === true, `8:05 AM: check-in alert (${keys(checkin)})`);
+check(/urgency: "high"/.test(source), "pushes are sent with high urgency");
