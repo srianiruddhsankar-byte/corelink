@@ -3173,3 +3173,18 @@ button.preview-item__event { text-align: start; }
 .checkin-form button, .checkin-dialog .confirm-dialog__ok { background: var(--card-accent); }
 .checkin-dialog__status { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: 0.9rem; }
 .checkin-dialog__status:empty { display: none; }
+
+/* Phone fixes (FIX-19, P-019): nothing overlaps or gets cut off on narrow phones. */
+@media (max-width: 600px) {
+  .app-header__row { flex-wrap: nowrap; }
+  .quick-add { width: 3.1rem; height: 3.1rem; }
+  .quick-add svg { width: 1.4rem; height: 1.4rem; }
+  .account-notify__switches { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .account-notify label { white-space: normal; line-height: 1.2; }
+  .account-notify label .switch { flex: 0 0 auto; }
+}
+@media (max-width: 380px) {
+  h1 { font-size: 1.2rem; }
+  .header-clock__analog { display: none; }
+  .header-clock { padding-left: 0.6rem; }
+}
