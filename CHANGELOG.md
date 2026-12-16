@@ -3,6 +3,7 @@
 ## Unreleased — Release 1 (in progress)
 
 ### Fixed
+- Week ahead hover (FIX-24 follow-up, P-026, 2026-12-16): each day now lights up on its own when you hover over it, like a button (outline, lighter fill, soft shadow). The tomorrow outline and weekend tint from the first try are gone.
 - Small polish (FIX-24, P-024, P-025, P-026, 2026-12-16): the centre + stays solid on hover, no more dots before the To-do popup's section titles, and Week ahead outlines tomorrow, tints weekends and highlights the day you point at.
 - Google Calendar reconnecting (FIX-22, P-022, 2026-12-16): Corelink only asks you to reconnect when Google has really taken access away. A busy Google or a rate limit no longer shows "needs connecting again". Redeploy `google-calendar`. Test: `tests/google-reconnect.test.js`.
 - Phone layout (FIX-19, P-019, 2026-12-16): on narrow phones the profile button stays on the header row, the centre + is smaller, and Profile notification labels wrap instead of being cut off. Test: `tests/phone.test.js`.

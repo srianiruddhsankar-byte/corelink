@@ -4,7 +4,7 @@ Finished ideas and problems, with their original IDs.
 
 - **P-024** — The centre + went see-through on hover (Ani, 2026-12-11). Fixed by FIX-24: its hover colour referred to itself; now a solid darker orange.
 - **P-025** — Stray dots on To-do rows (Ani, 2026-12-11). Fixed by FIX-24: the dots before the To-do popup's section titles are removed.
-- **P-026** — Week ahead day-by-day highlighting was missing (Ani, 2026-12-11). Fixed by FIX-24: tomorrow outlined, weekends tinted, the day under the pointer lights up.
+- **P-026** — Week ahead day-by-day highlighting was missing (Ani, 2026-12-11). Ani meant a hover highlight per day, like buttons (2026-12-16). Fixed by FIX-24: each day gets an outline, lighter fill and shadow on hover.
 - **P-022** — Google Calendar asked to reconnect again and again (Ani, 2026-12-11). Fixed by FIX-22: a temporary Google error or rate limit no longer counts as lost access. Needs `google-calendar` redeployed.
 - **P-019** — On phones, elements overlapped and buttons were cramped (Ani, 2026-12-11). Fixed by FIX-19: header stays on one row at 360px, smaller centre +, Profile switch labels wrap.
 - **P-021** — Task reminders arrived about 10 minutes late (Ani, 2026-12-11). Fixed by FIX-21: pushes go out with high urgency so Android doesn't hold them. Needs `send-push` redeployed.
