@@ -3158,3 +3158,15 @@ button.preview-item__event { text-align: start; }
 .task-detail-calendar > label.goal-choice { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; margin: 0; color: var(--color-text); font-size: 1rem; font-weight: 600; }
 .task-detail-calendar input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; margin: 0; accent-color: var(--card-accent, var(--color-text)); }
 .task-detail-calendar input[type="checkbox"]:disabled + span { color: var(--color-muted); font-weight: 400; }
+
+/* Daily check-in popup (NEXT-33). */
+.checkin-dialog { width: min(28rem, calc(100% - 2rem)); }
+.checkin-dialog__hint { margin: var(--space-2) 0; color: var(--color-muted); font-size: 0.9rem; }
+.checkin-list { margin: 0; padding-left: 1.2rem; max-height: 10rem; overflow-y: auto; }
+.checkin-list li { padding: 0.15rem 0; overflow-wrap: anywhere; }
+.checkin-list__late::after { content: " · late"; color: var(--color-muted); font-size: 0.85rem; }
+.checkin-form { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.checkin-form input { flex: 1 1 auto; min-width: 0; }
+.checkin-form button, .checkin-dialog .confirm-dialog__ok { background: var(--card-accent); }
+.checkin-dialog__status { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: 0.9rem; }
+.checkin-dialog__status:empty { display: none; }

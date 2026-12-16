@@ -1652,6 +1652,10 @@
       const result = await window.CorelinkTaskActions.apply(target, action);
       if (!result) return;
       if (result.action === "open") {
+        if (result.checkIn) {
+          if (window.CorelinkCheckIn) window.CorelinkCheckIn.open();
+          return;
+        }
         if (result.taskId && window.CorelinkTasks.getTask(result.taskId)) openTaskDetails(result.taskId);
         else showQuadrantDetail("todo");
         return;
@@ -1718,6 +1722,7 @@
     document.documentElement.dataset.appState = "ready";
     window.CorelinkState.onExternalChange(renderAfterExternalChange);
     if (window.CorelinkTaskActions) window.CorelinkTaskActions.start(handleNotificationAction);
+    if (window.CorelinkCheckIn) window.CorelinkCheckIn.start(function () { renderTodo(); renderHistory(); });
     if (window.CorelinkCalendar) window.CorelinkCalendar.onChange(renderToday);
     setBackupControlsDisabled(false);
     updateBackupReminder();

@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Rec = Record<string, any>;
 const LATE_LIMIT_MIN = 15;
-const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, morning: false, evening: false, wakeTime: "08:00" };
+const DEFAULTS: Rec = { reminders: true, dueTasks: true, followUps: true, openTasks: true, taskNudges: true, checkIn: true, morning: false, evening: false, wakeTime: "08:00" };
 const FOLLOW_UP = { after: 30, until: 45 }; // minutes after due: "Done?" with Done / Tomorrow buttons (NEXT-26a)
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -80,6 +80,9 @@ function collectAlerts(data: Rec, now: Date, zone: string, settings: Rec, sent: 
     const doneToday = t.completedAt && local(new Date(t.completedAt), zone).day === today;
     return t.dueDate === today && !doneToday && (t.recurrence || !t.completedAt);
   });
+  if (settings.checkIn && fresh(/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.wakeTime || "") ? settings.wakeTime : "08:00")) {
+    add(`checkin:${today}`, "What's on today?", "Add today's tasks so your list stays up to date.", { checkIn: true }); // NEXT-33
+  }
   if (settings.dueTasks) {
     for (const t of todaysTasks) if (t.dueTime && fresh(t.dueTime)) add(`task:${t.id}:${today}`, t.title, `Due now · ${t.dueTime}`, { taskId: t.id });
   }

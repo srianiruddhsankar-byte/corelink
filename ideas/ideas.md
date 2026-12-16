@@ -12,7 +12,6 @@ Every idea Ani has given, from the start, each with an ID (I-001 style; IDs are 
 - **I-069** — Task reminders one hour before the due time, with a Mark as done button in the notification (Ani, 2026-12-11). → NEXT-30
 - **I-070** — When a change affects calendar events or notifications, update them automatically and tell the user what changed (Ani, 2026-12-11). → NEXT-31
 - **I-071** — Show or hide repeating tasks in To-do (Ani, 2026-12-11). → NEXT-28
-- **I-073** — Daily check-in: Corelink asks what tasks you have today, so the list stays up to date (Ani, 2026-12-16). → NEXT-33
 - **I-074** — Corelink home screen widget (Ani, 2026-12-16). → NEXT-34
 - **I-063** — Two-way calendar sync: a timed task sent to Google Calendar is linked and shows once, with its tick box; sources stay distinct, no duplicates or conflicting edits. Needs calendar write access (Ani, 2026-12-07). Built in NEXT-25a/b (per-task opt-in); later ideas are repeating tasks and Google deletes. → NEXT-25
 - **I-008** — Daily opening streak with a freeze or grace day. → later list in next.md
