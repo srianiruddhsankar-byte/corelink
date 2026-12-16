@@ -2,6 +2,8 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **P-020** — The To-do card showed only 2 of 4 today tasks on a laptop and left space unused (Ani, 2026-12-11). Fixed by FIX-20: today's tasks come first, "+N more" moved beside the column title, tighter rows on wide screens.
+- **P-023** — Saving a task with a blank priority could fail (Ani, 2026-12-11). Fixed by FIX-23: blank saves as Normal.
 - **I-073** — Daily check-in: Corelink asks "What's on today?" once a day (Ani, 2026-12-16). A notification at the wake-up time, or the first time you open Corelink after waking, opens a popup listing today's tasks with a box to add more (due today, Normal). Switch "Daily check-in" in Profile, on by default. Built by NEXT-33.
 - **P-017** — "Add to Google Calendar" did nothing. Causes: the update asked for a 62 day window but the function allows 33 (PR 103), and failures were silent (PR 102/104: shown in Profile with the function's reason, plus Reconnect and Try again). Fixed by FIX-17; Ani confirmed tasks reach Google Calendar (2026-12-11).
 - **I-001** — Reminders as a fifth card. Dropped: Ani decided 2026-12-11 to keep exactly four cards.

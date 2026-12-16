@@ -27,7 +27,8 @@
   }
 
   function normalizePriority(value) {
-    const normalized = String(value == null ? "Normal" : value).trim().toLowerCase();
+    // A blank priority saves as Normal (FIX-23, P-023), like a missing one.
+    const normalized = (String(value == null ? "" : value).trim() || "Normal").toLowerCase();
     const index = PRIORITY_RANK.get(normalized);
     if (index === undefined) {
       throw new TypeError("Task priority must be High, Normal or Low.");

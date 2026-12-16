@@ -328,7 +328,8 @@
     tomorrowDate.setDate(tomorrowDate.getDate() + 1);
     const tomorrow = window.CorelinkState.localDateKey(tomorrowDate);
     const entries = [];
-    for (const section of ["overdue", "today", "upcoming", "noDueDate"]) {
+    // Today's tasks come first so they show without opening the popup (FIX-20, P-020); late ones follow.
+    for (const section of ["today", "overdue", "upcoming", "noDueDate"]) {
       for (const priority of PRIORITIES) {
         for (const task of (sections[section] && sections[section][priority]) || []) {
           entries.push({ task, section, priority });

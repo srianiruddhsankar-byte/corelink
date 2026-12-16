@@ -2410,13 +2410,16 @@ textarea::placeholder {
   }
   [data-card="todo"] .card__header { grid-column: 1 / -1; }
   [data-card="todo"] .todo-split__title--once { grid-column: 1; grid-row: 2; }
-  [data-card="todo"] #todo-preview { grid-column: 1; grid-row: 3; }
-  [data-card="todo"] [data-card-more="todo"] { grid-column: 1; grid-row: 4; }
+  [data-card="todo"] #todo-preview { grid-column: 1; grid-row: 3 / 5; }
+  /* "+N more" sits beside its column title, so the list gets that row too (FIX-20). */
+  [data-card="todo"] .card-more[data-card-more="todo"] { grid-column: 1; grid-row: 2; justify-self: end; align-self: center; margin-top: 0; }
   [data-card="todo"] .todo-split__title--repeat { grid-column: 2; grid-row: 2; }
-  [data-card="todo"] #todo-repeat-preview { grid-column: 2; grid-row: 3; }
-  [data-card="todo"] [data-card-more="todo-repeat"] { grid-column: 2; grid-row: 4; }
+  [data-card="todo"] #todo-repeat-preview { grid-column: 2; grid-row: 3 / 5; }
+  [data-card="todo"] .card-more[data-card-more="todo-repeat"] { grid-column: 2; grid-row: 2; justify-self: end; align-self: center; margin-top: 0; }
   [data-card="todo"] .todo-split__title { margin-top: 0; padding-top: 0; border-top: 0; }
   [data-card="todo"] .todo-split__title--once { display: block; }
+  [data-card="todo"] .preview-item { min-height: 2rem; }
+  [data-card="todo"] .card-preview { gap: 0; }
 }
 .todo-split__title--once { display: none; }
 
