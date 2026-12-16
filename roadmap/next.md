@@ -50,7 +50,8 @@ Full specs for NEXT-09 to NEXT-13 are in `docs/specs/` (Ani's specs 2/5 to 5/5; 
 29. ✅ **NEXT-32 — Task reminders** (I-072). Done 2026-12-12: tasks due today or late with no time get a reminder at 9 AM, 3 PM and 8 PM, tasks with no due date at 9 AM and 3 PM, all in one notification; times follow the Wake-up time in Profile (working hours start an hour after it). Tasks with a time keep their due-time alert. Tap opens the task, or the To-do list when several are grouped. New switch "Task reminders", on by default. Closed-app delivery needs `send-push` redeployed.
 30. ✅ **NEXT-33 — Daily check-in** (I-073). Done 2026-12-16: at the wake-up time a notification asks "What's on today?"; tapping it, or opening Corelink after waking if you haven't been asked that day, opens a popup with today's tasks and a box to add more (due today, Normal). Switch "Daily check-in" in Profile, on by default. Closed-app delivery needs `send-push` redeployed.
 31. **NEXT-34 — Home screen widget** (I-074). Big: a PWA can't make a real Android/iPad widget, so this needs a small native wrapper or Android's PWA widget support; Claude checks options first.
-32. **Later, ranked:** I-008 opening streak. (I-001, a fifth Reminders card, was dropped: Ani keeps four cards, 2026-12-11.)
+32. ✅ **NEXT-35 — Opening streak** (I-008). Done 2026-12-16: a small flame by the profile circle counts the days in a row you've opened Corelink (shown from 2 days). One missed day a week is forgiven. Visits sync between devices as tiny `{ kind: "opened" }` records in notes.
+33. **Later, ranked:** nothing left. (I-001, a fifth Reminders card, was dropped: Ani keeps four cards, 2026-12-11.)
 
 ## Replaced (IDs kept, not reused)
 - **NEXT-01 — To-do: content first** → covered by FIX-07 and NEXT-10.

@@ -99,7 +99,8 @@ async function main() {
       await page.reload();
       await waitReady(page);
       const kept = await page.evaluate(function () {
-        return ["tasks", "habits", "notes"].map(function (k) { return window.CorelinkState.getRecords(k).length; }).join();
+        // Opening-streak days (NEXT-35) live in notes too; count only real items.
+        return ["tasks", "habits", "notes"].map(function (k) { return window.CorelinkState.getRecords(k).filter(function (r) { return r.kind !== "opened"; }).length; }).join();
       });
       check(kept === "1,1,1", `${at}: task, habit and note survive a reload`);
       check(await page.evaluate(function () { return window.__hacked === undefined; }), `${at}: note markup does not run`);

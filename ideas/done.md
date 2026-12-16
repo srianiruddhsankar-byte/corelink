@@ -2,6 +2,7 @@
 
 Finished ideas and problems, with their original IDs.
 
+- **I-008** — Daily opening streak with a freeze or grace day. Built by NEXT-35 (2026-12-16): a flame by the profile circle shows the days in a row you've opened Corelink (from 2 days); one missed day in any 7 is forgiven. Syncs between devices.
 - **P-024** — The centre + went see-through on hover (Ani, 2026-12-11). Fixed by FIX-24: its hover colour referred to itself; now a solid darker orange.
 - **P-025** — Stray dots on To-do rows (Ani, 2026-12-11). Fixed by FIX-24: the dots before the To-do popup's section titles are removed.
 - **P-026** — Week ahead day-by-day highlighting was missing (Ani, 2026-12-11). Ani meant a hover highlight per day, like buttons (2026-12-16). Fixed by FIX-24: each day gets an outline, lighter fill and shadow on hover.

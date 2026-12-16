@@ -41,7 +41,7 @@ async function main() {
       check(!card.includes("Call bank") && !card.includes("Far away") && !card.includes("Someday idea"), `${size}: card leaves out today, later than 7 days and undated`);
       check(await page.locator("#week-preview > .week-col").count() === 7, `${size}: card shows all 7 days as a week`);
       check(card.indexOf("Tmrw") < card.indexOf("Pay rent") && card.indexOf("Pay rent") < card.indexOf("Book flights"), `${size}: days in order, each with its things`);
-      check(await page.evaluate(function () { return window.CorelinkState.getRecords("notes").length === 1 && !document.querySelector("[data-card='notes']"); }), `${size}: old notes kept in storage, no Notes card`);
+      check(await page.evaluate(function () { return window.CorelinkState.getRecords("notes").filter(function (n) { return n.kind !== "opened"; }).length === 1 && !document.querySelector("[data-card='notes']"); }), `${size}: old notes kept in storage, no Notes card`);
 
       // Tapping a day opens that day's plan alone.
       await page.locator("#week-preview .week-col").nth(0).click();
